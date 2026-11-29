@@ -4,7 +4,13 @@ import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
 import type { LobbyConfigField, LobbyPlayer } from '@/types/lobbyWizard'
-import { MATCHMAKER_ROOM, CONTROLS_CONFIG, DIFFICULTIES, DIFFICULTY_TEMPO, SONGS } from './config'
+import {
+  MATCHMAKER_ROOM,
+  CONTROLS_CONFIG,
+  DIFFICULTIES,
+  ORIGINAL_TEMPO_RATE,
+  SONGS
+} from './config'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
 import {
   midiStorageList,
@@ -38,6 +44,7 @@ const props = defineProps<{
   song: RgSong
   difficulty: RgDifficulty
   holdNotes: boolean
+  learningMode: boolean
   showResults?: boolean
   winnerId?: string | null
   localPeerId?: string
@@ -62,6 +69,7 @@ const emit = defineEmits<{
   instrumentPicked: [instrument: RgInstrument]
   'update:difficulty': [difficulty: RgDifficulty]
   'update:holdNotes': [holdNotes: boolean]
+  'update:learningMode': [learningMode: boolean]
 }>()
 
 const store = useRhythmGameStore()
@@ -171,6 +179,19 @@ const holdNotesField = computed(
   })
 )
 
+const learningModeField = computed(
+  (): LobbyConfigField => ({
+    type: 'select',
+    key: 'learningMode',
+    label: 'Learning mode',
+    value: props.learningMode ? 'on' : 'off',
+    options: [
+      { value: 'on', label: 'On' },
+      { value: 'off', label: 'Off' }
+    ]
+  })
+)
+
 const trackField = computed(
   (): LobbyConfigField => ({
     type: 'select',
@@ -189,6 +210,8 @@ const configFields = computed((): LobbyConfigField[] => [
   songField.value,
   ...(selectedMidiId.value === null ? [difficultyField.value] : []),
   holdNotesField.value,
+  // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
+  ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : [])
 ])
 
@@ -213,7 +236,7 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
   if (song === undefined || strudelSong.value === null) return
   const { code, cyclesPerSecond, midi } = strudelSong.value
-  const tempoRate = DIFFICULTY_TEMPO[difficulty]
+  const tempoRate = ORIGINAL_TEMPO_RATE
   emit(
     'midiParsed',
     buildStrudelChart(midi, selectedTrackIndex.value, difficulty),
@@ -301,6 +324,7 @@ const handleConfig = async (key: string, value: string | number): Promise<void> 
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === 'on')
+  if (key === 'learningMode') emit('update:learningMode', value === 'on')
   if (key === 'track') await pickTrack(Number(value))
 }
 

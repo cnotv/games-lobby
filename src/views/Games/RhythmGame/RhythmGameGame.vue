@@ -19,6 +19,7 @@ const props = defineProps<{
   song: RgSong
   difficulty: RgDifficulty
   holdNotes: boolean
+  learningMode: boolean
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -45,6 +46,7 @@ const game = useRhythmGame({
   song: props.song,
   difficulty: props.difficulty,
   holdNotes: props.holdNotes,
+  learningMode: props.learningMode,
   instrument: props.instrument,
   startAt: props.startAt,
   customNotes: props.customNotes,

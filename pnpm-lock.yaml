@@ -23,8 +23,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@webgamekit/bass-midi':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.2.0
+        version: 0.2.0
       '@webgamekit/canvas-editor':
         specifier: ^0.1.0
         version: 0.1.0
@@ -47,8 +47,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(trystero@0.23.0)
       '@webgamekit/strudel-editor':
-        specifier: ^0.3.5
-        version: 0.3.5(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
+        specifier: ^0.4.1
+        version: 0.4.1(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
       '@webgamekit/strudel-flow':
         specifier: ^0.2.0
         version: 0.2.0(vue@3.5.25(typescript@5.4.5))
@@ -1719,8 +1719,8 @@ packages:
   '@webgamekit/audio@0.1.0':
     resolution: {integrity: sha512-/1J1KMnjubQJ+YryudlUud6BGv/LKHpCP5y291la6t+S/5WcpLMI6cIwHJX27z8tcQXStoJvHDIGgP2/rLvRdg==}
 
-  '@webgamekit/bass-midi@0.1.0':
-    resolution: {integrity: sha512-bUQStXH/nt1kCAZw52kSZ0NkNXleoYyQQWtHTLGfLrRrqrc8L8UNY5Oc/jW1/i72nISYlAah6PI3ojeu49Et2w==}
+  '@webgamekit/bass-midi@0.2.0':
+    resolution: {integrity: sha512-zCWCdNn+gc5pm82NjT742sRrn3hdwaZA3TkuV7Nh8rRP7RNfrRPd9blaCEfJqxzUKY9o+zoXOvpu82pjcodpSA==}
 
   '@webgamekit/canvas-editor@0.1.0':
     resolution: {integrity: sha512-ScV6DklZb/to1k6dclwuxpWwqotZKKT7KAHbEefvAtX9/ScqW2Gig5cg1WB4+eDXbxUkN5MvHvJ8X1g7FRV+Ew==}
@@ -1745,8 +1745,8 @@ packages:
     peerDependencies:
       trystero: ^0.23.0
 
-  '@webgamekit/strudel-editor@0.3.5':
-    resolution: {integrity: sha512-fTbXxcE9kYjW4PPCoMUSRnc/GEbT9awAi2Q0jmQggq786yTbBnxv5lCowh+9a73ejvmgjgDht3VSlKobnHRJSg==}
+  '@webgamekit/strudel-editor@0.4.1':
+    resolution: {integrity: sha512-w/EQGWQcLE7/2oSHv8pAypZEF86hdr77HIvQmdOH3Vz7H9RLVMDbM+sBmi0pbQ5NbC0mw8hISSfUyIpWlgpBeQ==}
     peerDependencies:
       pinia: ^2.3.0
       vue: ^3.4.21
@@ -1754,6 +1754,11 @@ packages:
 
   '@webgamekit/strudel-flow@0.2.0':
     resolution: {integrity: sha512-j6SZSQbLHfIzA8S8PchEPMc0bH/4bdksi2OkLzXca3DB2NZs7aCZVXCUTAoJ7kI7kgXoHT2xsFeaO7/aD6+0Cw==}
+    peerDependencies:
+      vue: ^3.4.21
+
+  '@webgamekit/strudel-flow@0.3.0':
+    resolution: {integrity: sha512-BtFtb1yy9YiFQjhqQZYwTj5fvAN2c0w8JxJCDs93bKKwnMLaWvEbG2XVRRjmLZI1WuG2jsZenaAF0qkj8FZI3A==}
     peerDependencies:
       vue: ^3.4.21
 
@@ -6268,7 +6273,7 @@ snapshots:
     dependencies:
       '@tonejs/midi': 2.0.28
 
-  '@webgamekit/bass-midi@0.1.0': {}
+  '@webgamekit/bass-midi@0.2.0': {}
 
   '@webgamekit/canvas-editor@0.1.0':
     dependencies:
@@ -6288,7 +6293,7 @@ snapshots:
     dependencies:
       trystero: 0.23.0
 
-  '@webgamekit/strudel-editor@0.3.5(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))':
+  '@webgamekit/strudel-editor@0.4.1(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -6306,7 +6311,8 @@ snapshots:
       '@strudel/webaudio': 1.3.0
       '@tonaljs/tonal': 4.10.0
       '@tonejs/midi': 2.0.28
-      '@webgamekit/strudel-flow': 0.2.0(vue@3.5.25(typescript@5.4.5))
+      '@webgamekit/bass-midi': 0.2.0
+      '@webgamekit/strudel-flow': 0.3.0(vue@3.5.25(typescript@5.4.5))
       clsx: 2.1.1
       lucide-vue-next: 0.563.0(vue@3.5.25(typescript@5.4.5))
       pinia: 2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5))
@@ -6318,6 +6324,15 @@ snapshots:
       - '@vue/composition-api'
 
   '@webgamekit/strudel-flow@0.2.0(vue@3.5.25(typescript@5.4.5))':
+    dependencies:
+      '@vue-flow/controls': 1.1.3(@vue-flow/core@1.48.2(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
+      '@vue-flow/core': 1.48.2(vue@3.5.25(typescript@5.4.5))
+      lucide-vue-next: 0.563.0(vue@3.5.25(typescript@5.4.5))
+      vue: 3.5.25(typescript@5.4.5)
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+
+  '@webgamekit/strudel-flow@0.3.0(vue@3.5.25(typescript@5.4.5))':
     dependencies:
       '@vue-flow/controls': 1.1.3(@vue-flow/core@1.48.2(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
       '@vue-flow/core': 1.48.2(vue@3.5.25(typescript@5.4.5))

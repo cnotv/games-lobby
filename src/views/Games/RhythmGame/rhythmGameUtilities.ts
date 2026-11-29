@@ -130,6 +130,32 @@ export const findExpiredNotes = (notes: RhythmNote[], currentMs: number): number
   }, [])
 
 /**
+ * Returns the notes that have reached the hit zone and are not yet played, which the Learning
+ * mode holds the song for.
+ * @param notes - All notes
+ * @param currentMs - Current elapsed ms
+ * @returns Indices of the notes the player still has to play
+ */
+export const findWaitingNotes = (notes: RhythmNote[], currentMs: number): number[] =>
+  notes.reduce<number[]>((accumulator, note, i) => {
+    if (note.hit === undefined && note.time <= currentMs) accumulator.push(i)
+    return accumulator
+  }, [])
+
+/**
+ * Returns the first waiting note in a lane, whatever its distance from the clock.
+ * @param notes - All notes
+ * @param lane - The lane that was pressed
+ * @param currentMs - Current elapsed ms
+ * @returns The note's index, or -1 when no note waits in that lane
+ */
+export const findWaitingNoteInLane = (
+  notes: RhythmNote[],
+  lane: number,
+  currentMs: number
+): number => findWaitingNotes(notes, currentMs).find((index) => notes[index].lane === lane) ?? -1
+
+/**
  * Whether a held note was let go in time. Letting go within the good window of its end counts,
  * the same leniency a tap gets.
  * @param note - The held note

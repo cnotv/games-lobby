@@ -9,6 +9,8 @@ import {
   getGrade,
   findHittableNote,
   findExpiredNotes,
+  findWaitingNotes,
+  findWaitingNoteInLane,
   evaluateRelease,
   findHeldNoteIndex,
   findFinishedHolds,
@@ -205,5 +207,38 @@ describe('hold notes', () => {
 
   it('turns holds back into taps', () => {
     expect(stripHoldNotes([holdNote])).toEqual([{ lane: 1, midiNote: 64, time: 1000 }])
+  })
+})
+
+describe('findWaitingNotes', () => {
+  const notes: RhythmNote[] = [
+    { lane: 0, midiNote: 40, time: 1000 },
+    { lane: 1, midiNote: 43, time: 1000 },
+    { lane: 2, midiNote: 45, time: 2000 }
+  ]
+
+  it('lists the notes that have reached the hit zone and are not yet played', () => {
+    expect(findWaitingNotes(notes, 1000)).toEqual([0, 1])
+  })
+
+  it('leaves out notes still on their way and notes already played', () => {
+    // Arrange
+    const played = notes.map((note, i) => (i === 0 ? { ...note, hit: 'perfect' as const } : note))
+
+    // Act
+    const waiting = findWaitingNotes(played, 500)
+
+    // Assert
+    expect(waiting).toEqual([])
+    expect(findWaitingNotes(played, 1500)).toEqual([1])
+  })
+})
+
+describe('findWaitingNoteInLane', () => {
+  it('finds a waiting note however long ago it reached the zone', () => {
+    const notes: RhythmNote[] = [{ lane: 2, midiNote: 45, time: 1000 }]
+
+    expect(findWaitingNoteInLane(notes, 2, 5000)).toBe(0)
+    expect(findWaitingNoteInLane(notes, 1, 5000)).toBe(-1)
   })
 })
