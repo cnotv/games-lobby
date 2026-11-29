@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
+import { useMidiController } from './useMidiController'
+import { LobbyUIButton } from '@/components/LobbyUI'
+import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
   type RgLane,
@@ -51,6 +54,34 @@ const game = useRhythmGame({
   onScoreUpdate: (data) => emit('scoreUpdate', data),
   onSongEnd: () => emit('songEnd')
 })
+
+const pressLaneFromMidi = (lane: RgLane): void => {
+  game.laneActive.value = game.laneActive.value.map((_, i) => i === lane) as boolean[]
+  game.pressLane(lane)
+}
+
+const releaseLaneFromMidi = (lane: RgLane): void => {
+  game.laneActive.value = game.laneActive.value.map((_, i) =>
+    i === lane ? false : game.laneActive.value[i]
+  ) as boolean[]
+  game.releaseLane(lane)
+}
+
+const midi = useMidiController({
+  instrument: props.instrument,
+  onPress: pressLaneFromMidi,
+  onRelease: releaseLaneFromMidi
+})
+
+const midiButtonLabel = computed(() =>
+  midi.status.value === 'connected'
+    ? 'MIDI on'
+    : midi.status.value === 'unsupported'
+      ? 'No MIDI'
+      : midi.status.value === 'denied'
+        ? 'MIDI blocked'
+        : 'Use MIDI'
+)
 
 const resizeCanvas = (): void => {
   const element = canvas.value
@@ -137,6 +168,14 @@ onUnmounted(() => {
       <div class="rg-game__hud-center">
         <span class="rg-game__song-label">{{ (songName || song).toUpperCase() }}</span>
       </div>
+      <LobbyUIButton
+        variant="ghost"
+        size="sm"
+        :disabled="midi.status.value !== 'idle'"
+        @click="midi.connect()"
+      >
+        {{ midiButtonLabel }}
+      </LobbyUIButton>
       <div v-if="opponentName" class="rg-game__hud-right">
         <span class="rg-game__label">{{ opponentName }}</span>
         <span class="rg-game__value">{{ (opponentScore ?? 0).toLocaleString() }}</span>
@@ -162,6 +201,14 @@ onUnmounted(() => {
           {{ countdownValue === 0 ? 'GO!' : countdownValue }}
         </div>
       </Transition>
+      <div
+        v-if="midi.lastPlayedNote.value"
+        :key="`note-${midi.lastPlayedNote.value.key}`"
+        class="rg-game__played-note"
+        :style="{ left: `${((midi.lastPlayedNote.value.lane + 0.5) / LANES) * 100}%` }"
+      >
+        {{ midi.lastPlayedNote.value.name }}
+      </div>
       <div
         v-if="game.lastHit.value"
         :key="game.hitKey.value"
@@ -303,6 +350,29 @@ onUnmounted(() => {
 .rg-countdown-leave-to {
   opacity: 0;
   transform: scale(0.8);
+}
+
+.rg-game__played-note {
+  position: absolute;
+  top: 70%;
+  transform: translateX(-50%);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-medium);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  pointer-events: none;
+  z-index: 5;
+  animation: rg-played-note-fade 0.8s ease forwards;
+}
+
+@keyframes rg-played-note-fade {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .rg-game__hit-text {

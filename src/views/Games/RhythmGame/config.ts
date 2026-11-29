@@ -170,7 +170,7 @@ const FLAT_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', '
 /**
  * How a played MIDI note becomes a lane and a name on screen, per instrument. The four lanes
  * split the twelve pitch classes into groups of three, counted up from the root pitch class, so
- * a bass starting on its open E string covers the lanes with E-G, G#-B, C-D# and E again an octave up.
+ * a bass starting on its open E string plays E-F# on lane 1, G-A on lane 2, A#-C on lane 3 and C#-D# on lane 4.
  */
 export const INSTRUMENT_NOTE_MAP: Record<
   RgInstrument,
