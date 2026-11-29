@@ -163,3 +163,20 @@ export const SONGS: RgSongDef[] = [
 
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */
 export const LEGACY_PASTED_SONGS_STORAGE_KEY = 'rhythm-game-pasted-strudel-songs'
+
+const SHARP_NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const
+const FLAT_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+
+/**
+ * How a played MIDI note becomes a lane and a name on screen, per instrument. The four lanes
+ * split the twelve pitch classes into groups of three, counted up from the root pitch class, so
+ * a bass starting on its open E string covers the lanes with E-G, G#-B, C-D# and E again an octave up.
+ */
+export const INSTRUMENT_NOTE_MAP: Record<
+  RgInstrument,
+  { rootPitchClass: number; noteNames: readonly string[] }
+> = {
+  piano: { rootPitchClass: 0, noteNames: SHARP_NOTE_NAMES },
+  bass: { rootPitchClass: 4, noteNames: FLAT_NOTE_NAMES },
+  guitar: { rootPitchClass: 4, noteNames: SHARP_NOTE_NAMES }
+}
