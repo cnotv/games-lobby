@@ -44,7 +44,7 @@
     "@tonejs/midi": "^2.0.28",
     "@webgamekit/animation": "^0.1.0",
     "@webgamekit/audio": "^0.1.0",
-    "@webgamekit/bass-midi": "0.1.0",
+    "@webgamekit/bass-midi": "^0.1.0",
     "@webgamekit/canvas-editor": "^0.1.0",
     "@webgamekit/chat": "^0.1.0",
     "@webgamekit/controls": "^0.1.0",
