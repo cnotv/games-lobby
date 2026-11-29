@@ -1,12 +1,8 @@
+import { formatFretPosition, lowestStringPosition } from '@webgamekit/bass-midi'
 import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './config'
 
 const SEMITONES_PER_OCTAVE = 12
 const SEMITONES_PER_LANE = SEMITONES_PER_OCTAVE / LANES
-const NOTE_ON_STATUS = 0x90
-const NOTE_OFF_STATUS = 0x80
-const STATUS_TYPE_MASK = 0xf0
-
-export type MidiNoteEvent = { kind: 'on' | 'off'; midiNote: number }
 
 /**
  * The lane a played MIDI note presses for an instrument.
@@ -35,17 +31,15 @@ export const formatMidiNoteName = (midiNote: number, instrument: RgInstrument): 
 }
 
 /**
- * Reads a raw MIDI message as a note press or release.
- * @param data - The message bytes: status, note, velocity
- * @returns The event, or null for anything that is not a note (a note-on with no velocity is a release)
+ * What the game shows when a note is played: its name for the instrument and, for a bass, where
+ * the hand is on the neck. Pitch alone cannot say which string was plucked, so the position is
+ * the one on the lowest string that reaches the note.
+ * @param midiNote - The note number the bass or controller sent
+ * @param instrument - The instrument the player picked
+ * @returns For example `A1 · E5` for a bass, or `C4` for a piano
  */
-export const parseMidiNoteMessage = (data: Uint8Array | null): MidiNoteEvent | null => {
-  if (data === null || data.length < 2) return null
-  const statusType = data[0] & STATUS_TYPE_MASK
-  const velocity = data[2] ?? 0
-  if (statusType === NOTE_ON_STATUS) {
-    return { kind: velocity > 0 ? 'on' : 'off', midiNote: data[1] }
-  }
-  if (statusType === NOTE_OFF_STATUS) return { kind: 'off', midiNote: data[1] }
-  return null
+export const formatPlayedNote = (midiNote: number, instrument: RgInstrument): string => {
+  const noteName = formatMidiNoteName(midiNote, instrument)
+  const position = instrument === 'bass' ? lowestStringPosition(midiNote) : null
+  return position === null ? noteName : `${noteName} · ${formatFretPosition(position)}`
 }

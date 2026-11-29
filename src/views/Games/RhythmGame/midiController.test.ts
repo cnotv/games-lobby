@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMidiNoteName, mapMidiNoteToLane, parseMidiNoteMessage } from './midiController'
+import { formatMidiNoteName, formatPlayedNote, mapMidiNoteToLane } from './midiController'
 import type { RgInstrument, RgLane } from './config'
 
 describe('mapMidiNoteToLane', () => {
@@ -35,20 +35,16 @@ describe('formatMidiNoteName', () => {
   })
 })
 
-describe('parseMidiNoteMessage', () => {
-  it.each<[number[] | null, ReturnType<typeof parseMidiNoteMessage>]>([
-    [[0x90, 40, 100], { kind: 'on', midiNote: 40 }],
-    [[0x93, 40, 100], { kind: 'on', midiNote: 40 }],
-    [[0x90, 40, 0], { kind: 'off', midiNote: 40 }],
-    [[0x80, 40, 64], { kind: 'off', midiNote: 40 }],
-    [[0xb0, 1, 64], null],
-    [[0x90], null],
-    [null, null]
-  ])('reads %j', (bytes, expected) => {
-    const data = bytes === null ? null : Uint8Array.from(bytes)
+describe('formatPlayedNote', () => {
+  it.each<[RgInstrument, number, string]>([
+    ['bass', 28, 'E1 · E0'],
+    ['bass', 33, 'A1 · E5'],
+    ['bass', 18, 'Gb0'],
+    ['guitar', 40, 'E2'],
+    ['piano', 60, 'C4']
+  ])('%s note %i reads %s', (instrument, midiNote, expectedLabel) => {
+    const label = formatPlayedNote(midiNote, instrument)
 
-    const event = parseMidiNoteMessage(data)
-
-    expect(event).toEqual(expected)
+    expect(label).toBe(expectedLabel)
   })
 })

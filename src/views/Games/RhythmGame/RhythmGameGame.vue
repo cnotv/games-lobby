@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
-import { useMidiController } from './useMidiController'
+import { useBassMidiController } from './useBassMidiController'
 import { LobbyUIButton } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import {
@@ -55,32 +55,32 @@ const game = useRhythmGame({
   onSongEnd: () => emit('songEnd')
 })
 
-const pressLaneFromMidi = (lane: RgLane): void => {
+const pressLaneFromBass = (lane: RgLane): void => {
   game.laneActive.value = game.laneActive.value.map((_, i) => i === lane) as boolean[]
   game.pressLane(lane)
 }
 
-const releaseLaneFromMidi = (lane: RgLane): void => {
+const releaseLaneFromBass = (lane: RgLane): void => {
   game.laneActive.value = game.laneActive.value.map((_, i) =>
     i === lane ? false : game.laneActive.value[i]
   ) as boolean[]
   game.releaseLane(lane)
 }
 
-const midi = useMidiController({
+const bass = useBassMidiController({
   instrument: props.instrument,
-  onPress: pressLaneFromMidi,
-  onRelease: releaseLaneFromMidi
+  onPress: pressLaneFromBass,
+  onRelease: releaseLaneFromBass
 })
 
-const midiButtonLabel = computed(() =>
-  midi.status.value === 'connected'
-    ? 'MIDI on'
-    : midi.status.value === 'unsupported'
-      ? 'No MIDI'
-      : midi.status.value === 'denied'
-        ? 'MIDI blocked'
-        : 'Use MIDI'
+const bassButtonLabel = computed(() =>
+  bass.status.value === 'connected'
+    ? 'Bass on'
+    : bass.status.value === 'starting'
+      ? 'Starting'
+      : bass.status.value === 'denied'
+        ? 'Bass blocked'
+        : 'Use bass'
 )
 
 const resizeCanvas = (): void => {
@@ -171,10 +171,10 @@ onUnmounted(() => {
       <LobbyUIButton
         variant="ghost"
         size="sm"
-        :disabled="midi.status.value !== 'idle'"
-        @click="midi.connect()"
+        :disabled="bass.status.value !== 'idle'"
+        @click="bass.start()"
       >
-        {{ midiButtonLabel }}
+        {{ bassButtonLabel }}
       </LobbyUIButton>
       <div v-if="opponentName" class="rg-game__hud-right">
         <span class="rg-game__label">{{ opponentName }}</span>
@@ -202,12 +202,12 @@ onUnmounted(() => {
         </div>
       </Transition>
       <div
-        v-if="midi.lastPlayedNote.value"
-        :key="`note-${midi.lastPlayedNote.value.key}`"
+        v-if="bass.lastPlayedNote.value"
+        :key="`note-${bass.lastPlayedNote.value.key}`"
         class="rg-game__played-note"
-        :style="{ left: `${((midi.lastPlayedNote.value.lane + 0.5) / LANES) * 100}%` }"
+        :style="{ left: `${((bass.lastPlayedNote.value.lane + 0.5) / LANES) * 100}%` }"
       >
-        {{ midi.lastPlayedNote.value.name }}
+        {{ bass.lastPlayedNote.value.label }}
       </div>
       <div
         v-if="game.lastHit.value"
