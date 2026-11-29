@@ -55,7 +55,7 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    exclude: ['@dimforge/rapier3d-compat', 'trystero', 'trystero/nostr']
+    exclude: ['@dimforge/rapier3d-compat', 'trystero', 'trystero/nostr', '@webgamekit/bass-midi']
   },
   server: {
     allowedHosts
