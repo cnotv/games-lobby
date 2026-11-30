@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { LobbyUIButton } from '@/components/LobbyUI'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
-import { LANE_COLORS, LANE_KEYS, LANES, type RgLane } from './config'
+import { BASS_STRING_NAMES, LANE_COLORS, LANES, type RgLane } from './config'
 import { useBassMidiController } from './useBassMidiController'
 
 const store = useRhythmGameStore()
@@ -50,7 +50,7 @@ const lastLane = computed(() => bass.lastPlayedNote.value?.lane ?? null)
         :class="{ 'rg-bass-test__lane--last': lastLane === lane - 1 }"
         :style="{ '--lane-color': LANE_COLORS[lane - 1] }"
       >
-        {{ LANE_KEYS[lane - 1] }}
+        {{ BASS_STRING_NAMES[lane - 1] }}
       </span>
     </div>
     <span class="rg-bass-test__note">{{ bass.lastPlayedNote.value?.label ?? 'Play a note' }}</span>

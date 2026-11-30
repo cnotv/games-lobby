@@ -1,16 +1,51 @@
-import { formatFretPosition, lowestStringPosition } from '@webgamekit/bass-midi'
+import {
+  BASS_FRET_COUNT,
+  BASS_OPEN_STRING_MIDI,
+  formatFretPosition,
+  type FretPosition
+} from '@webgamekit/bass-midi'
 import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './config'
 
 const SEMITONES_PER_OCTAVE = 12
 const SEMITONES_PER_LANE = SEMITONES_PER_OCTAVE / LANES
 
+const LOWEST_BASS_NOTE = BASS_OPEN_STRING_MIDI[0]
+const HIGHEST_BASS_NOTE = BASS_OPEN_STRING_MIDI[BASS_OPEN_STRING_MIDI.length - 1] + BASS_FRET_COUNT
+
 /**
- * The lane a played MIDI note presses for an instrument.
+ * Brings a note an octave at a time into what a four string bass can play, so a chart note below
+ * the open E string is still playable.
+ * @param midiNote - The note number
+ * @returns The same note in the bass's range
+ */
+const foldIntoBassRange = (midiNote: number): number =>
+  midiNote < LOWEST_BASS_NOTE
+    ? foldIntoBassRange(midiNote + SEMITONES_PER_OCTAVE)
+    : midiNote > HIGHEST_BASS_NOTE
+      ? foldIntoBassRange(midiNote - SEMITONES_PER_OCTAVE)
+      : midiNote
+
+/**
+ * Where a bass note is played: the highest string that is not above it, so the hand stays near
+ * the nut. The same note always lands on the same string, whichever string was really plucked,
+ * because pitch cannot tell them apart.
+ * @param midiNote - The note number
+ * @returns The string, counted from the low E at 0, and the fret
+ */
+export const bassPositionForNote = (midiNote: number): FretPosition => {
+  const note = foldIntoBassRange(midiNote)
+  const stringIndex = BASS_OPEN_STRING_MIDI.findLastIndex((openNote) => openNote <= note)
+  return { stringIndex, fret: note - BASS_OPEN_STRING_MIDI[stringIndex] }
+}
+
+/**
+ * The lane a played MIDI note presses for an instrument. A bass has a lane per string.
  * @param midiNote - The note number the controller sent
  * @param instrument - The instrument the player picked, which sets the pitch class lane one starts on
  * @returns The lane
  */
 export const mapMidiNoteToLane = (midiNote: number, instrument: RgInstrument): RgLane => {
+  if (instrument === 'bass') return bassPositionForNote(midiNote).stringIndex as RgLane
   const pitchClass = midiNote % SEMITONES_PER_OCTAVE
   const offset =
     (pitchClass - INSTRUMENT_NOTE_MAP[instrument].rootPitchClass + SEMITONES_PER_OCTAVE) %
@@ -31,15 +66,14 @@ export const formatMidiNoteName = (midiNote: number, instrument: RgInstrument): 
 }
 
 /**
- * What the game shows when a note is played: its name for the instrument and, for a bass, where
- * the hand is on the neck. Pitch alone cannot say which string was plucked, so the position is
- * the one on the lowest string that reaches the note.
+ * What the game shows when a note is played: its name for the instrument and, for a bass, the
+ * string and fret the chart plays it at.
  * @param midiNote - The note number the bass or controller sent
  * @param instrument - The instrument the player picked
  * @returns For example `A1 · E5` for a bass, or `C4` for a piano
  */
 export const formatPlayedNote = (midiNote: number, instrument: RgInstrument): string => {
-  const noteName = formatMidiNoteName(midiNote, instrument)
-  const position = instrument === 'bass' ? lowestStringPosition(midiNote) : null
-  return position === null ? noteName : `${noteName} · ${formatFretPosition(position)}`
+  if (instrument !== 'bass') return formatMidiNoteName(midiNote, instrument)
+  const note = foldIntoBassRange(midiNote)
+  return `${formatMidiNoteName(note, instrument)} · ${formatFretPosition(bassPositionForNote(note))}`
 }

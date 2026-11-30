@@ -9,6 +9,7 @@ import {
   NOTE_RADIUS,
   LANE_COLORS,
   LANE_KEYS,
+  BASS_STRING_NAMES,
   CONTROLS_GAME_ID,
   CONTROLS_DEFAULT_MAPPING,
   DIFFICULTY_TEMPO,
@@ -35,7 +36,8 @@ import {
   stripHoldNotes,
   findExpiredNotes,
   findWaitingNotes,
-  findWaitingNoteInLane
+  findWaitingNoteInLane,
+  assignBassStrings
 } from './rhythmGameUtilities'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
@@ -44,6 +46,7 @@ type Particle = { x: number; y: number; r: number; alpha: number; color: string;
 type LaneFlash = { alpha: number; result: 'perfect' | 'good' | 'miss' }
 
 type DrawContext = {
+  laneLabels: readonly string[]
   notes: RhythmNote[]
   laneActive: boolean[]
   combo: number
@@ -161,7 +164,8 @@ const drawLaneIndicators = (
   ctx: CanvasRenderingContext2D,
   h: number,
   laneW: number,
-  laneActive: boolean[]
+  laneActive: boolean[],
+  laneLabels: readonly string[]
 ): void => {
   Array.from({ length: LANES }, (_, lane) => lane).forEach((lane) => {
     const cx = laneW * lane + laneW / 2
@@ -181,8 +185,23 @@ const drawLaneIndicators = (
     ctx.font = `bold 13px monospace`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(LANE_KEYS[lane], cx, h - 40)
+    ctx.fillText(laneLabels[lane], cx, h - 40)
   })
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+}
+
+const drawFretNumber = (
+  ctx: CanvasRenderingContext2D,
+  fret: number,
+  centerX: number,
+  centerY: number
+): void => {
+  ctx.fillStyle = '#07070f'
+  ctx.font = 'bold 16px monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(fret), centerX, centerY)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
 }
@@ -256,6 +275,7 @@ const drawFrame = (
     ctx.roundRect(x, barTopY, nw, headY + NOTE_HEIGHT / 2 - barTopY, NOTE_RADIUS)
     ctx.fill()
     ctx.shadowBlur = 0
+    if (note.fret !== undefined) drawFretNumber(ctx, note.fret, x + nw / 2, headY)
   })
 
   context.laneFlashes.forEach((flash, lane) => {
@@ -319,7 +339,7 @@ const drawFrame = (
   ctx.globalAlpha = 1
   ctx.shadowBlur = 0
 
-  drawLaneIndicators(ctx, h, laneW, context.laneActive)
+  drawLaneIndicators(ctx, h, laneW, context.laneActive, context.laneLabels)
 
   if (context.combo > 1) {
     const mult = getComboMultiplier(context.combo)
@@ -438,6 +458,7 @@ export const useRhythmGame = (deps: GameDeps) => {
     if (expired.length > 0) emitScore()
 
     const drawContext: DrawContext = {
+      laneLabels: deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS,
       notes,
       laneActive: laneActive.value,
       combo: combo.value,
@@ -470,7 +491,8 @@ export const useRhythmGame = (deps: GameDeps) => {
       deps.onSongEnd()
       return
     }
-    const song = buildSongNotes(loadedNotes, deps, tempoRate)
+    const charted = deps.instrument === 'bass' ? assignBassStrings(loadedNotes) : loadedNotes
+    const song = buildSongNotes(charted, deps, tempoRate)
     notes = song.chart
     songDurationMs.value = Math.max(
       deps.backgroundNotes?.at(-1)?.time ?? 0,

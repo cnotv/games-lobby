@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { formatMidiNoteName, formatPlayedNote, mapMidiNoteToLane } from './midiController'
+import {
+  bassPositionForNote,
+  formatMidiNoteName,
+  formatPlayedNote,
+  mapMidiNoteToLane
+} from './midiController'
 import type { RgInstrument, RgLane } from './config'
 
 describe('mapMidiNoteToLane', () => {
   it.each<[RgInstrument, number, RgLane]>([
     ['bass', 28, 0],
-    ['bass', 30, 0],
-    ['bass', 31, 1],
-    ['bass', 34, 2],
-    ['bass', 36, 2],
-    ['bass', 37, 3],
-    ['bass', 40, 0],
-    ['bass', 27, 3],
+    ['bass', 32, 0],
+    ['bass', 33, 1],
+    ['bass', 38, 2],
+    ['bass', 43, 3],
+    ['bass', 52, 3],
     ['piano', 60, 0],
     ['piano', 63, 1],
     ['piano', 71, 3]
@@ -38,13 +41,26 @@ describe('formatMidiNoteName', () => {
 describe('formatPlayedNote', () => {
   it.each<[RgInstrument, number, string]>([
     ['bass', 28, 'E1 · E0'],
-    ['bass', 33, 'A1 · E5'],
-    ['bass', 18, 'Gb0'],
+    ['bass', 33, 'A1 · A0'],
+    ['bass', 45, 'A2 · G2'],
+    ['bass', 18, 'Gb1 · E2'],
     ['guitar', 40, 'E2'],
     ['piano', 60, 'C4']
   ])('%s note %i reads %s', (instrument, midiNote, expectedLabel) => {
     const label = formatPlayedNote(midiNote, instrument)
 
     expect(label).toBe(expectedLabel)
+  })
+})
+
+describe('bassPositionForNote', () => {
+  it.each<[number, number, number]>([
+    [28, 0, 0],
+    [40, 2, 2],
+    [45, 3, 2],
+    [26, 2, 0],
+    [76, 3, 21]
+  ])('note %i is played on string %i at fret %i', (midiNote, stringIndex, fret) => {
+    expect(bassPositionForNote(midiNote)).toEqual({ stringIndex, fret })
   })
 })

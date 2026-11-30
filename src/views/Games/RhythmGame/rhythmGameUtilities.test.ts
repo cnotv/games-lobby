@@ -11,6 +11,7 @@ import {
   findExpiredNotes,
   findWaitingNotes,
   findWaitingNoteInLane,
+  assignBassStrings,
   evaluateRelease,
   findHeldNoteIndex,
   findFinishedHolds,
@@ -240,5 +241,25 @@ describe('findWaitingNoteInLane', () => {
 
     expect(findWaitingNoteInLane(notes, 2, 5000)).toBe(0)
     expect(findWaitingNoteInLane(notes, 1, 5000)).toBe(-1)
+  })
+})
+
+describe('assignBassStrings', () => {
+  it('puts each note on its string and gives it the fret, keeping its time', () => {
+    // Arrange
+    const notes: RhythmNote[] = [
+      { lane: 0, midiNote: 40, time: 500 },
+      { lane: 0, midiNote: 45, time: 1000, durationMs: 600 }
+    ]
+
+    // Act
+    const strings = assignBassStrings(notes)
+
+    // Assert
+    expect(strings.map((note) => [note.lane, note.fret, note.time])).toEqual([
+      [2, 2, 500],
+      [3, 2, 1000]
+    ])
+    expect(strings[1].durationMs).toBe(600)
   })
 })

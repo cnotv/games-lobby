@@ -30,6 +30,8 @@ export const MATCHMAKER_ROOM = 'rhythm-game-matchmaker'
 
 export const LANE_COLORS = ['#00e5ff', '#ff4081', '#ffd740', '#69ff47'] as const
 export const LANE_KEYS = ['D', 'F', 'J', 'K'] as const
+/** The lanes of a bass chart are its strings, lowest first. */
+export const BASS_STRING_NAMES = ['E', 'A', 'D', 'G'] as const
 export const LANE_DIRECTIONS = ['left', 'down', 'up', 'right'] as const
 
 export const CONTROLS_GAME_ID = 'rhythm-game'
@@ -108,6 +110,8 @@ export type HitResult = 'perfect' | 'good' | 'miss'
 
 export type RhythmNote = {
   lane: RgLane
+  /** Set on a bass chart, where the lane is a string: the fret the note is played at. */
+  fret?: number
   midiNote: number
   time: number
   /** Set on a sustained note: how long the player keeps the lane down. */

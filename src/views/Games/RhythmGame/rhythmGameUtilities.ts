@@ -10,8 +10,10 @@ import {
   INSTRUMENT_PRESETS,
   type HitResult,
   type RgInstrument,
+  type RgLane,
   type RhythmNote
 } from './config'
+import { bassPositionForNote } from './midiController'
 
 /**
  * Turns a chart into the notes the chosen instrument plays, each at the song's own pitch.
@@ -128,6 +130,17 @@ export const findExpiredNotes = (notes: RhythmNote[], currentMs: number): number
     if (note.hit === undefined && currentMs - note.time > HIT_WINDOW_GOOD_MS) accumulator.push(i)
     return accumulator
   }, [])
+
+/**
+ * Turns a chart into a bass chart: a lane per string, each note with the fret it is played at.
+ * @param notes - The chart, with lanes from its pitch range
+ * @returns The same notes on their strings
+ */
+export const assignBassStrings = (notes: RhythmNote[]): RhythmNote[] =>
+  notes.map((note) => {
+    const { stringIndex, fret } = bassPositionForNote(note.midiNote)
+    return { ...note, lane: stringIndex as RgLane, fret }
+  })
 
 /**
  * Returns the notes that have reached the hit zone and are not yet played, which the Learning

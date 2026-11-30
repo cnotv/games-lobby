@@ -314,6 +314,11 @@ const pickDifficulty = (difficultyValue: string): void => {
 const pickTrack = async (trackIndex: number): Promise<void> => {
   if (selectedStrudelId.value !== null) {
     selectedTrackIndex.value = trackIndex
+    const pickedTrackName = strudelSong.value?.tracks.find(
+      (track) => track.index === trackIndex
+    )?.name
+    const trackInstrument = findGameInstrumentName(pickedTrackName ?? null)
+    if (trackInstrument !== null) emit('instrumentPicked', trackInstrument)
     emitStrudelSong(props.difficulty)
     return
   }
