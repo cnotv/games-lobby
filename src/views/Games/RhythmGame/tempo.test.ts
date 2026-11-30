@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { DIFFICULTY_TEMPO } from './config'
 import { slowChartNotes, slowScheduledNotes } from './tempo'
+
+describe('DIFFICULTY_TEMPO', () => {
+  it('plays easy slower than medium and medium slower than hard, which is full speed', () => {
+    expect(DIFFICULTY_TEMPO.easy).toBeLessThan(DIFFICULTY_TEMPO.medium)
+    expect(DIFFICULTY_TEMPO.medium).toBeLessThan(DIFFICULTY_TEMPO.hard)
+    expect(DIFFICULTY_TEMPO.hard).toBe(1)
+  })
+})
 
 describe('slowChartNotes', () => {
   it('stretches every note time by the inverse of the rate and keeps lane and pitch', () => {

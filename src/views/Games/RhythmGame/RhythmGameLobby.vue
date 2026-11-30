@@ -3,12 +3,14 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
-import type { LobbyConfigField, LobbyPlayer } from '@/types/lobbyWizard'
+import RhythmGameBassTest from './RhythmGameBassTest.vue'
+import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
 import {
   MATCHMAKER_ROOM,
   CONTROLS_CONFIG,
+  CHART_DIFFICULTY,
   DIFFICULTIES,
-  ORIGINAL_TEMPO_RATE,
+  DIFFICULTY_TEMPO,
   SONGS
 } from './config'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
@@ -45,6 +47,7 @@ const props = defineProps<{
   difficulty: RgDifficulty
   holdNotes: boolean
   learningMode: boolean
+  useBass: boolean
   showResults?: boolean
   winnerId?: string | null
   localPeerId?: string
@@ -70,6 +73,7 @@ const emit = defineEmits<{
   'update:difficulty': [difficulty: RgDifficulty]
   'update:holdNotes': [holdNotes: boolean]
   'update:learningMode': [learningMode: boolean]
+  'update:useBass': [useBass: boolean]
 }>()
 
 const store = useRhythmGameStore()
@@ -168,27 +172,28 @@ const difficultyField = computed(
 
 const holdNotesField = computed(
   (): LobbyConfigField => ({
-    type: 'select',
+    type: 'checkbox',
     key: 'holdNotes',
     label: 'Hold notes',
-    value: props.holdNotes ? 'on' : 'off',
-    options: [
-      { value: 'on', label: 'On' },
-      { value: 'off', label: 'Off' }
-    ]
+    value: props.holdNotes
+  })
+)
+
+const useBassField = computed(
+  (): LobbyConfigField => ({
+    type: 'checkbox',
+    key: 'useBass',
+    label: 'Use bass',
+    value: props.useBass
   })
 )
 
 const learningModeField = computed(
   (): LobbyConfigField => ({
-    type: 'select',
+    type: 'checkbox',
     key: 'learningMode',
     label: 'Learning mode',
-    value: props.learningMode ? 'on' : 'off',
-    options: [
-      { value: 'on', label: 'On' },
-      { value: 'off', label: 'Off' }
-    ]
+    value: props.learningMode
   })
 )
 
@@ -210,6 +215,7 @@ const configFields = computed((): LobbyConfigField[] => [
   songField.value,
   ...(selectedMidiId.value === null ? [difficultyField.value] : []),
   holdNotesField.value,
+  useBassField.value,
   // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : [])
@@ -236,10 +242,10 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
   if (song === undefined || strudelSong.value === null) return
   const { code, cyclesPerSecond, midi } = strudelSong.value
-  const tempoRate = ORIGINAL_TEMPO_RATE
+  const tempoRate = DIFFICULTY_TEMPO[difficulty]
   emit(
     'midiParsed',
-    buildStrudelChart(midi, selectedTrackIndex.value, difficulty),
+    buildStrudelChart(midi, selectedTrackIndex.value, CHART_DIFFICULTY),
     [],
     song.label,
     buildLiveSongCode(code, cyclesPerSecond, tempoRate),
@@ -320,11 +326,12 @@ const pickTrack = async (trackIndex: number): Promise<void> => {
   )
 }
 
-const handleConfig = async (key: string, value: string | number): Promise<void> => {
+const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
-  if (key === 'holdNotes') emit('update:holdNotes', value === 'on')
-  if (key === 'learningMode') emit('update:learningMode', value === 'on')
+  if (key === 'holdNotes') emit('update:holdNotes', value === true)
+  if (key === 'learningMode') emit('update:learningMode', value === true)
+  if (key === 'useBass') emit('update:useBass', value === true)
   if (key === 'track') await pickTrack(Number(value))
 }
 
@@ -428,6 +435,9 @@ const closeEditor = (): void => {
     @action-tab="editorOpen = true"
     @instrument-picked="emit('instrumentPicked', $event)"
   >
+    <template #controls-extra>
+      <RhythmGameBassTest />
+    </template>
     <template #profile-extra>
       <LobbyUIRow v-if="isHost" label="Your MIDI" inline>
         <LobbyUIButton variant="ghost" size="sm" @click="fileInput?.click()">Upload</LobbyUIButton>

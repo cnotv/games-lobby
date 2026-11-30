@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ChevronUp, ChevronDown } from 'lucide-vue-next'
-import type { LobbyConfigField } from '@/types/lobbyWizard'
+import LobbyUIPrivateToggle from './LobbyUIPrivateToggle.vue'
+import type { LobbyConfigField, LobbyConfigValue } from '@/types/lobbyWizard'
 
 const props = withDefaults(defineProps<{ field: LobbyConfigField; size?: 'sm' | 'md' }>(), {
   size: 'md'
 })
 
 const emit = defineEmits<{
-  change: [key: string, value: string | number]
+  change: [key: string, value: LobbyConfigValue]
 }>()
 
 const onChange = (event: Event): void => {
@@ -23,11 +24,13 @@ const selectedIndex = computed(() =>
 )
 
 const canGoPrevious = computed(() => {
+  if (props.field.type === 'checkbox') return false
   if (props.field.type === 'select') return selectedIndex.value > 0
   return props.field.min === undefined || Number(props.field.value) > props.field.min
 })
 
 const canGoNext = computed(() => {
+  if (props.field.type === 'checkbox') return false
   if (props.field.type === 'select') {
     return selectedIndex.value < props.field.options.length - 1
   }
@@ -39,8 +42,13 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
 
 <template>
   <div class="lui-field" :class="`lui-field--${size}`">
+    <LobbyUIPrivateToggle
+      v-if="field.type === 'checkbox'"
+      :model-value="field.value"
+      @update:model-value="emit('change', field.key, $event)"
+    />
     <select
-      v-if="field.type === 'select'"
+      v-else-if="field.type === 'select'"
       class="lui-field__control"
       :value="field.value"
       @change="onChange"

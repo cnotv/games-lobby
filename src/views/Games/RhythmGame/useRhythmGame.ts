@@ -11,7 +11,8 @@ import {
   LANE_KEYS,
   CONTROLS_GAME_ID,
   CONTROLS_DEFAULT_MAPPING,
-  ORIGINAL_TEMPO_RATE,
+  DIFFICULTY_TEMPO,
+  CHART_DIFFICULTY,
   type RgLane,
   type RhythmNote,
   type RgDifficulty,
@@ -80,7 +81,7 @@ export const isLearningRound = (deps: GameDeps): boolean =>
 const resolveNotes = async (deps: GameDeps): Promise<RhythmNote[]> =>
   deps.song === 'custom' && deps.customNotes?.length
     ? deps.customNotes.map((n) => ({ ...n }))
-    : fetchSongNotes(deps.song, deps.difficulty)
+    : fetchSongNotes(deps.song, CHART_DIFFICULTY)
 
 /**
  * The chart the player sees and the notes the scheduler plays. A live Strudel song still needs its
@@ -111,7 +112,7 @@ export const buildSongNotes = (
 
 // An uploaded song plays as written; the lobby sets the rate of a song it rendered.
 const resolveTempoRate = (deps: GameDeps): number =>
-  deps.song === 'custom' ? (deps.customTempoRate ?? ORIGINAL_TEMPO_RATE) : ORIGINAL_TEMPO_RATE
+  deps.song === 'custom' ? (deps.customTempoRate ?? 1) : DIFFICULTY_TEMPO[deps.difficulty]
 
 const buildControlsMapping = (
   laneActive: Ref<boolean[]>,

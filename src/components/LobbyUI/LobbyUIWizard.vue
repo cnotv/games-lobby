@@ -3,7 +3,12 @@ import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
-import type { LobbyConfigField, LobbyPendingRequest, LobbyPlayer } from '@/types/lobbyWizard'
+import type {
+  LobbyConfigField,
+  LobbyConfigValue,
+  LobbyPendingRequest,
+  LobbyPlayer
+} from '@/types/lobbyWizard'
 import type { ControlsMapperGameConfig } from '@/components/ControlsMapper/types'
 import ControlsMapperConfig from '@/components/ControlsMapper/ControlsMapperConfig.vue'
 import '@/assets/styles/lobby-ui.scss'
@@ -35,7 +40,7 @@ const emit = defineEmits<{
   'update:playerName': [value: string]
   'update:playerColor': [value: string]
   nameChange: []
-  configChange: [key: string, value: string | number]
+  configChange: [key: string, value: LobbyConfigValue]
   startGame: []
   matchFound: [roomId: string]
   leaveRoom: []
@@ -134,13 +139,15 @@ onMounted(() => {
         />
       </div>
 
-      <ControlsMapperConfig
-        v-if="controls && wizardTab === 'controls'"
-        :game-id="controls.gameId"
-        :actions="controls.actions"
-        :default-mapping="controls.defaultMapping"
-        :faux-pad="controls.fauxPad"
-      />
+      <template v-if="controls && wizardTab === 'controls'">
+        <ControlsMapperConfig
+          :game-id="controls.gameId"
+          :actions="controls.actions"
+          :default-mapping="controls.defaultMapping"
+          :faux-pad="controls.fauxPad"
+        />
+        <slot name="controls-extra" />
+      </template>
 
       <LobbyUIWizardForm
         v-else

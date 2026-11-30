@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { PLAYER_COLORS } from '@/utils/playerProfile'
-import type { LobbyConfigField, LobbyPendingRequest, LobbyPlayer } from '@/types/lobbyWizard'
+import type {
+  LobbyConfigField,
+  LobbyConfigValue,
+  LobbyPendingRequest,
+  LobbyPlayer
+} from '@/types/lobbyWizard'
 import LobbyUIRow from './LobbyUIRow.vue'
 import LobbyUINameInput from './LobbyUINameInput.vue'
 import LobbyUIColorSwatches from './LobbyUIColorSwatches.vue'
@@ -28,7 +33,7 @@ const emit = defineEmits<{
   'update:playerColor': [value: string]
   'update:isPrivate': [value: boolean]
   nameChange: []
-  configChange: [key: string, value: string | number]
+  configChange: [key: string, value: LobbyConfigValue]
   accept: [entry: LobbyPendingRequest]
   ignore: [entry: LobbyPendingRequest]
   leaveRoom: []

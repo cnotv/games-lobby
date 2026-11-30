@@ -128,8 +128,11 @@ export type RgSongDef = {
 /** Under 1, so the notes the player plays sit on top of the song. */
 export const BACKING_VOLUME = 0.7
 
-/** Every difficulty plays a song at its own tempo; Learning mode is what gives a beginner time. */
-export const ORIGINAL_TEMPO_RATE = 1
+/** Share of full speed each difficulty plays a song at, so a beginner has time to read the notes. */
+export const DIFFICULTY_TEMPO: Record<RgDifficulty, number> = { easy: 0.75, medium: 0.85, hard: 1 }
+
+/** Difficulty changes only the speed, so every round charts the song's whole track. */
+export const CHART_DIFFICULTY: RgDifficulty = 'hard'
 
 /**
  * How long after a held song restarts the clock is carried forward by the wall clock, because

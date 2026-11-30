@@ -20,6 +20,7 @@ const props = defineProps<{
   difficulty: RgDifficulty
   holdNotes: boolean
   learningMode: boolean
+  useBass: boolean
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -133,6 +134,8 @@ onMounted(async () => {
   resizeCanvas()
   window.addEventListener('resize', resizeCanvas)
   controls = game.mountControls(gameContainer.value)
+  // The Start click that opened this round still counts as the gesture the microphone needs.
+  if (props.useBass) void bass.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()
 

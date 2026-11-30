@@ -1,5 +1,7 @@
 import type { MatchRequest } from '@webgamekit/multiplayer-p2p'
 
+export type LobbyConfigValue = string | number | boolean
+
 export type LobbyConfigSelectOption = { value: string | number; label: string }
 
 export type LobbyConfigField =
@@ -10,6 +12,7 @@ export type LobbyConfigField =
       value: string | number
       options: LobbyConfigSelectOption[]
     }
+  | { type: 'checkbox'; key: string; label: string; value: boolean }
   | {
       type: 'number'
       key: string

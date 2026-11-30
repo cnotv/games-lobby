@@ -45,6 +45,8 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   const holdNotes = ref(true)
   /** Local to each player: a live Strudel song waits at each note until it is played. */
   const learningMode = ref(false)
+  /** Local to each player: a bass is read as the lanes from the start of the round. */
+  const useBass = ref(false)
   const instrument = ref<RgInstrument>('piano')
   const customNotes = ref<RhythmNote[] | null>(null)
   const customSongName = ref('')
@@ -106,6 +108,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     difficulty,
     holdNotes,
     learningMode,
+    useBass,
     instrument,
     customNotes,
     customSongName,

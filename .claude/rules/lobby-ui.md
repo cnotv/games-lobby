@@ -40,6 +40,9 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
   `document.fonts` while `--lui-font` reads correctly is the signature of the missing
   `loadGoogleFont`.
 
+- **Yes or no options are checkboxes**: a lobby option that is on or off is a `LobbyConfigField`
+  of `type: 'checkbox'`, drawn like the Private toggle. Never a select with On and Off options.
+
 - **Text sizing**: every string uses one of the `--lui-text-*` presets. Never a raw `rem`,
   `px` or `clamp()` font size. If none fits, add a new token to `lobby-ui.scss` and document
   it there.
