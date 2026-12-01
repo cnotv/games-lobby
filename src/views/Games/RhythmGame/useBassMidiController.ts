@@ -1,10 +1,11 @@
 import { onUnmounted, ref } from 'vue'
 import { createBassMidi, type BassMidiHandle } from '@webgamekit/bass-midi'
+import { readBassStringSetup } from '@webgamekit/strudel-editor/helpers'
 import type { RgInstrument, RgLane } from './config'
-import { formatPlayedNote, mapMidiNoteToLane } from './midiController'
+import { formatGuessedNote, formatPlayedNote, mapMidiNoteToLane } from './midiController'
 
 type BassControllerStatus = 'idle' | 'starting' | 'connected' | 'denied'
-type PlayedNote = { label: string; lane: RgLane; key: number }
+type PlayedNote = { label: string; lane: RgLane; key: number; midi: number }
 
 type BassControllerDeps = {
   instrument: RgInstrument
@@ -28,7 +29,15 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
 
   const start = async (): Promise<void> => {
     status.value = 'starting'
+    // The Bass tab's calibration, so a note shows the string and fret it was really played at.
+    const { model, stringGuessMs } = readBassStringSetup()
     const started = await createBassMidi({
+      params: { stringGuessMs },
+      onInharmonicity: ({ midi, inharmonicity }) => {
+        const lastNote = lastPlayedNote.value
+        if (model === null || lastNote === null || lastNote.midi !== midi) return
+        lastPlayedNote.value = { ...lastNote, label: formatGuessedNote(midi, inharmonicity, model) }
+      },
       onNoteOn: ({ midi }) => {
         const lane = mapMidiNoteToLane(midi, deps.instrument)
         lanesByHeldNote.set(midi, lane)
@@ -36,6 +45,7 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
         lastPlayedNote.value = {
           label: formatPlayedNote(midi, deps.instrument),
           lane,
+          midi,
           key: noteCounter.value
         }
         deps.onPress(lane, midi)

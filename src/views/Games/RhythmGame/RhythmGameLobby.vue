@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue'
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
-import RhythmGameBassTest from './RhythmGameBassTest.vue'
 import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
 import {
   MATCHMAKER_ROOM,
@@ -81,6 +80,11 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const library = ref<MidiLibraryEntry[]>([])
 const selectedMidiId = ref<string | null>(null)
 const selectedTrackIndex = ref(0)
+// The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
+const StrudelBassTab = defineAsyncComponent(() =>
+  import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
+)
+
 const STRUDEL_SONG_PREFIX = 'strudel:'
 // The songs saved in the Strudel editor come first, then the songs it ships with.
 migrateLegacyPastedSongs()
@@ -426,6 +430,7 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
+    extra-tab-label="Bass"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"
@@ -440,8 +445,10 @@ const closeEditor = (): void => {
     @action-tab="editorOpen = true"
     @instrument-picked="emit('instrumentPicked', $event)"
   >
-    <template #controls-extra>
-      <RhythmGameBassTest />
+    <template #extra>
+      <div data-theme="dark">
+        <StrudelBassTab />
+      </div>
     </template>
     <template #profile-extra>
       <LobbyUIRow v-if="isHost" label="Your MIDI" inline>

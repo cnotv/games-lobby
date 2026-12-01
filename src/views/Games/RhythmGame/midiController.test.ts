@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   bassPositionForNote,
+  formatGuessedNote,
   formatMidiNoteName,
   formatPlayedNote,
   mapMidiNoteToLane
@@ -62,5 +63,20 @@ describe('bassPositionForNote', () => {
     [76, 3, 21]
   ])('note %i is played on string %i at fret %i', (midiNote, stringIndex, fret) => {
     expect(bassPositionForNote(midiNote)).toEqual({ stringIndex, fret })
+  })
+})
+
+describe('formatGuessedNote', () => {
+  const model = [0, 1, 2, 3].map(() => ({ openInharmonicity: 1e-4, growthPerFret: 0.1155 }))
+
+  it('shows the string and fret the guess puts the note on', () => {
+    // A2 can be played at E17, A12, D7 or G2; a high inharmonicity is the thick low string.
+    const label = formatGuessedNote(45, 1e-4 * Math.exp(0.1155 * 17), model)
+
+    expect(label).toBe('A2 · E17')
+  })
+
+  it('falls back to the lowest string when the note was too short to measure', () => {
+    expect(formatGuessedNote(45, 0, model)).toBe('A2 · E17')
   })
 })

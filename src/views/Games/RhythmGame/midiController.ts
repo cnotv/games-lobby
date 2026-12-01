@@ -2,7 +2,9 @@ import {
   BASS_FRET_COUNT,
   BASS_OPEN_STRING_MIDI,
   formatFretPosition,
-  type FretPosition
+  guessStringPosition,
+  type FretPosition,
+  type StringModel
 } from '@webgamekit/bass-midi'
 import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './config'
 
@@ -76,4 +78,23 @@ export const formatPlayedNote = (midiNote: number, instrument: RgInstrument): st
   if (instrument !== 'bass') return formatMidiNoteName(midiNote, instrument)
   const note = foldIntoBassRange(midiNote)
   return `${formatMidiNoteName(note, instrument)} · ${formatFretPosition(bassPositionForNote(note))}`
+}
+
+/**
+ * What the game shows once a played bass note has been listened to for a moment: its name and the
+ * string and fret the calibration says it was plucked on, which may differ from where the chart
+ * puts it.
+ * @param midiNote - The note number the bass sent
+ * @param inharmonicity - How stiff the string rang, measured shortly after the pluck; 0 when unclear
+ * @param model - The calibrated string curves
+ * @returns For example `A2 · E17`, or just the name when no string reaches the note
+ */
+export const formatGuessedNote = (
+  midiNote: number,
+  inharmonicity: number,
+  model: StringModel
+): string => {
+  const noteName = formatMidiNoteName(midiNote, 'bass')
+  const guess = guessStringPosition(midiNote, inharmonicity, model)
+  return guess === null ? noteName : `${noteName} · ${formatFretPosition(guess.position)}`
 }

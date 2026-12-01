@@ -28,6 +28,8 @@ const props = withDefaults(
     matchmakerRoom: string
     configFields: LobbyConfigField[]
     controls?: ControlsMapperGameConfig
+    /** Adds a tab of its own after Controls, whose page is the `extra` slot. */
+    extraTabLabel?: string
     /** Adds a tab that runs an action, `actionTab`, instead of showing a page of its own. */
     actionTabLabel?: string
     showResults?: boolean
@@ -53,11 +55,12 @@ const mapperStore = props.controls
   : null
 
 const ACTION_TAB = 'action'
-type WizardTab = 'game' | 'controls'
+type WizardTab = 'game' | 'controls' | 'extra'
 const wizardTab = ref<WizardTab>('game')
 const wizardTabOptions = computed(() => [
   { value: 'game', label: 'Game' },
   ...(props.controls ? [{ value: 'controls', label: 'Controls' }] : []),
+  ...(props.extraTabLabel ? [{ value: 'extra', label: props.extraTabLabel }] : []),
   ...(props.actionTabLabel ? [{ value: ACTION_TAB, label: props.actionTabLabel }] : [])
 ])
 const setWizardTab = (value: string) => {
@@ -131,7 +134,7 @@ onMounted(() => {
 
   <section ref="wizardRoot" class="lui-wizard">
     <div v-if="!showResults" class="lui-wizard__body">
-      <div v-if="controls || actionTabLabel" class="lui-wizard__tabs" data-lui-row>
+      <div v-if="controls || extraTabLabel || actionTabLabel" class="lui-wizard__tabs" data-lui-row>
         <LobbyUIOptionToggle
           :model-value="wizardTab"
           :options="wizardTabOptions"
@@ -139,15 +142,15 @@ onMounted(() => {
         />
       </div>
 
-      <template v-if="controls && wizardTab === 'controls'">
-        <ControlsMapperConfig
-          :game-id="controls.gameId"
-          :actions="controls.actions"
-          :default-mapping="controls.defaultMapping"
-          :faux-pad="controls.fauxPad"
-        />
-        <slot name="controls-extra" />
-      </template>
+      <ControlsMapperConfig
+        v-if="controls && wizardTab === 'controls'"
+        :game-id="controls.gameId"
+        :actions="controls.actions"
+        :default-mapping="controls.defaultMapping"
+        :faux-pad="controls.fauxPad"
+      />
+
+      <slot v-else-if="extraTabLabel && wizardTab === 'extra'" name="extra" />
 
       <LobbyUIWizardForm
         v-else
