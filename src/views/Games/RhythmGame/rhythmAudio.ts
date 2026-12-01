@@ -1,5 +1,5 @@
 import { createNoteScheduler, type NoteScheduler } from '@webgamekit/audio'
-import { BACKING_VOLUME } from './config'
+import { BACKING_VOLUME, RESUME_SETTLE_MS } from './config'
 import { startSlowedBacking } from './slowedBacking'
 import { songMsFromPosition } from './strudelSong'
 import type { StrudelLiveSong } from '@webgamekit/strudel-editor/helpers'
@@ -20,6 +20,10 @@ export const createRhythmAudio = (
   readCurrentMs: () => number
   startSong: (startAt: number, loadBacking: () => Promise<ArrayBuffer | null>) => void
   stopSong: () => void
+  /** Holds a live song and its clock where they are; a recording cannot be held. */
+  pauseSong: (heldAtMs?: number) => void
+  resumeSong: () => Promise<void>
+  isHeld: () => boolean
 } => {
   const audio: {
     context: AudioContext | null
@@ -27,7 +31,17 @@ export const createRhythmAudio = (
     liveSong: StrudelLiveSong | null
     liveTimer: ReturnType<typeof setTimeout> | null
     stopped: boolean
-  } = { context: null, backing: null, liveSong: null, liveTimer: null, stopped: false }
+    heldAtMs: number | null
+    resumedFrom: { ms: number; at: number } | null
+  } = {
+    context: null,
+    backing: null,
+    liveSong: null,
+    liveTimer: null,
+    stopped: false,
+    heldAtMs: null,
+    resumedFrom: null
+  }
   const scheduler = createNoteScheduler(() => {
     audio.context = new AudioContext()
     return audio.context
@@ -57,12 +71,36 @@ export const createRhythmAudio = (
     audio.liveSong = liveSong
   }
 
+  const readSongMs = (): number => {
+    const position = audio.liveSong?.readPosition()
+    return position === undefined ? scheduler.currentMs : songMsFromPosition(position)
+  }
+
+  const readCurrentMs = (): number => {
+    if (audio.heldAtMs !== null) return audio.heldAtMs
+    const sinceResume =
+      audio.resumedFrom === null ? Infinity : performance.now() - audio.resumedFrom.at
+    return audio.resumedFrom !== null && sinceResume < RESUME_SETTLE_MS
+      ? audio.resumedFrom.ms + sinceResume
+      : readSongMs()
+  }
+
   return {
     scheduler,
-    readCurrentMs: () => {
-      const position = audio.liveSong?.readPosition()
-      return position === undefined ? scheduler.currentMs : songMsFromPosition(position)
+    readCurrentMs,
+    pauseSong: (heldAtMs) => {
+      if (audio.liveSong === null || audio.heldAtMs !== null) return
+      audio.heldAtMs = heldAtMs ?? readCurrentMs()
+      audio.liveSong.pause()
     },
+    resumeSong: async () => {
+      if (audio.heldAtMs === null) return
+      const heldAtMs = audio.heldAtMs
+      await audio.liveSong?.resume()
+      audio.resumedFrom = { ms: heldAtMs, at: performance.now() }
+      audio.heldAtMs = null
+    },
+    isHeld: () => audio.heldAtMs !== null,
     // A missing recording or song is only a quieter round, so the notes play on without it.
     startSong: (startAt, loadBacking) => {
       if (strudelCode) {

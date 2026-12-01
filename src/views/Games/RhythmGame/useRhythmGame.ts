@@ -9,9 +9,11 @@ import {
   NOTE_RADIUS,
   LANE_COLORS,
   LANE_KEYS,
+  BASS_STRING_NAMES,
   CONTROLS_GAME_ID,
   CONTROLS_DEFAULT_MAPPING,
   DIFFICULTY_TEMPO,
+  CHART_DIFFICULTY,
   type RgLane,
   type RhythmNote,
   type RgDifficulty,
@@ -32,7 +34,10 @@ import {
   findHittableNote,
   findFinishedHolds,
   stripHoldNotes,
-  findExpiredNotes
+  findExpiredNotes,
+  findWaitingNotes,
+  findWaitingNoteInLane,
+  assignBassStrings
 } from './rhythmGameUtilities'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
@@ -41,6 +46,7 @@ type Particle = { x: number; y: number; r: number; alpha: number; color: string;
 type LaneFlash = { alpha: number; result: 'perfect' | 'good' | 'miss' }
 
 type DrawContext = {
+  laneLabels: readonly string[]
   notes: RhythmNote[]
   laneActive: boolean[]
   combo: number
@@ -53,6 +59,8 @@ export type GameDeps = {
   difficulty: RgDifficulty
   /** Off turns every sustained note into a tap. */
   holdNotes: boolean
+  /** Holds a live Strudel song at each note until the player plays it; other songs ignore it. */
+  learningMode: boolean
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -64,10 +72,19 @@ export type GameDeps = {
   onSongEnd: () => void
 }
 
+/**
+ * Whether the round holds the song for the player. A recording cannot be held mid-song, so only a
+ * live Strudel song can be learned.
+ * @param deps - The round's song and options
+ * @returns True when the song waits at each note
+ */
+export const isLearningRound = (deps: GameDeps): boolean =>
+  deps.learningMode && Boolean(deps.customStrudelCode)
+
 const resolveNotes = async (deps: GameDeps): Promise<RhythmNote[]> =>
   deps.song === 'custom' && deps.customNotes?.length
     ? deps.customNotes.map((n) => ({ ...n }))
-    : fetchSongNotes(deps.song, deps.difficulty)
+    : fetchSongNotes(deps.song, CHART_DIFFICULTY)
 
 /**
  * The chart the player sees and the notes the scheduler plays. A live Strudel song still needs its
@@ -82,7 +99,8 @@ export const buildSongNotes = (
   deps: GameDeps,
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
-  const gameNotes = buildScheduledNotes(chart, deps.instrument)
+  // The song stops at each note, so the chart's own tones would drift away from it.
+  const gameNotes = isLearningRound(deps) ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
     : gameNotes
@@ -146,7 +164,8 @@ const drawLaneIndicators = (
   ctx: CanvasRenderingContext2D,
   h: number,
   laneW: number,
-  laneActive: boolean[]
+  laneActive: boolean[],
+  laneLabels: readonly string[]
 ): void => {
   Array.from({ length: LANES }, (_, lane) => lane).forEach((lane) => {
     const cx = laneW * lane + laneW / 2
@@ -166,8 +185,23 @@ const drawLaneIndicators = (
     ctx.font = `bold 13px monospace`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(LANE_KEYS[lane], cx, h - 40)
+    ctx.fillText(laneLabels[lane], cx, h - 40)
   })
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+}
+
+const drawFretNumber = (
+  ctx: CanvasRenderingContext2D,
+  fret: number,
+  centerX: number,
+  centerY: number
+): void => {
+  ctx.fillStyle = '#07070f'
+  ctx.font = 'bold 16px monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(fret), centerX, centerY)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
 }
@@ -241,6 +275,7 @@ const drawFrame = (
     ctx.roundRect(x, barTopY, nw, headY + NOTE_HEIGHT / 2 - barTopY, NOTE_RADIUS)
     ctx.fill()
     ctx.shadowBlur = 0
+    if (note.fret !== undefined) drawFretNumber(ctx, note.fret, x + nw / 2, headY)
   })
 
   context.laneFlashes.forEach((flash, lane) => {
@@ -304,7 +339,7 @@ const drawFrame = (
   ctx.globalAlpha = 1
   ctx.shadowBlur = 0
 
-  drawLaneIndicators(ctx, h, laneW, context.laneActive)
+  drawLaneIndicators(ctx, h, laneW, context.laneActive, context.laneLabels)
 
   if (context.combo > 1) {
     const mult = getComboMultiplier(context.combo)
@@ -347,12 +382,11 @@ export const useRhythmGame = (deps: GameDeps) => {
     deps.onScoreUpdate
   )
   const laneActive = ref<boolean[]>([false, false, false, false])
+  const isLearning = isLearningRound(deps)
 
   const tempoRate = resolveTempoRate(deps)
-  const { scheduler, readCurrentMs, startSong, stopSong } = createRhythmAudio(
-    tempoRate,
-    deps.customStrudelCode
-  )
+  const { scheduler, readCurrentMs, startSong, stopSong, pauseSong, resumeSong, isHeld } =
+    createRhythmAudio(tempoRate, deps.customStrudelCode)
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
@@ -366,16 +400,23 @@ export const useRhythmGame = (deps: GameDeps) => {
   const hitKey = ref(0)
   const progressPct = ref(0)
   const songDurationMs = ref(0)
-  const pressLane = (lane: RgLane): void => {
+  const pressLane = (lane: RgLane, playedMidi?: number): void => {
     const currentMs = readCurrentMs()
 
-    const index = findHittableNote(notes, lane, currentMs)
+    // A held song has stopped for this note, so playing it is right however far the clock ran on.
+    const waitingIndex =
+      isLearning && isHeld() ? findWaitingNoteInLane(notes, lane, currentMs, playedMidi) : -1
+    const index =
+      waitingIndex === -1 ? findHittableNote(notes, lane, currentMs, playedMidi) : waitingIndex
     if (index === -1) return
 
-    const delta = Math.abs(notes[index].time - currentMs)
-    const result = evaluateHit(delta)
+    const result =
+      waitingIndex === -1 ? evaluateHit(Math.abs(notes[index].time - currentMs)) : 'perfect'
     notes[index].hit = result
     notes[index].holding = notes[index].durationMs !== undefined && result !== 'miss'
+    if (isLearning && isHeld() && findWaitingNotes(notes, readCurrentMs()).length === 0) {
+      void resumeSong()
+    }
 
     registerHit(result)
     applyHitFeedback(result, lane, laneFlashes, deps.canvas.value, particles)
@@ -406,7 +447,10 @@ export const useRhythmGame = (deps: GameDeps) => {
     }
 
     findFinishedHolds(notes, currentMs).forEach((i) => finishHold(i, 'complete'))
-    const expired = findExpiredNotes(notes, currentMs)
+    const waitingNotes = isLearning ? findWaitingNotes(notes, currentMs) : []
+    if (waitingNotes.length > 0) pauseSong(notes[waitingNotes[0]].time)
+    // A held song never runs a note past its window, so nothing expires while learning.
+    const expired = isLearning ? [] : findExpiredNotes(notes, currentMs)
     expired.forEach((i) => {
       notes[i].hit = 'miss'
       registerHit('miss')
@@ -416,6 +460,7 @@ export const useRhythmGame = (deps: GameDeps) => {
     if (expired.length > 0) emitScore()
 
     const drawContext: DrawContext = {
+      laneLabels: deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS,
       notes,
       laneActive: laneActive.value,
       combo: combo.value,
@@ -448,7 +493,8 @@ export const useRhythmGame = (deps: GameDeps) => {
       deps.onSongEnd()
       return
     }
-    const song = buildSongNotes(loadedNotes, deps, tempoRate)
+    const charted = deps.instrument === 'bass' ? assignBassStrings(loadedNotes) : loadedNotes
+    const song = buildSongNotes(charted, deps, tempoRate)
     notes = song.chart
     songDurationMs.value = Math.max(
       deps.backgroundNotes?.at(-1)?.time ?? 0,

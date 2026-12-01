@@ -8,6 +8,9 @@ COPY . .
 # Vite inlines these at build time, so they have to exist before `pnpm build`, not at run time
 ARG VITE_SENTRY_DSN
 
+# The Strudel editor makes the production build exceed node's default 2 GB heap
+ENV NODE_OPTIONS=--max-old-space-size=4096
+
 RUN npm install -g pnpm@9 && pnpm install && pnpm build
 
 CMD ["pnpm", "run", "host"]

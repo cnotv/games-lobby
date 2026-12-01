@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue'
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
-import type { LobbyConfigField, LobbyPlayer } from '@/types/lobbyWizard'
-import { MATCHMAKER_ROOM, CONTROLS_CONFIG, DIFFICULTIES, DIFFICULTY_TEMPO, SONGS } from './config'
+import { BASS_TAB_UI } from './bassTabUi/bassTabUi'
+import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
+import {
+  MATCHMAKER_ROOM,
+  CONTROLS_CONFIG,
+  CHART_DIFFICULTY,
+  DIFFICULTIES,
+  DIFFICULTY_TEMPO,
+  SONGS
+} from './config'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
 import {
   midiStorageList,
@@ -38,6 +46,8 @@ const props = defineProps<{
   song: RgSong
   difficulty: RgDifficulty
   holdNotes: boolean
+  learningMode: boolean
+  useBass: boolean
   showResults?: boolean
   winnerId?: string | null
   localPeerId?: string
@@ -62,6 +72,8 @@ const emit = defineEmits<{
   instrumentPicked: [instrument: RgInstrument]
   'update:difficulty': [difficulty: RgDifficulty]
   'update:holdNotes': [holdNotes: boolean]
+  'update:learningMode': [learningMode: boolean]
+  'update:useBass': [useBass: boolean]
 }>()
 
 const store = useRhythmGameStore()
@@ -69,6 +81,11 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const library = ref<MidiLibraryEntry[]>([])
 const selectedMidiId = ref<string | null>(null)
 const selectedTrackIndex = ref(0)
+// The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
+const StrudelBassTab = defineAsyncComponent(() =>
+  import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
+)
+
 const STRUDEL_SONG_PREFIX = 'strudel:'
 // The songs saved in the Strudel editor come first, then the songs it ships with.
 migrateLegacyPastedSongs()
@@ -160,14 +177,28 @@ const difficultyField = computed(
 
 const holdNotesField = computed(
   (): LobbyConfigField => ({
-    type: 'select',
+    type: 'checkbox',
     key: 'holdNotes',
     label: 'Hold notes',
-    value: props.holdNotes ? 'on' : 'off',
-    options: [
-      { value: 'on', label: 'On' },
-      { value: 'off', label: 'Off' }
-    ]
+    value: props.holdNotes
+  })
+)
+
+const useBassField = computed(
+  (): LobbyConfigField => ({
+    type: 'checkbox',
+    key: 'useBass',
+    label: 'Use bass',
+    value: props.useBass
+  })
+)
+
+const learningModeField = computed(
+  (): LobbyConfigField => ({
+    type: 'checkbox',
+    key: 'learningMode',
+    label: 'Learning mode',
+    value: props.learningMode
   })
 )
 
@@ -189,6 +220,9 @@ const configFields = computed((): LobbyConfigField[] => [
   songField.value,
   ...(selectedMidiId.value === null ? [difficultyField.value] : []),
   holdNotesField.value,
+  useBassField.value,
+  // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
+  ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : [])
 ])
 
@@ -216,12 +250,29 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const tempoRate = DIFFICULTY_TEMPO[difficulty]
   emit(
     'midiParsed',
-    buildStrudelChart(midi, selectedTrackIndex.value, difficulty),
+    buildStrudelChart(midi, selectedTrackIndex.value, CHART_DIFFICULTY),
     [],
     song.label,
     buildLiveSongCode(code, cyclesPerSecond, tempoRate),
     tempoRate
   )
+}
+
+// With Use bass on, a new song opens on its bass channel, not on the song's own favourite.
+const chooseOpeningTrack = (
+  tracks: MidiTrackInfo[],
+  instrumentFlag: string | null,
+  wantsBass: boolean
+): { trackIndex: number; instrument: RgInstrument | null } => {
+  const bassTrack = wantsBass
+    ? tracks.find((track) => findGameInstrumentName(track.name) === 'bass')
+    : undefined
+  return bassTrack === undefined
+    ? {
+        trackIndex: findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index,
+        instrument: findGameInstrumentName(instrumentFlag)
+      }
+    : { trackIndex: bassTrack.index, instrument: 'bass' }
 }
 
 const pickStrudelSong = async (strudelId: string): Promise<void> => {
@@ -240,9 +291,13 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     if (tracks.length === 0) throw new Error('This song has no pitched notes to play')
     const instrumentFlag = parseStrudelInstrumentFlag(song.code)
     strudelSong.value = { code: song.code, cyclesPerSecond, midi, tracks }
-    selectedTrackIndex.value = findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index
-    const gameInstrument = findGameInstrumentName(instrumentFlag)
-    if (gameInstrument !== null) emit('instrumentPicked', gameInstrument)
+    const { trackIndex, instrument: gameInstrument } = chooseOpeningTrack(
+      tracks,
+      instrumentFlag,
+      props.useBass
+    )
+    selectedTrackIndex.value = trackIndex
+    if (gameInstrument !== null) announceInstrument(gameInstrument)
     emitStrudelSong(props.difficulty)
   } catch {
     if (!isStillPicked()) return
@@ -282,9 +337,29 @@ const pickDifficulty = (difficultyValue: string): void => {
   if (selectedStrudelId.value !== null) emitStrudelSong(pickedDifficulty.id)
 }
 
+// A bass channel means the player has a bass in hand, so the bass input is switched on with it.
+const announceInstrument = (instrument: RgInstrument): void => {
+  emit('instrumentPicked', instrument)
+  if (instrument === 'bass' && !props.useBass) emit('update:useBass', true)
+}
+
+const pickBassChannel = async (): Promise<void> => {
+  const bassTrack = strudelSong.value?.tracks.find(
+    (track) => findGameInstrumentName(track.name) === 'bass'
+  )
+  if (bassTrack !== undefined && bassTrack.index !== selectedTrackIndex.value) {
+    await pickTrack(bassTrack.index)
+  }
+}
+
 const pickTrack = async (trackIndex: number): Promise<void> => {
   if (selectedStrudelId.value !== null) {
     selectedTrackIndex.value = trackIndex
+    const pickedTrackName = strudelSong.value?.tracks.find(
+      (track) => track.index === trackIndex
+    )?.name
+    const trackInstrument = findGameInstrumentName(pickedTrackName ?? null)
+    if (trackInstrument !== null) announceInstrument(trackInstrument)
     emitStrudelSong(props.difficulty)
     return
   }
@@ -297,10 +372,15 @@ const pickTrack = async (trackIndex: number): Promise<void> => {
   )
 }
 
-const handleConfig = async (key: string, value: string | number): Promise<void> => {
+const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
-  if (key === 'holdNotes') emit('update:holdNotes', value === 'on')
+  if (key === 'holdNotes') emit('update:holdNotes', value === true)
+  if (key === 'learningMode') emit('update:learningMode', value === true)
+  if (key === 'useBass') {
+    emit('update:useBass', value === true)
+    if (value === true && selectedStrudelId.value !== null) await pickBassChannel()
+  }
   if (key === 'track') await pickTrack(Number(value))
 }
 
@@ -390,6 +470,7 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
+    :bass-device="useBass"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"
@@ -404,6 +485,11 @@ const closeEditor = (): void => {
     @action-tab="editorOpen = true"
     @instrument-picked="emit('instrumentPicked', $event)"
   >
+    <template #bass>
+      <div data-theme="dark">
+        <StrudelBassTab :ui="BASS_TAB_UI" />
+      </div>
+    </template>
     <template #profile-extra>
       <LobbyUIRow v-if="isHost" label="Your MIDI" inline>
         <LobbyUIButton variant="ghost" size="sm" @click="fileInput?.click()">Upload</LobbyUIButton>

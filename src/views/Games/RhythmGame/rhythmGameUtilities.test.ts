@@ -9,6 +9,9 @@ import {
   getGrade,
   findHittableNote,
   findExpiredNotes,
+  findWaitingNotes,
+  findWaitingNoteInLane,
+  assignBassStrings,
   evaluateRelease,
   findHeldNoteIndex,
   findFinishedHolds,
@@ -205,5 +208,76 @@ describe('hold notes', () => {
 
   it('turns holds back into taps', () => {
     expect(stripHoldNotes([holdNote])).toEqual([{ lane: 1, midiNote: 64, time: 1000 }])
+  })
+})
+
+describe('findWaitingNotes', () => {
+  const notes: RhythmNote[] = [
+    { lane: 0, midiNote: 40, time: 1000 },
+    { lane: 1, midiNote: 43, time: 1000 },
+    { lane: 2, midiNote: 45, time: 2000 }
+  ]
+
+  it('lists the notes that have reached the hit zone and are not yet played', () => {
+    expect(findWaitingNotes(notes, 1000)).toEqual([0, 1])
+  })
+
+  it('leaves out notes still on their way and notes already played', () => {
+    // Arrange
+    const played = notes.map((note, i) => (i === 0 ? { ...note, hit: 'perfect' as const } : note))
+
+    // Act
+    const waiting = findWaitingNotes(played, 500)
+
+    // Assert
+    expect(waiting).toEqual([])
+    expect(findWaitingNotes(played, 1500)).toEqual([1])
+  })
+})
+
+describe('findWaitingNoteInLane', () => {
+  it('finds a waiting note however long ago it reached the zone', () => {
+    const notes: RhythmNote[] = [{ lane: 2, midiNote: 45, time: 1000 }]
+
+    expect(findWaitingNoteInLane(notes, 2, 5000)).toBe(0)
+    expect(findWaitingNoteInLane(notes, 1, 5000)).toBe(-1)
+  })
+})
+
+describe('assignBassStrings', () => {
+  it('puts each note on its string and gives it the fret, keeping its time', () => {
+    // Arrange
+    const notes: RhythmNote[] = [
+      { lane: 0, midiNote: 40, time: 500 },
+      { lane: 0, midiNote: 45, time: 1000, durationMs: 600 }
+    ]
+
+    // Act
+    const strings = assignBassStrings(notes)
+
+    // Assert
+    expect(strings.map((note) => [note.lane, note.fret, note.time])).toEqual([
+      [2, 2, 500],
+      [3, 2, 1000]
+    ])
+    expect(strings[1].durationMs).toBe(600)
+  })
+})
+
+describe('playing the falling note exactly', () => {
+  const notes: RhythmNote[] = [{ lane: 3, midiNote: 45, time: 1000 }]
+
+  it('hits a note only when the played pitch is its pitch, not just its string', () => {
+    expect(findHittableNote(notes, 3, 1000, 45)).toBe(0)
+    expect(findHittableNote(notes, 3, 1000, 57)).toBe(-1)
+  })
+
+  it('ignores the pitch when the lane came from a key or a touch', () => {
+    expect(findHittableNote(notes, 3, 1000)).toBe(0)
+  })
+
+  it('finds a waiting note only for its own pitch', () => {
+    expect(findWaitingNoteInLane(notes, 3, 5000, 45)).toBe(0)
+    expect(findWaitingNoteInLane(notes, 3, 5000, 46)).toBe(-1)
   })
 })

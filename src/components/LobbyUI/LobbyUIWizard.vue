@@ -3,7 +3,12 @@ import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
-import type { LobbyConfigField, LobbyPendingRequest, LobbyPlayer } from '@/types/lobbyWizard'
+import type {
+  LobbyConfigField,
+  LobbyConfigValue,
+  LobbyPendingRequest,
+  LobbyPlayer
+} from '@/types/lobbyWizard'
 import type { ControlsMapperGameConfig } from '@/components/ControlsMapper/types'
 import ControlsMapperConfig from '@/components/ControlsMapper/ControlsMapperConfig.vue'
 import '@/assets/styles/lobby-ui.scss'
@@ -23,6 +28,8 @@ const props = withDefaults(
     matchmakerRoom: string
     configFields: LobbyConfigField[]
     controls?: ControlsMapperGameConfig
+    /** Adds a Bass device to the Controls bindings, whose page is the `bass` slot. */
+    bassDevice?: boolean
     /** Adds a tab that runs an action, `actionTab`, instead of showing a page of its own. */
     actionTabLabel?: string
     showResults?: boolean
@@ -35,7 +42,7 @@ const emit = defineEmits<{
   'update:playerName': [value: string]
   'update:playerColor': [value: string]
   nameChange: []
-  configChange: [key: string, value: string | number]
+  configChange: [key: string, value: LobbyConfigValue]
   startGame: []
   matchFound: [roomId: string]
   leaveRoom: []
@@ -140,7 +147,12 @@ onMounted(() => {
         :actions="controls.actions"
         :default-mapping="controls.defaultMapping"
         :faux-pad="controls.fauxPad"
-      />
+        :bass-device="bassDevice"
+      >
+        <template #bass>
+          <slot name="bass" />
+        </template>
+      </ControlsMapperConfig>
 
       <LobbyUIWizardForm
         v-else

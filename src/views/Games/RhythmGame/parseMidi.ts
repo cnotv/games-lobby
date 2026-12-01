@@ -7,7 +7,12 @@ export type { MidiTrackInfo } from '@webgamekit/audio'
 export { midiGetTracks as getMidiTracks } from '@webgamekit/audio'
 export { midiParseBackground as parseAllMidiNotes } from '@webgamekit/audio'
 
-const MIN_GAP_MS: Record<RgDifficulty, number> = { easy: 450, medium: 180, hard: 0 }
+const MIN_GAP_MS: Record<RgDifficulty, number> = {
+  'very-easy': 450,
+  easy: 450,
+  medium: 180,
+  hard: 0
+}
 
 const applyDifficulty = (notes: RhythmNote[], difficulty: RgDifficulty): RhythmNote[] => {
   const minGap = MIN_GAP_MS[difficulty]

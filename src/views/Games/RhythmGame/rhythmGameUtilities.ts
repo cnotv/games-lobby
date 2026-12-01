@@ -10,8 +10,10 @@ import {
   INSTRUMENT_PRESETS,
   type HitResult,
   type RgInstrument,
+  type RgLane,
   type RhythmNote
 } from './config'
+import { bassPositionForNote, foldIntoBassRange } from './midiController'
 
 /**
  * Turns a chart into the notes the chosen instrument plays, each at the song's own pitch.
@@ -95,19 +97,29 @@ export const getGrade = (accuracy: number): 'S' | 'A' | 'B' | 'C' | 'D' => {
   return 'D'
 }
 
+// A note a bass has to play is the pitch on the chart, in the octave the chart shows it in.
+const isPlayedPitch = (note: RhythmNote, playedMidi: number | undefined): boolean =>
+  playedMidi === undefined || foldIntoBassRange(note.midiNote) === foldIntoBassRange(playedMidi)
+
 /**
  * Returns the nearest unresolved note in a lane within the good hit window.
  * Searches backwards from currentMs to handle slightly late inputs.
  * @param notes - All notes in the song
  * @param lane - The lane that was pressed
  * @param currentMs - Current song elapsed time in ms
+ * @param playedMidi - The pitch a bass played, when the lane came from one; the note must be that pitch
  * @returns Matching note index or -1
  */
-export const findHittableNote = (notes: RhythmNote[], lane: number, currentMs: number): number => {
+export const findHittableNote = (
+  notes: RhythmNote[],
+  lane: number,
+  currentMs: number,
+  playedMidi?: number
+): number => {
   let best = -1
   let bestDelta = Infinity
   notes.forEach((note, i) => {
-    if (note.lane !== lane || note.hit !== undefined) return
+    if (note.lane !== lane || note.hit !== undefined || !isPlayedPitch(note, playedMidi)) return
     const delta = Math.abs(note.time - currentMs)
     if (delta <= HIT_WINDOW_GOOD_MS && delta < bestDelta) {
       best = i
@@ -128,6 +140,48 @@ export const findExpiredNotes = (notes: RhythmNote[], currentMs: number): number
     if (note.hit === undefined && currentMs - note.time > HIT_WINDOW_GOOD_MS) accumulator.push(i)
     return accumulator
   }, [])
+
+/**
+ * Turns a chart into a bass chart: a lane per string, each note with the fret it is played at.
+ * @param notes - The chart, with lanes from its pitch range
+ * @returns The same notes on their strings
+ */
+export const assignBassStrings = (notes: RhythmNote[]): RhythmNote[] =>
+  notes.map((note) => {
+    const { stringIndex, fret } = bassPositionForNote(note.midiNote)
+    return { ...note, lane: stringIndex as RgLane, fret }
+  })
+
+/**
+ * Returns the notes that have reached the hit zone and are not yet played, which the Learning
+ * mode holds the song for.
+ * @param notes - All notes
+ * @param currentMs - Current elapsed ms
+ * @returns Indices of the notes the player still has to play
+ */
+export const findWaitingNotes = (notes: RhythmNote[], currentMs: number): number[] =>
+  notes.reduce<number[]>((accumulator, note, i) => {
+    if (note.hit === undefined && note.time <= currentMs) accumulator.push(i)
+    return accumulator
+  }, [])
+
+/**
+ * Returns the first waiting note in a lane, whatever its distance from the clock.
+ * @param notes - All notes
+ * @param lane - The lane that was pressed
+ * @param currentMs - Current elapsed ms
+ * @param playedMidi - The pitch a bass played, when the lane came from one
+ * @returns The note's index, or -1 when no note waits in that lane
+ */
+export const findWaitingNoteInLane = (
+  notes: RhythmNote[],
+  lane: number,
+  currentMs: number,
+  playedMidi?: number
+): number =>
+  findWaitingNotes(notes, currentMs).find(
+    (index) => notes[index].lane === lane && isPlayedPitch(notes[index], playedMidi)
+  ) ?? -1
 
 /**
  * Whether a held note was let go in time. Letting go within the good window of its end counts,

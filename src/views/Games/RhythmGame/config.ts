@@ -30,6 +30,8 @@ export const MATCHMAKER_ROOM = 'rhythm-game-matchmaker'
 
 export const LANE_COLORS = ['#00e5ff', '#ff4081', '#ffd740', '#69ff47'] as const
 export const LANE_KEYS = ['D', 'F', 'J', 'K'] as const
+/** The lanes of a bass chart are its strings, lowest first. */
+export const BASS_STRING_NAMES = ['E', 'A', 'D', 'G'] as const
 export const LANE_DIRECTIONS = ['left', 'down', 'up', 'right'] as const
 
 export const CONTROLS_GAME_ID = 'rhythm-game'
@@ -67,7 +69,7 @@ export const CONTROLS_CONFIG: ControlsMapperGameConfig = {
   fauxPad: false
 }
 
-export type RgDifficulty = 'easy' | 'medium' | 'hard'
+export type RgDifficulty = 'very-easy' | 'easy' | 'medium' | 'hard'
 export type RgSong = 'electric-pulse' | 'neon-chase' | 'grid-storm' | 'custom'
 export type RgLane = 0 | 1 | 2 | 3
 export const GAME_INSTRUMENTS = ['piano', 'bass', 'guitar'] as const
@@ -108,6 +110,8 @@ export type HitResult = 'perfect' | 'good' | 'miss'
 
 export type RhythmNote = {
   lane: RgLane
+  /** Set on a bass chart, where the lane is a string: the fret the note is played at. */
+  fret?: number
   midiNote: number
   time: number
   /** Set on a sustained note: how long the player keeps the lane down. */
@@ -129,12 +133,27 @@ export type RgSongDef = {
 export const BACKING_VOLUME = 0.7
 
 /** Share of full speed each difficulty plays a song at, so a beginner has time to read the notes. */
-export const DIFFICULTY_TEMPO: Record<RgDifficulty, number> = { easy: 0.75, medium: 0.85, hard: 1 }
+export const DIFFICULTY_TEMPO: Record<RgDifficulty, number> = {
+  'very-easy': 0.375,
+  easy: 0.75,
+  medium: 0.85,
+  hard: 1
+}
+
+/** Difficulty changes only the speed, so every round charts the song's whole track. */
+export const CHART_DIFFICULTY: RgDifficulty = 'hard'
+
+/**
+ * How long after a held song restarts the clock is carried forward by the wall clock, because
+ * Strudel's scheduler reports a stale position until its first tick after starting.
+ */
+export const RESUME_SETTLE_MS = 200
 
 export const DIFFICULTIES: { id: RgDifficulty; label: string }[] = [
-  { id: 'easy', label: 'Easy' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'hard', label: 'Hard' }
+  { id: 'very-easy', label: 'Very easy (37.5%)' },
+  { id: 'easy', label: 'Easy (75%)' },
+  { id: 'medium', label: 'Medium (85%)' },
+  { id: 'hard', label: 'Hard (100%)' }
 ]
 
 export const SONGS: RgSongDef[] = [
@@ -161,5 +180,25 @@ export const SONGS: RgSongDef[] = [
   }
 ]
 
+/** Where the start page keeps what the player picked, so the next visit opens the same. */
+export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
+
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */
 export const LEGACY_PASTED_SONGS_STORAGE_KEY = 'rhythm-game-pasted-strudel-songs'
+
+const SHARP_NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const
+const FLAT_NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'] as const
+
+/**
+ * How a played MIDI note becomes a lane and a name on screen, per instrument. The four lanes
+ * split the twelve pitch classes into groups of three, counted up from the root pitch class, so
+ * a bass starting on its open E string plays E-F# on lane 1, G-A on lane 2, A#-C on lane 3 and C#-D# on lane 4.
+ */
+export const INSTRUMENT_NOTE_MAP: Record<
+  RgInstrument,
+  { rootPitchClass: number; noteNames: readonly string[] }
+> = {
+  piano: { rootPitchClass: 0, noteNames: SHARP_NOTE_NAMES },
+  bass: { rootPitchClass: 4, noteNames: FLAT_NOTE_NAMES },
+  guitar: { rootPitchClass: 4, noteNames: SHARP_NOTE_NAMES }
+}

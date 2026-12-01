@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
+import { useBassMidiController } from './useBassMidiController'
+import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
   type RgLane,
@@ -16,6 +18,8 @@ const props = defineProps<{
   song: RgSong
   difficulty: RgDifficulty
   holdNotes: boolean
+  learningMode: boolean
+  useBass: boolean
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -42,6 +46,7 @@ const game = useRhythmGame({
   song: props.song,
   difficulty: props.difficulty,
   holdNotes: props.holdNotes,
+  learningMode: props.learningMode,
   instrument: props.instrument,
   startAt: props.startAt,
   customNotes: props.customNotes,
@@ -50,6 +55,24 @@ const game = useRhythmGame({
   customTempoRate: props.customTempoRate,
   onScoreUpdate: (data) => emit('scoreUpdate', data),
   onSongEnd: () => emit('songEnd')
+})
+
+const pressLaneFromBass = (lane: RgLane, midi: number): void => {
+  game.laneActive.value = game.laneActive.value.map((_, i) => i === lane) as boolean[]
+  game.pressLane(lane, midi)
+}
+
+const releaseLaneFromBass = (lane: RgLane): void => {
+  game.laneActive.value = game.laneActive.value.map((_, i) =>
+    i === lane ? false : game.laneActive.value[i]
+  ) as boolean[]
+  game.releaseLane(lane)
+}
+
+const bass = useBassMidiController({
+  instrument: props.instrument,
+  onPress: pressLaneFromBass,
+  onRelease: releaseLaneFromBass
 })
 
 const resizeCanvas = (): void => {
@@ -100,6 +123,8 @@ onMounted(async () => {
   resizeCanvas()
   window.addEventListener('resize', resizeCanvas)
   controls = game.mountControls(gameContainer.value)
+  // The Start click that opened this round still counts as the gesture the microphone needs.
+  if (props.useBass) void bass.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()
 
@@ -162,6 +187,14 @@ onUnmounted(() => {
           {{ countdownValue === 0 ? 'GO!' : countdownValue }}
         </div>
       </Transition>
+      <div
+        v-if="bass.lastPlayedNote.value"
+        :key="`note-${bass.lastPlayedNote.value.key}`"
+        class="rg-game__played-note"
+        :style="{ left: `${((bass.lastPlayedNote.value.lane + 0.5) / LANES) * 100}%` }"
+      >
+        {{ bass.lastPlayedNote.value.label }}
+      </div>
       <div
         v-if="game.lastHit.value"
         :key="game.hitKey.value"
@@ -303,6 +336,29 @@ onUnmounted(() => {
 .rg-countdown-leave-to {
   opacity: 0;
   transform: scale(0.8);
+}
+
+.rg-game__played-note {
+  position: absolute;
+  top: 70%;
+  transform: translateX(-50%);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-medium);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  pointer-events: none;
+  z-index: 5;
+  animation: rg-played-note-fade 0.8s ease forwards;
+}
+
+@keyframes rg-played-note-fade {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .rg-game__hit-text {

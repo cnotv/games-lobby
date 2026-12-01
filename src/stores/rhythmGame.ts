@@ -1,8 +1,12 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { electHostId } from '../utils/electHostId'
 import type { ChatMessage } from '@webgamekit/chat'
 import type { ScheduledNote } from '@webgamekit/audio'
+import {
+  readStartPreferences,
+  writeStartPreferences
+} from '@/views/Games/RhythmGame/startPreferences'
 import type {
   RgSong,
   RgDifficulty,
@@ -34,15 +38,30 @@ export type RgPlayer = {
 export type RgPhase = 'lobby' | 'playing' | 'summary'
 
 export const useRhythmGameStore = defineStore('rhythmGame', () => {
+  const remembered = readStartPreferences()
   const players = ref<Record<string, RgPlayer>>({})
   const messages = ref<ChatMessage[]>([])
   const phase = ref<RgPhase>('lobby')
   const winnerId = ref<string | null>(null)
   const solo = ref(false)
   const song = ref<RgSong>('electric-pulse')
-  const difficulty = ref<RgDifficulty>('medium')
+  const difficulty = ref<RgDifficulty>(remembered.difficulty)
   /** Local to each player: a sustained note is held, or tapped when this is off. */
-  const holdNotes = ref(true)
+  const holdNotes = ref(remembered.holdNotes)
+  /** Local to each player: a live Strudel song waits at each note until it is played. */
+  const learningMode = ref(remembered.learningMode)
+  /** Local to each player: a bass is read as the lanes from the start of the round. */
+  const useBass = ref(remembered.useBass)
+
+  // The start page's options outlast the visit, Use bass included.
+  watch([difficulty, holdNotes, learningMode, useBass], () =>
+    writeStartPreferences({
+      difficulty: difficulty.value,
+      holdNotes: holdNotes.value,
+      learningMode: learningMode.value,
+      useBass: useBass.value
+    })
+  )
   const instrument = ref<RgInstrument>('piano')
   const customNotes = ref<RhythmNote[] | null>(null)
   const customSongName = ref('')
@@ -103,6 +122,8 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     song,
     difficulty,
     holdNotes,
+    learningMode,
+    useBass,
     instrument,
     customNotes,
     customSongName,
