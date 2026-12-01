@@ -257,6 +257,23 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
   )
 }
 
+// With Use bass on, a new song opens on its bass channel, not on the song's own favourite.
+const chooseOpeningTrack = (
+  tracks: MidiTrackInfo[],
+  instrumentFlag: string | null,
+  wantsBass: boolean
+): { trackIndex: number; instrument: RgInstrument | null } => {
+  const bassTrack = wantsBass
+    ? tracks.find((track) => findGameInstrumentName(track.name) === 'bass')
+    : undefined
+  return bassTrack === undefined
+    ? {
+        trackIndex: findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index,
+        instrument: findGameInstrumentName(instrumentFlag)
+      }
+    : { trackIndex: bassTrack.index, instrument: 'bass' }
+}
+
 const pickStrudelSong = async (strudelId: string): Promise<void> => {
   const song = strudelSongs.value.find((candidate) => candidate.id === strudelId)
   if (song === undefined) return
@@ -273,13 +290,12 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     if (tracks.length === 0) throw new Error('This song has no pitched notes to play')
     const instrumentFlag = parseStrudelInstrumentFlag(song.code)
     strudelSong.value = { code: song.code, cyclesPerSecond, midi, tracks }
-    // With Use bass on, a new song opens on its bass channel, not the song's own favourite.
-    const bassTrack = props.useBass
-      ? tracks.find((track) => findGameInstrumentName(track.name) === 'bass')
-      : undefined
-    selectedTrackIndex.value =
-      bassTrack?.index ?? findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index
-    const gameInstrument = bassTrack === undefined ? findGameInstrumentName(instrumentFlag) : 'bass'
+    const { trackIndex, instrument: gameInstrument } = chooseOpeningTrack(
+      tracks,
+      instrumentFlag,
+      props.useBass
+    )
+    selectedTrackIndex.value = trackIndex
     if (gameInstrument !== null) announceInstrument(gameInstrument)
     emitStrudelSong(props.difficulty)
   } catch {
