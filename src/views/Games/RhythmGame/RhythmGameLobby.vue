@@ -275,7 +275,7 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     strudelSong.value = { code: song.code, cyclesPerSecond, midi, tracks }
     selectedTrackIndex.value = findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index
     const gameInstrument = findGameInstrumentName(instrumentFlag)
-    if (gameInstrument !== null) emit('instrumentPicked', gameInstrument)
+    if (gameInstrument !== null) announceInstrument(gameInstrument)
     emitStrudelSong(props.difficulty)
   } catch {
     if (!isStillPicked()) return
@@ -315,6 +315,21 @@ const pickDifficulty = (difficultyValue: string): void => {
   if (selectedStrudelId.value !== null) emitStrudelSong(pickedDifficulty.id)
 }
 
+// A bass channel means the player has a bass in hand, so the bass input is switched on with it.
+const announceInstrument = (instrument: RgInstrument): void => {
+  emit('instrumentPicked', instrument)
+  if (instrument === 'bass' && !props.useBass) emit('update:useBass', true)
+}
+
+const pickBassChannel = async (): Promise<void> => {
+  const bassTrack = strudelSong.value?.tracks.find(
+    (track) => findGameInstrumentName(track.name) === 'bass'
+  )
+  if (bassTrack !== undefined && bassTrack.index !== selectedTrackIndex.value) {
+    await pickTrack(bassTrack.index)
+  }
+}
+
 const pickTrack = async (trackIndex: number): Promise<void> => {
   if (selectedStrudelId.value !== null) {
     selectedTrackIndex.value = trackIndex
@@ -322,7 +337,7 @@ const pickTrack = async (trackIndex: number): Promise<void> => {
       (track) => track.index === trackIndex
     )?.name
     const trackInstrument = findGameInstrumentName(pickedTrackName ?? null)
-    if (trackInstrument !== null) emit('instrumentPicked', trackInstrument)
+    if (trackInstrument !== null) announceInstrument(trackInstrument)
     emitStrudelSong(props.difficulty)
     return
   }
@@ -340,7 +355,10 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === true)
   if (key === 'learningMode') emit('update:learningMode', value === true)
-  if (key === 'useBass') emit('update:useBass', value === true)
+  if (key === 'useBass') {
+    emit('update:useBass', value === true)
+    if (value === true && selectedStrudelId.value !== null) await pickBassChannel()
+  }
   if (key === 'track') await pickTrack(Number(value))
 }
 
@@ -430,7 +448,6 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
-    extra-tab-label="Bass"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"
@@ -445,9 +462,9 @@ const closeEditor = (): void => {
     @action-tab="editorOpen = true"
     @instrument-picked="emit('instrumentPicked', $event)"
   >
-    <template #extra>
-      <div data-theme="dark">
-        <StrudelBassTab />
+    <template #controls-extra>
+      <div v-if="useBass" data-theme="dark">
+        <StrudelBassTab compact />
       </div>
     </template>
     <template #profile-extra>
