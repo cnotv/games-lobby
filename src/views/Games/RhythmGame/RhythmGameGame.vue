@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
-import { LobbyUIButton } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
@@ -75,16 +74,6 @@ const bass = useBassMidiController({
   onPress: pressLaneFromBass,
   onRelease: releaseLaneFromBass
 })
-
-const bassButtonLabel = computed(() =>
-  bass.status.value === 'connected'
-    ? 'Bass on'
-    : bass.status.value === 'starting'
-      ? 'Starting'
-      : bass.status.value === 'denied'
-        ? 'Bass blocked'
-        : 'Use bass'
-)
 
 const resizeCanvas = (): void => {
   const element = canvas.value
@@ -173,14 +162,6 @@ onUnmounted(() => {
       <div class="rg-game__hud-center">
         <span class="rg-game__song-label">{{ (songName || song).toUpperCase() }}</span>
       </div>
-      <LobbyUIButton
-        variant="ghost"
-        size="sm"
-        :disabled="bass.status.value !== 'idle'"
-        @click="bass.start()"
-      >
-        {{ bassButtonLabel }}
-      </LobbyUIButton>
       <div v-if="opponentName" class="rg-game__hud-right">
         <span class="rg-game__label">{{ opponentName }}</span>
         <span class="rg-game__value">{{ (opponentScore ?? 0).toLocaleString() }}</span>

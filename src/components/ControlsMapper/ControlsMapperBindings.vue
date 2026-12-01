@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, type Component } from 'vue'
-import { X, Keyboard, Gamepad2, Joystick } from 'lucide-vue-next'
+import { X, Guitar, Keyboard, Gamepad2, Joystick } from 'lucide-vue-next'
 import {
   LobbyUIButton,
   LobbyUIIconButton,
@@ -16,7 +16,13 @@ import { useBindingCapture } from './useBindingCapture'
 import { useGamepadPlugged } from './useControlAvailability'
 
 const props = withDefaults(
-  defineProps<{ gameId?: string; actions?: MapperActionConfig[]; fauxPad?: boolean }>(),
+  defineProps<{
+    gameId?: string
+    actions?: MapperActionConfig[]
+    fauxPad?: boolean
+    /** Adds a Bass device before the others, whose page is the `bass` slot. */
+    bassDevice?: boolean
+  }>(),
   { actions: () => MAPPER_ACTIONS, fauxPad: true }
 )
 
@@ -40,19 +46,31 @@ const isDeviceAvailable = (device: ControlDevice): boolean => {
   return true
 }
 
-const deviceOptions = computed(() =>
-  MAPPER_DEVICES.filter((device) => isDeviceAvailable(device.id)).map((device) => ({
+const BASS_DEVICE = 'bass'
+
+const deviceOptions = computed(() => [
+  ...(props.bassDevice ? [{ value: BASS_DEVICE, label: 'Bass', icon: Guitar }] : []),
+  ...MAPPER_DEVICES.filter((device) => isDeviceAvailable(device.id)).map((device) => ({
     value: device.id,
     label: device.label,
     icon: DEVICE_ICONS[device.id]
   }))
-)
+])
 
 // A device that is gone (unplugged pad, hidden faux-pad) falls back to the keyboard.
 const activeDevice = computed(() =>
   isDeviceAvailable(store.activeDevice) ? store.activeDevice : 'keyboard'
 )
-const setDevice = (device: string) => store.setActiveDevice(device as ControlDevice)
+// A bass, when there is one, is the device the page opens on until another is picked.
+const pickedDevice = ref<string | null>(null)
+const isBassShown = computed(
+  () => props.bassDevice === true && (pickedDevice.value ?? BASS_DEVICE) === BASS_DEVICE
+)
+const shownDevice = computed(() => (isBassShown.value ? BASS_DEVICE : activeDevice.value))
+const setDevice = (device: string) => {
+  pickedDevice.value = device
+  if (device !== BASS_DEVICE) store.setActiveDevice(device as ControlDevice)
+}
 
 const listeningActionId = ref<string | null>(null)
 
@@ -143,14 +161,16 @@ const isListening = computed(() => listeningDevice.value !== null)
   <div class="mapper-bindings">
     <div class="mapper-bindings__tabs" data-lui-row>
       <LobbyUIOptionToggle
-        :model-value="activeDevice"
+        :model-value="shownDevice"
         :options="deviceOptions"
         hide-label-on-mobile
         @update:model-value="setDevice"
       />
     </div>
 
-    <div v-if="activeDevice !== 'faux-pad'" class="mapper-bindings__grid">
+    <slot v-if="isBassShown" name="bass" />
+
+    <div v-else-if="activeDevice !== 'faux-pad'" class="mapper-bindings__grid">
       <div v-for="action in actions" :key="action.id" class="mapper-bindings__row" data-lui-row>
         <span class="mapper-bindings__label">{{ action.label }}</span>
         <button

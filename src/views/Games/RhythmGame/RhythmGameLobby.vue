@@ -448,6 +448,7 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
+    :bass-device="useBass"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"
@@ -462,8 +463,8 @@ const closeEditor = (): void => {
     @action-tab="editorOpen = true"
     @instrument-picked="emit('instrumentPicked', $event)"
   >
-    <template #controls-extra>
-      <div v-if="useBass" data-theme="dark">
+    <template #bass>
+      <div data-theme="dark">
         <StrudelBassTab compact />
       </div>
     </template>

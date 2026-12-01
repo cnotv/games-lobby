@@ -15,6 +15,7 @@ const props = defineProps<{
   actions: MapperActionConfig[]
   defaultMapping?: ControlMapping
   fauxPad?: boolean
+  bassDevice?: boolean
 }>()
 
 const store = useControlsMapperStore(props.gameId, props.defaultMapping)
@@ -47,7 +48,12 @@ const setTab = (value: string) => {
       :game-id="gameId"
       :actions="actions"
       :faux-pad="showFauxPad"
-    />
+      :bass-device="bassDevice"
+    >
+      <template #bass>
+        <slot name="bass" />
+      </template>
+    </ControlsMapperBindings>
     <ControlsMapperStyle v-else-if="activeTab === 'style'" :game-id="gameId" />
     <ControlsMapperPresets v-else :game-id="gameId" />
 

@@ -28,6 +28,8 @@ const props = withDefaults(
     matchmakerRoom: string
     configFields: LobbyConfigField[]
     controls?: ControlsMapperGameConfig
+    /** Adds a Bass device to the Controls bindings, whose page is the `bass` slot. */
+    bassDevice?: boolean
     /** Adds a tab that runs an action, `actionTab`, instead of showing a page of its own. */
     actionTabLabel?: string
     showResults?: boolean
@@ -139,15 +141,18 @@ onMounted(() => {
         />
       </div>
 
-      <template v-if="controls && wizardTab === 'controls'">
-        <ControlsMapperConfig
-          :game-id="controls.gameId"
-          :actions="controls.actions"
-          :default-mapping="controls.defaultMapping"
-          :faux-pad="controls.fauxPad"
-        />
-        <slot name="controls-extra" />
-      </template>
+      <ControlsMapperConfig
+        v-if="controls && wizardTab === 'controls'"
+        :game-id="controls.gameId"
+        :actions="controls.actions"
+        :default-mapping="controls.defaultMapping"
+        :faux-pad="controls.fauxPad"
+        :bass-device="bassDevice"
+      >
+        <template #bass>
+          <slot name="bass" />
+        </template>
+      </ControlsMapperConfig>
 
       <LobbyUIWizardForm
         v-else
