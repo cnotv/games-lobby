@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
+import { BASS_TAB_UI } from './bassTabUi/bassTabUi'
 import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
 import {
   MATCHMAKER_ROOM,
@@ -486,7 +487,7 @@ const closeEditor = (): void => {
   >
     <template #bass>
       <div data-theme="dark">
-        <StrudelBassTab />
+        <StrudelBassTab :ui="BASS_TAB_UI" />
       </div>
     </template>
     <template #profile-extra>
