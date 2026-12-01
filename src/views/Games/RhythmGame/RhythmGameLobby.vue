@@ -486,7 +486,7 @@ const closeEditor = (): void => {
   >
     <template #bass>
       <div data-theme="dark">
-        <StrudelBassTab compact />
+        <StrudelBassTab />
       </div>
     </template>
     <template #profile-extra>
