@@ -273,8 +273,13 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     if (tracks.length === 0) throw new Error('This song has no pitched notes to play')
     const instrumentFlag = parseStrudelInstrumentFlag(song.code)
     strudelSong.value = { code: song.code, cyclesPerSecond, midi, tracks }
-    selectedTrackIndex.value = findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index
-    const gameInstrument = findGameInstrumentName(instrumentFlag)
+    // With Use bass on, a new song opens on its bass channel, not the song's own favourite.
+    const bassTrack = props.useBass
+      ? tracks.find((track) => findGameInstrumentName(track.name) === 'bass')
+      : undefined
+    selectedTrackIndex.value =
+      bassTrack?.index ?? findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index
+    const gameInstrument = bassTrack === undefined ? findGameInstrumentName(instrumentFlag) : 'bass'
     if (gameInstrument !== null) announceInstrument(gameInstrument)
     emitStrudelSong(props.difficulty)
   } catch {
