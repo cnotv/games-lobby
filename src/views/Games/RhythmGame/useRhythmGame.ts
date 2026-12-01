@@ -400,12 +400,14 @@ export const useRhythmGame = (deps: GameDeps) => {
   const hitKey = ref(0)
   const progressPct = ref(0)
   const songDurationMs = ref(0)
-  const pressLane = (lane: RgLane): void => {
+  const pressLane = (lane: RgLane, playedMidi?: number): void => {
     const currentMs = readCurrentMs()
 
     // A held song has stopped for this note, so playing it is right however far the clock ran on.
-    const waitingIndex = isLearning && isHeld() ? findWaitingNoteInLane(notes, lane, currentMs) : -1
-    const index = waitingIndex === -1 ? findHittableNote(notes, lane, currentMs) : waitingIndex
+    const waitingIndex =
+      isLearning && isHeld() ? findWaitingNoteInLane(notes, lane, currentMs, playedMidi) : -1
+    const index =
+      waitingIndex === -1 ? findHittableNote(notes, lane, currentMs, playedMidi) : waitingIndex
     if (index === -1) return
 
     const result =

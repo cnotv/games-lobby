@@ -8,7 +8,7 @@ type PlayedNote = { label: string; lane: RgLane; key: number }
 
 type BassControllerDeps = {
   instrument: RgInstrument
-  onPress: (lane: RgLane) => void
+  onPress: (lane: RgLane, midi: number) => void
   onRelease: (lane: RgLane) => void
 }
 
@@ -38,7 +38,7 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
           lane,
           key: noteCounter.value
         }
-        deps.onPress(lane)
+        deps.onPress(lane, midi)
       },
       onNoteOff: ({ midi }) => {
         const heldLane = lanesByHeldNote.get(midi)

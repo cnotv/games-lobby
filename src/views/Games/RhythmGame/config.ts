@@ -69,7 +69,7 @@ export const CONTROLS_CONFIG: ControlsMapperGameConfig = {
   fauxPad: false
 }
 
-export type RgDifficulty = 'easy' | 'medium' | 'hard'
+export type RgDifficulty = 'very-easy' | 'easy' | 'medium' | 'hard'
 export type RgSong = 'electric-pulse' | 'neon-chase' | 'grid-storm' | 'custom'
 export type RgLane = 0 | 1 | 2 | 3
 export const GAME_INSTRUMENTS = ['piano', 'bass', 'guitar'] as const
@@ -133,7 +133,12 @@ export type RgSongDef = {
 export const BACKING_VOLUME = 0.7
 
 /** Share of full speed each difficulty plays a song at, so a beginner has time to read the notes. */
-export const DIFFICULTY_TEMPO: Record<RgDifficulty, number> = { easy: 0.75, medium: 0.85, hard: 1 }
+export const DIFFICULTY_TEMPO: Record<RgDifficulty, number> = {
+  'very-easy': 0.375,
+  easy: 0.75,
+  medium: 0.85,
+  hard: 1
+}
 
 /** Difficulty changes only the speed, so every round charts the song's whole track. */
 export const CHART_DIFFICULTY: RgDifficulty = 'hard'
@@ -145,9 +150,10 @@ export const CHART_DIFFICULTY: RgDifficulty = 'hard'
 export const RESUME_SETTLE_MS = 200
 
 export const DIFFICULTIES: { id: RgDifficulty; label: string }[] = [
-  { id: 'easy', label: 'Easy' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'hard', label: 'Hard' }
+  { id: 'very-easy', label: 'Very easy (37.5%)' },
+  { id: 'easy', label: 'Easy (75%)' },
+  { id: 'medium', label: 'Medium (85%)' },
+  { id: 'hard', label: 'Hard (100%)' }
 ]
 
 export const SONGS: RgSongDef[] = [

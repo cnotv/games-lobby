@@ -263,3 +263,21 @@ describe('assignBassStrings', () => {
     expect(strings[1].durationMs).toBe(600)
   })
 })
+
+describe('playing the falling note exactly', () => {
+  const notes: RhythmNote[] = [{ lane: 3, midiNote: 45, time: 1000 }]
+
+  it('hits a note only when the played pitch is its pitch, not just its string', () => {
+    expect(findHittableNote(notes, 3, 1000, 45)).toBe(0)
+    expect(findHittableNote(notes, 3, 1000, 57)).toBe(-1)
+  })
+
+  it('ignores the pitch when the lane came from a key or a touch', () => {
+    expect(findHittableNote(notes, 3, 1000)).toBe(0)
+  })
+
+  it('finds a waiting note only for its own pitch', () => {
+    expect(findWaitingNoteInLane(notes, 3, 5000, 45)).toBe(0)
+    expect(findWaitingNoteInLane(notes, 3, 5000, 46)).toBe(-1)
+  })
+})

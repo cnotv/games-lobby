@@ -18,7 +18,7 @@ const HIGHEST_BASS_NOTE = BASS_OPEN_STRING_MIDI[BASS_OPEN_STRING_MIDI.length - 1
  * @param midiNote - The note number
  * @returns The same note in the bass's range
  */
-const foldIntoBassRange = (midiNote: number): number =>
+export const foldIntoBassRange = (midiNote: number): number =>
   midiNote < LOWEST_BASS_NOTE
     ? foldIntoBassRange(midiNote + SEMITONES_PER_OCTAVE)
     : midiNote > HIGHEST_BASS_NOTE

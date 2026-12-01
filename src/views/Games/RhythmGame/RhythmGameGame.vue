@@ -58,9 +58,9 @@ const game = useRhythmGame({
   onSongEnd: () => emit('songEnd')
 })
 
-const pressLaneFromBass = (lane: RgLane): void => {
+const pressLaneFromBass = (lane: RgLane, midi: number): void => {
   game.laneActive.value = game.laneActive.value.map((_, i) => i === lane) as boolean[]
-  game.pressLane(lane)
+  game.pressLane(lane, midi)
 }
 
 const releaseLaneFromBass = (lane: RgLane): void => {
