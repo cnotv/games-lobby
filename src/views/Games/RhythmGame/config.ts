@@ -180,6 +180,9 @@ export const SONGS: RgSongDef[] = [
   }
 ]
 
+/** Where the start page keeps what the player picked, so the next visit opens the same. */
+export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
+
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */
 export const LEGACY_PASTED_SONGS_STORAGE_KEY = 'rhythm-game-pasted-strudel-songs'
 
