@@ -3,9 +3,9 @@ import { createBassMidi, type BassMidiHandle } from '@webgamekit/bass-midi'
 import { readBassStringSetup } from '@webgamekit/strudel-editor/helpers'
 import type { RgInstrument, RgLane } from './config'
 import { formatGuessedNote, formatPlayedNote, mapMidiNoteToLane } from './midiController'
+import type { PlayedNote } from './types'
 
 type BassControllerStatus = 'idle' | 'starting' | 'connected' | 'denied'
-type PlayedNote = { label: string; lane: RgLane; key: number; midi: number }
 
 type BassControllerDeps = {
   instrument: RgInstrument

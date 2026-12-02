@@ -6,7 +6,8 @@ const DEFAULT_START_PREFERENCES: RgStartPreferences = {
   difficulty: 'medium',
   holdNotes: true,
   learningMode: false,
-  useBass: false
+  useBass: false,
+  useMidiPiano: false
 }
 
 const parseJson = (text: string): unknown => {
@@ -41,7 +42,11 @@ export const readStartPreferences = (): RgStartPreferences => {
       readField(stored, 'learningMode'),
       DEFAULT_START_PREFERENCES.learningMode
     ),
-    useBass: booleanOr(readField(stored, 'useBass'), DEFAULT_START_PREFERENCES.useBass)
+    useBass: booleanOr(readField(stored, 'useBass'), DEFAULT_START_PREFERENCES.useBass),
+    useMidiPiano: booleanOr(
+      readField(stored, 'useMidiPiano'),
+      DEFAULT_START_PREFERENCES.useMidiPiano
+    )
   }
 }
 

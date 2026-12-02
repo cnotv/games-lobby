@@ -10,13 +10,20 @@ describe('start page preferences', () => {
       difficulty: 'medium',
       holdNotes: true,
       learningMode: false,
-      useBass: false
+      useBass: false,
+      useMidiPiano: false
     })
   })
 
   it('remembers what the player picked, Use bass included', () => {
     // Arrange
-    const picked = { difficulty: 'very-easy', holdNotes: false, learningMode: true, useBass: true }
+    const picked = {
+      difficulty: 'very-easy',
+      holdNotes: false,
+      learningMode: true,
+      useBass: true,
+      useMidiPiano: true
+    }
 
     // Act
     writeStartPreferences(picked)
@@ -35,7 +42,8 @@ describe('start page preferences', () => {
       difficulty: 'medium',
       holdNotes: true,
       learningMode: false,
-      useBass: true
+      useBass: true,
+      useMidiPiano: false
     })
   })
 

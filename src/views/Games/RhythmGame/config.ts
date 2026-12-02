@@ -181,6 +181,13 @@ export const SONGS: RgSongDef[] = [
 ]
 
 /** Where the start page keeps what the player picked, so the next visit opens the same. */
+/** What a round says when the MIDI piano cannot be heard, by controller status. */
+export const MIDI_PIANO_NOTICES: Partial<Record<string, string>> = {
+  'no-device': 'No MIDI keyboard found. Plug one in.',
+  denied: 'MIDI access was refused. Allow it for this site.',
+  unsupported: 'This browser cannot read MIDI. Try Chrome, Edge or Firefox.'
+}
+
 export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
 
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */

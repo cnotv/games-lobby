@@ -35,6 +35,7 @@ const {
   holdNotes,
   learningMode,
   useBass,
+  useMidiPiano,
   instrument,
   customNotes,
   customSongName,
@@ -224,6 +225,7 @@ onMounted(() => {
       :hold-notes="holdNotes"
       :learning-mode="learningMode"
       :use-bass="useBass"
+      :use-midi-piano="useMidiPiano"
       :winner-id="winnerId"
       :local-peer-id="localPeerId || 'solo'"
       @update:player-name="playerName = $event"
@@ -240,6 +242,7 @@ onMounted(() => {
       @update:hold-notes="store.holdNotes = $event"
       @update:learning-mode="store.learningMode = $event"
       @update:use-bass="store.useBass = $event"
+      @update:use-midi-piano="store.useMidiPiano = $event"
     />
 
     <RhythmGameGame
@@ -249,6 +252,7 @@ onMounted(() => {
       :hold-notes="holdNotes"
       :learning-mode="learningMode"
       :use-bass="useBass"
+      :use-midi-piano="useMidiPiano"
       :instrument="instrument"
       :custom-notes="customNotes"
       :background-notes="backgroundNotes"

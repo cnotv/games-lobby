@@ -48,6 +48,7 @@ const props = defineProps<{
   holdNotes: boolean
   learningMode: boolean
   useBass: boolean
+  useMidiPiano: boolean
   showResults?: boolean
   winnerId?: string | null
   localPeerId?: string
@@ -74,6 +75,7 @@ const emit = defineEmits<{
   'update:holdNotes': [holdNotes: boolean]
   'update:learningMode': [learningMode: boolean]
   'update:useBass': [useBass: boolean]
+  'update:useMidiPiano': [useMidiPiano: boolean]
 }>()
 
 const store = useRhythmGameStore()
@@ -193,6 +195,15 @@ const useBassField = computed(
   })
 )
 
+const useMidiPianoField = computed(
+  (): LobbyConfigField => ({
+    type: 'checkbox',
+    key: 'useMidiPiano',
+    label: 'MIDI piano',
+    value: props.useMidiPiano
+  })
+)
+
 const learningModeField = computed(
   (): LobbyConfigField => ({
     type: 'checkbox',
@@ -221,6 +232,7 @@ const configFields = computed((): LobbyConfigField[] => [
   ...(selectedMidiId.value === null ? [difficultyField.value] : []),
   holdNotesField.value,
   useBassField.value,
+  useMidiPianoField.value,
   // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : [])
@@ -377,6 +389,7 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === true)
   if (key === 'learningMode') emit('update:learningMode', value === true)
+  if (key === 'useMidiPiano') emit('update:useMidiPiano', value === true)
   if (key === 'useBass') {
     emit('update:useBass', value === true)
     if (value === true && selectedStrudelId.value !== null) await pickBassChannel()

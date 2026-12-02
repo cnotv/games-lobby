@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
+import { useMidiPianoController } from './useMidiPianoController'
 import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
@@ -9,7 +10,8 @@ import {
   type RgSong,
   type RgDifficulty,
   type RgInstrument,
-  type RhythmNote
+  type RhythmNote,
+  MIDI_PIANO_NOTICES
 } from './config'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
@@ -20,6 +22,7 @@ const props = defineProps<{
   holdNotes: boolean
   learningMode: boolean
   useBass: boolean
+  useMidiPiano: boolean
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -57,12 +60,12 @@ const game = useRhythmGame({
   onSongEnd: () => emit('songEnd')
 })
 
-const pressLaneFromBass = (lane: RgLane, midi: number): void => {
+const pressLaneFromInstrument = (lane: RgLane, midi?: number): void => {
   game.laneActive.value = game.laneActive.value.map((_, i) => i === lane) as boolean[]
   game.pressLane(lane, midi)
 }
 
-const releaseLaneFromBass = (lane: RgLane): void => {
+const releaseLaneFromInstrument = (lane: RgLane): void => {
   game.laneActive.value = game.laneActive.value.map((_, i) =>
     i === lane ? false : game.laneActive.value[i]
   ) as boolean[]
@@ -71,9 +74,25 @@ const releaseLaneFromBass = (lane: RgLane): void => {
 
 const bass = useBassMidiController({
   instrument: props.instrument,
-  onPress: pressLaneFromBass,
-  onRelease: releaseLaneFromBass
+  onPress: pressLaneFromInstrument,
+  onRelease: releaseLaneFromInstrument
 })
+
+// No pitch is passed on: any key of a lane plays its note.
+const midiPiano = useMidiPianoController({
+  instrument: props.instrument,
+  onPress: (lane) => pressLaneFromInstrument(lane),
+  onRelease: releaseLaneFromInstrument
+})
+
+const playedNotes = computed(() =>
+  [
+    { source: 'bass', note: bass.lastPlayedNote.value },
+    { source: 'midi-piano', note: midiPiano.lastPlayedNote.value }
+  ].flatMap(({ source, note }) => (note === null ? [] : [{ ...note, id: `${source}-${note.key}` }]))
+)
+
+const midiPianoNotice = computed(() => MIDI_PIANO_NOTICES[midiPiano.status.value] ?? null)
 
 const resizeCanvas = (): void => {
   const element = canvas.value
@@ -125,6 +144,7 @@ onMounted(async () => {
   controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
   if (props.useBass) void bass.start()
+  if (props.useMidiPiano) void midiPiano.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()
 
@@ -188,13 +208,14 @@ onUnmounted(() => {
         </div>
       </Transition>
       <div
-        v-if="bass.lastPlayedNote.value"
-        :key="`note-${bass.lastPlayedNote.value.key}`"
+        v-for="note in playedNotes"
+        :key="note.id"
         class="rg-game__played-note"
-        :style="{ left: `${((bass.lastPlayedNote.value.lane + 0.5) / LANES) * 100}%` }"
+        :style="{ left: `${((note.lane + 0.5) / LANES) * 100}%` }"
       >
-        {{ bass.lastPlayedNote.value.label }}
+        {{ note.label }}
       </div>
+      <p v-if="midiPianoNotice" class="rg-game__notice" role="status">{{ midiPianoNotice }}</p>
       <div
         v-if="game.lastHit.value"
         :key="game.hitKey.value"
@@ -359,6 +380,21 @@ onUnmounted(() => {
   100% {
     opacity: 0;
   }
+}
+
+.rg-game__notice {
+  position: absolute;
+  top: var(--spacing-2);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-small);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
 }
 
 .rg-game__hit-text {
