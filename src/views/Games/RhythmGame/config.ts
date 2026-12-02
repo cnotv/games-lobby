@@ -108,6 +108,17 @@ type InstrumentPreset = {
   attackTimeSec: number
 }
 
+/** The Strudel sound the Bass section's synth plays each note on, for the instrument picked at the start. */
+export const RHYTHM_BASS_SYNTH_SOUNDS: Record<RgInstrument, string> = {
+  piano: 'gm_piano',
+  bass: 'gm_electric_bass_finger',
+  guitar: 'gm_acoustic_guitar_nylon'
+}
+
+/** The Bass section plays the picked instrument rather than the raw bass, until the player changes it. */
+export const RHYTHM_BASS_SYNTH_PERCENT = 100
+export const RHYTHM_BASS_MONITOR_PERCENT = 0
+
 export const INSTRUMENT_PRESETS: Record<RgInstrument, InstrumentPreset> = {
   piano: {
     waveType: 'triangle',

@@ -12,6 +12,9 @@ import {
   DIFFICULTIES,
   DIFFICULTY_TEMPO,
   PLAY_INSTRUMENTS,
+  RHYTHM_BASS_MONITOR_PERCENT,
+  RHYTHM_BASS_SYNTH_PERCENT,
+  RHYTHM_BASS_SYNTH_SOUNDS,
   SONGS
 } from './config'
 import type { RgPlayInstrument } from './types'
@@ -497,8 +500,15 @@ const closeEditor = (): void => {
     @instrument-picked="emit('instrumentPicked', $event)"
   >
     <template #bass>
-      <div data-theme="dark">
-        <StrudelBassTab :ui="BASS_TAB_UI" />
+      <div class="rgl-bass" data-theme="dark">
+        <StrudelBassTab
+          :ui="BASS_TAB_UI"
+          :synth-sound="RHYTHM_BASS_SYNTH_SOUNDS[store.instrument]"
+          :sound-picker="false"
+          :default-synth-percent="RHYTHM_BASS_SYNTH_PERCENT"
+          :default-monitor-percent="RHYTHM_BASS_MONITOR_PERCENT"
+          auto-start
+        />
       </div>
     </template>
     <template #profile-extra>
@@ -530,6 +540,18 @@ const closeEditor = (): void => {
 </template>
 
 <style scoped>
+/* The Bass tab's own text takes the LobbyUI look through the fonts and colours it reads. */
+.rgl-bass {
+  --strudel-bass-note-font: var(--lui-font);
+  --strudel-bass-label-font: var(--lui-font);
+  --color-foreground: var(--lui-text-color);
+  --color-muted-foreground: var(--lui-text-color);
+
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+}
+
 .rgl-file-input {
   display: none;
 }
