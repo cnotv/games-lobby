@@ -21,6 +21,30 @@ export const COMBO_THRESHOLDS = [10, 25, 50] as const
 export const COMBO_MULTIPLIERS = [2, 4, 8] as const
 export const SCORE_PERFECT = 300
 export const SCORE_GOOD = 100
+export const PIANO_NOTE_NAME_COUNT = 12
+export const PIANO_MIN_OCTAVES = 2
+/** Shown when a chart has no notes to size the keyboard by: middle C. */
+export const PIANO_DEFAULT_LOWEST_MIDI = 60
+export const PIANO_BLACK_PITCH_CLASSES: readonly number[] = [1, 3, 6, 8, 10]
+/** Shares of a white key's width and of the keyboard's height that a black key takes. */
+export const PIANO_BLACK_KEY_WIDTH_RATIO = 0.62
+export const PIANO_BLACK_KEY_HEIGHT_RATIO = 0.62
+/** Share of the canvas, from the bottom, that the keyboard fills. */
+export const PIANO_KEYBOARD_HEIGHT_RATIO = 0.22
+export const PIANO_COLORS = {
+  background: '#07070f',
+  whiteKey: '#f4efe6',
+  blackKey: '#2b2a3a',
+  keyEdge: '#8d89a6',
+  heldKey: '#ffc9a9',
+  whiteNote: '#a9d6e5',
+  blackNote: '#c3b1e1',
+  hit: '#ffd740',
+  miss: '#ff4040',
+  noteText: '#07070f',
+  octaveLine: 'rgba(255,255,255,0.1)'
+} as const
+
 /** A note this long or longer is held rather than tapped. */
 export const HOLD_MIN_MS = 400
 /** How far below its true end a hold bar stops, so holds in a row show a gap between them. */
@@ -71,7 +95,8 @@ export const CONTROLS_CONFIG: ControlsMapperGameConfig = {
 
 export type RgDifficulty = 'very-easy' | 'easy' | 'medium' | 'hard'
 export type RgSong = 'electric-pulse' | 'neon-chase' | 'grid-storm' | 'custom'
-export type RgLane = 0 | 1 | 2 | 3
+/** One of the four lanes, or on the piano keyboard one of the twelve note names counted from C. */
+export type RgLane = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
 export const GAME_INSTRUMENTS = ['piano', 'bass', 'guitar'] as const
 export type RgInstrument = (typeof GAME_INSTRUMENTS)[number]
 
@@ -181,6 +206,19 @@ export const SONGS: RgSongDef[] = [
 ]
 
 /** Where the start page keeps what the player picked, so the next visit opens the same. */
+/** What a round says when the MIDI piano cannot be heard, by controller status. */
+export const MIDI_PIANO_NOTICES: Partial<Record<string, string>> = {
+  'no-device': 'No MIDI keyboard found. Plug one in.',
+  denied: 'MIDI access was refused. Allow it for this site.',
+  unsupported: 'This browser cannot read MIDI. Try Chrome, Edge or Firefox.'
+}
+
+export const PLAY_INSTRUMENTS = [
+  { id: 'keys', label: 'Keys' },
+  { id: 'piano', label: 'Piano' },
+  { id: 'bass', label: 'Bass' }
+] as const
+
 export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
 
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */

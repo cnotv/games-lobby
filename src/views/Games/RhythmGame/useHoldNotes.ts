@@ -1,8 +1,7 @@
 import type { HitResult, RhythmNote } from './config'
 import type { useRoundScore } from './useRoundScore'
+import type { LaneFlash } from './types'
 import { evaluateRelease, findHeldNoteIndex, getHoldBonus } from './rhythmGameUtilities'
-
-type LaneFlash = { alpha: number; result: 'perfect' | 'good' | 'miss' }
 
 type HoldDeps = {
   /** A getter, because the chart is only loaded after the game is created. */
@@ -27,7 +26,11 @@ export const useHoldNotes = (deps: HoldDeps) => {
     const isComplete = outcome === 'complete'
     if (isComplete) deps.round.score.value += getHoldBonus(deps.round.combo.value)
     else deps.round.registerHit('miss')
-    deps.laneFlashes[note.lane] = { alpha: 0.6, result: isComplete ? 'perfect' : 'miss' }
+    deps.laneFlashes[note.lane] = {
+      alpha: 0.6,
+      result: isComplete ? 'perfect' : 'miss',
+      midi: note.midiNote
+    }
     deps.showResult(isComplete ? 'perfect' : 'miss')
     deps.round.emitScore()
   }
