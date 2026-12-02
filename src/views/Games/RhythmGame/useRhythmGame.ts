@@ -73,6 +73,10 @@ export type GameDeps = {
   backgroundNotes?: ScheduledNote[] | null
   /** A Strudel song's code, played live with the round; it holds the melody itself. */
   customStrudelCode?: string | null
+  /** The live song's track the player charts, named by its sound. */
+  customStrudelTrack?: string | null
+  /** The player hears their own bass, which replaces the song's and the chart's tones. */
+  isOwnBassHeard: boolean
   customTempoRate?: number
   onScoreUpdate: (data: RgScore) => void
   onSongEnd: () => void
@@ -86,6 +90,10 @@ export type GameDeps = {
  */
 export const isLearningRound = (deps: GameDeps): boolean =>
   deps.learningMode && Boolean(deps.customStrudelCode)
+
+// The player's bass, once heard, takes the place of the track they chart.
+const readMutedSounds = (deps: GameDeps): string[] =>
+  deps.isOwnBassHeard && deps.customStrudelTrack ? [deps.customStrudelTrack] : []
 
 const resolveNotes = async (deps: GameDeps): Promise<RhythmNote[]> =>
   deps.song === 'custom' && deps.customNotes?.length
@@ -105,8 +113,10 @@ export const buildSongNotes = (
   deps: GameDeps,
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
-  // The song stops at each note, so the chart's own tones would drift away from it.
-  const gameNotes = isLearningRound(deps) ? [] : buildScheduledNotes(chart, deps.instrument)
+  // The song stops at each note in a learning round, so the chart's own tones would drift away
+  // from it; a player whose bass is heard plays those notes themselves.
+  const gameNotes =
+    isLearningRound(deps) || deps.isOwnBassHeard ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
     : gameNotes
@@ -454,7 +464,7 @@ export const useRhythmGame = (deps: GameDeps) => {
 
   const tempoRate = resolveTempoRate(deps)
   const { scheduler, readCurrentMs, startSong, stopSong, pauseSong, resumeSong, isHeld } =
-    createRhythmAudio(tempoRate, deps.customStrudelCode)
+    createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []

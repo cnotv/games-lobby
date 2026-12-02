@@ -18,6 +18,7 @@ const makeDeps = (overrides: Partial<GameDeps> = {}): GameDeps => ({
   instrument: 'bass',
   startAt: 0,
   customNotes: chart,
+  isOwnBassHeard: false,
   onScoreUpdate: () => undefined,
   onSongEnd: () => undefined,
   ...overrides
@@ -46,6 +47,18 @@ describe('Learning mode', () => {
 })
 
 describe('buildSongNotes', () => {
+  it('leaves the chart tones to a player whose bass is heard', () => {
+    // Arrange
+    const deps = makeDeps({ customStrudelCode: 's("bd")', isOwnBassHeard: true })
+
+    // Act
+    const song = buildSongNotes(chart, deps, 1)
+
+    // Assert
+    expect(song.scheduled).toHaveLength(0)
+    expect(song.chart).toHaveLength(chart.length)
+  })
+
   it('turns holds into taps when hold notes are off', () => {
     const holdChart = [{ lane: 0 as const, midiNote: 60, time: 1000, durationMs: 900 }]
 

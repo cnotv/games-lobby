@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RhythmLiveSong } from './types'
 import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
@@ -39,6 +40,7 @@ const {
   customNotes,
   customSongName,
   customStrudelCode,
+  customStrudelTrack,
   customTempoRate,
   backgroundNotes,
   solo
@@ -109,11 +111,11 @@ const handleMidiParsed = (
   gameNotes: RhythmNote[],
   bgNotes: ScheduledNote[],
   songName: string,
-  strudelCode: string | null = null,
-  tempoRate = 1
+  liveSong: RhythmLiveSong | null = null
 ): void => {
-  store.customStrudelCode = strudelCode
-  store.customTempoRate = tempoRate
+  store.customStrudelCode = liveSong?.strudelCode ?? null
+  store.customStrudelTrack = liveSong?.track ?? null
+  store.customTempoRate = liveSong?.tempoRate ?? 1
   store.customNotes = gameNotes.length > 0 ? gameNotes : null
   store.backgroundNotes = bgNotes.length > 0 ? bgNotes : null
   store.customSongName = songName
@@ -125,6 +127,7 @@ const handleSongPicked = (pickedSong: RgSong): void => {
   store.backgroundNotes = null
   store.customSongName = ''
   store.customStrudelCode = null
+  store.customStrudelTrack = null
   store.customTempoRate = 1
   store.customSongValue = null
   store.song = pickedSong
@@ -253,6 +256,7 @@ onMounted(() => {
       :custom-notes="customNotes"
       :background-notes="backgroundNotes"
       :custom-strudel-code="customStrudelCode"
+      :custom-strudel-track="customStrudelTrack"
       :custom-tempo-rate="customTempoRate"
       :song-name="customSongName || undefined"
       :start-at="gameStartAt"

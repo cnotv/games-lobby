@@ -2,26 +2,30 @@ import { describe, expect, it, vi } from 'vitest'
 
 const liveSong = vi.hoisted(() => ({
   position: { cycle: 2, cyclesPerSecond: 1 },
-  calls: [] as string[]
+  calls: [] as string[],
+  options: undefined as unknown
 }))
 
 vi.mock('@webgamekit/audio', () => ({
   createNoteScheduler: () => ({ currentMs: 0, start: () => undefined, stop: () => undefined })
 }))
 vi.mock('@webgamekit/strudel-editor/helpers', () => ({
-  playStrudelSong: async () => ({
-    readPosition: () => liveSong.position,
-    stop: async () => undefined,
-    pause: () => {
-      liveSong.calls.push('pause')
-      // Strudel's scheduler reports cycle 0 while it is not running.
-      liveSong.position = { cycle: 0, cyclesPerSecond: 1 }
-    },
-    resume: async () => {
-      liveSong.calls.push('resume')
-      liveSong.position = { cycle: 2, cyclesPerSecond: 1 }
+  playStrudelSong: async (_code: string, options: unknown) => (
+    (liveSong.options = options),
+    {
+      readPosition: () => liveSong.position,
+      stop: async () => undefined,
+      pause: () => {
+        liveSong.calls.push('pause')
+        // Strudel's scheduler reports cycle 0 while it is not running.
+        liveSong.position = { cycle: 0, cyclesPerSecond: 1 }
+      },
+      resume: async () => {
+        liveSong.calls.push('resume')
+        liveSong.position = { cycle: 2, cyclesPerSecond: 1 }
+      }
     }
-  })
+  )
 }))
 
 import { createRhythmAudio } from './rhythmAudio'
@@ -56,5 +60,21 @@ describe('createRhythmAudio holding a live song', () => {
 
     // Assert
     expect(audio.readCurrentMs()).toBe(1900)
+  })
+})
+
+describe('createRhythmAudio playing a live song', () => {
+  it('leaves the sounds the player plays themselves unheard', async () => {
+    // Arrange
+    const audio = createRhythmAudio(1, 's("bd")', ['gm_electric_bass_finger'])
+
+    // Act
+    audio.startSong(Date.now(), async () => null)
+
+    // Assert
+    await vi.waitFor(() =>
+      expect(liveSong.options).toEqual({ mutedSounds: ['gm_electric_bass_finger'] })
+    )
+    audio.stopSong()
   })
 })

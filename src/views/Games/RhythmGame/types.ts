@@ -30,3 +30,10 @@ export type RgStartPreferences = {
   learningMode: boolean
   playInstrument: RgPlayInstrument
 }
+
+/** A Strudel song a round plays live, and the track of it the player charts. */
+export type RhythmLiveSong = {
+  strudelCode: string
+  tempoRate: number
+  track: string | null
+}

@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
+import type { RhythmLiveSong } from './types'
 import { BASS_TAB_UI } from './bassTabUi/bassTabUi'
 import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
 import {
@@ -14,7 +15,7 @@ import {
   PLAY_INSTRUMENTS,
   RHYTHM_BASS_MONITOR_PERCENT,
   RHYTHM_BASS_SYNTH_PERCENT,
-  RHYTHM_BASS_SYNTH_SOUNDS,
+  RHYTHM_BASS_SYNTH_SOUND,
   SONGS
 } from './config'
 import type { RgPlayInstrument } from './types'
@@ -70,8 +71,7 @@ const emit = defineEmits<{
     gameNotes: RhythmNote[],
     backgroundNotes: ScheduledNote[],
     songName: string,
-    strudelCode?: string | null,
-    tempoRate?: number
+    liveSong?: RhythmLiveSong
   ]
   songPicked: [song: RgSong]
   instrumentPicked: [instrument: RgInstrument]
@@ -252,15 +252,18 @@ const resolveTrackLabel = (midiId: string, trackIndex: number): string => {
 const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
   if (song === undefined || strudelSong.value === null) return
-  const { code, cyclesPerSecond, midi } = strudelSong.value
+  const { code, cyclesPerSecond, midi, tracks } = strudelSong.value
   const tempoRate = DIFFICULTY_TEMPO[difficulty]
   emit(
     'midiParsed',
     buildStrudelChart(midi, selectedTrackIndex.value, CHART_DIFFICULTY),
     [],
     song.label,
-    buildLiveSongCode(code, cyclesPerSecond, tempoRate),
-    tempoRate
+    {
+      strudelCode: buildLiveSongCode(code, cyclesPerSecond, tempoRate),
+      tempoRate,
+      track: tracks.find((track) => track.index === selectedTrackIndex.value)?.name ?? null
+    }
   )
 }
 
@@ -503,7 +506,7 @@ const closeEditor = (): void => {
       <div class="rgl-bass" data-theme="dark">
         <StrudelBassTab
           :ui="BASS_TAB_UI"
-          :synth-sound="RHYTHM_BASS_SYNTH_SOUNDS[store.instrument]"
+          :synth-sound="RHYTHM_BASS_SYNTH_SOUND"
           :sound-picker="false"
           :default-synth-percent="RHYTHM_BASS_SYNTH_PERCENT"
           :default-monitor-percent="RHYTHM_BASS_MONITOR_PERCENT"
