@@ -17,7 +17,7 @@ const mountController = () => {
   const wrapper = mount(
     defineComponent({
       setup() {
-        controller = useMidiPianoController({ instrument: 'piano', onPress, onRelease })
+        controller = useMidiPianoController({ onPress, onRelease })
         return () => h('div')
       }
     })
@@ -45,23 +45,8 @@ describe('MIDI piano controller', () => {
     // Assert
     expect(controller.status.value).toBe('connected')
     expect(controller.lastPlayedNote.value?.label).toBe('C4')
-    expect(onPress).toHaveBeenCalledWith(0)
-    expect(onRelease).toHaveBeenCalledWith(0)
-  })
-
-  it('keeps a lane down until the last key on it is up', async () => {
-    const input: FakeInput = { onmidimessage: null }
-    vi.stubGlobal('navigator', { requestMIDIAccess: async () => fakeAccess([input]) })
-    const { controller, onRelease } = mountController()
-    await controller.start()
-
-    send(input, 0x90, 60, 100)
-    send(input, 0x90, 61, 100)
-    send(input, 0x80, 60, 0)
-    expect(onRelease).not.toHaveBeenCalled()
-    send(input, 0x80, 61, 0)
-
-    expect(onRelease).toHaveBeenCalledTimes(1)
+    expect(onPress).toHaveBeenCalledWith(60)
+    expect(onRelease).toHaveBeenCalledWith(60)
   })
 
   it('ignores messages that are not notes', async () => {

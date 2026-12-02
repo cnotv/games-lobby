@@ -1,14 +1,13 @@
 import { onUnmounted, ref } from 'vue'
-import type { RgInstrument, RgLane } from './config'
-import { formatPlayedNote, mapMidiNoteToLane } from './midiController'
+import { formatMidiNoteName } from './midiController'
+import { getPianoLane } from './pianoKeyboard'
 import type { PlayedNote } from './types'
 
 type MidiPianoStatus = 'idle' | 'starting' | 'connected' | 'no-device' | 'denied' | 'unsupported'
 
 type MidiPianoDeps = {
-  instrument: RgInstrument
-  onPress: (lane: RgLane) => void
-  onRelease: (lane: RgLane) => void
+  onPress: (midi: number) => void
+  onRelease: (midi: number) => void
 }
 
 const NOTE_OFF = 0x80
@@ -17,36 +16,33 @@ const NOTE_ON = 0x90
 const MESSAGE_TYPE_MASK = 0xf0
 
 /**
- * Plays the lanes from a MIDI keyboard, over USB or Bluetooth, and keeps the last note played so
- * the game can show it. A key presses its lane whatever its octave.
- * @param deps The picked instrument, which sets the note map, and the lane handlers
+ * Reads the keys of a MIDI keyboard, over USB or Bluetooth, and keeps the last note played so
+ * the game can show it.
+ * @param deps The key handlers
  * @returns The connection status, the last played note and the start action
  */
 export const useMidiPianoController = (deps: MidiPianoDeps) => {
   const status = ref<MidiPianoStatus>('idle')
   const lastPlayedNote = ref<PlayedNote | null>(null)
   const noteCounter = ref(0)
-  const lanesByHeldNote = new Map<number, RgLane>()
+  const heldNotes = new Set<number>()
   let access: MIDIAccess | null = null
   let isDestroyed = false
 
   const pressKey = (midi: number): void => {
-    const lane = mapMidiNoteToLane(midi, deps.instrument)
-    lanesByHeldNote.set(midi, lane)
+    heldNotes.add(midi)
     noteCounter.value++
     lastPlayedNote.value = {
-      label: formatPlayedNote(midi, deps.instrument),
-      lane,
+      label: formatMidiNoteName(midi, 'piano'),
+      lane: getPianoLane(midi),
       midi,
       key: noteCounter.value
     }
-    deps.onPress(lane)
+    deps.onPress(midi)
   }
 
   const releaseKey = (midi: number): void => {
-    const lane = lanesByHeldNote.get(midi)
-    lanesByHeldNote.delete(midi)
-    if (lane !== undefined && ![...lanesByHeldNote.values()].includes(lane)) deps.onRelease(lane)
+    if (heldNotes.delete(midi)) deps.onRelease(midi)
   }
 
   const readMessage = ({ data }: MIDIMessageEvent): void => {

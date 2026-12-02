@@ -3,6 +3,8 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
+import { usePianoPointer } from './usePianoPointer'
+import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
@@ -44,7 +46,10 @@ const gameContainer = ref<HTMLDivElement | null>(null)
 const countdownValue = ref<number | null>(null)
 let controls: { destroyControls: () => void } | null = null
 
+const isPianoView = props.playInstrument === 'piano'
+
 const game = useRhythmGame({
+  isPianoView,
   canvas,
   song: props.song,
   difficulty: props.difficulty,
@@ -78,15 +83,26 @@ const bass = useBassMidiController({
   onRelease: releaseLaneFromInstrument
 })
 
-// No pitch is passed on: any key of a lane plays its note.
-const midiPiano = useMidiPianoController({
-  instrument: props.instrument,
-  onPress: (lane) => pressLaneFromInstrument(lane),
-  onRelease: releaseLaneFromInstrument
+const midiPiano = useMidiPianoController({ onPress: game.pressKey, onRelease: game.releaseKey })
+
+const pianoPointer = usePianoPointer({
+  readRange: () => game.pianoRange.value,
+  pressKey: game.pressKey,
+  releaseKey: game.releaseKey
 })
 
 // Only the picked instrument is ever started, so at most one of the two has a note.
 const playedNote = computed(() => bass.lastPlayedNote.value ?? midiPiano.lastPlayedNote.value)
+
+// A share of the width: over the played key on a keyboard, over the played lane otherwise.
+const playedNotePosition = computed(() => {
+  const note = playedNote.value
+  if (note === null) return 0
+  if (!isPianoView) return (note.lane + 0.5) / LANES
+  const shownKey = findShownKey(game.pianoRange.value, note.midi)
+  const key = buildPianoKeys(game.pianoRange.value, 1).find(({ midi }) => midi === shownKey)
+  return key ? key.x + key.width / 2 : 0
+})
 
 const midiPianoNotice = computed(() => MIDI_PIANO_NOTICES[midiPiano.status.value] ?? null)
 
@@ -121,23 +137,31 @@ const releaseLaneAt = (clientX: number): void => {
   if (lane !== null) game.releaseLane(lane)
 }
 
-const handleCanvasMouseDown = (event: MouseEvent): void => pressLaneAt(event.clientX)
-const handleCanvasMouseUp = (event: MouseEvent): void => releaseLaneAt(event.clientX)
+// The keyboard listens to pointer events instead, which know where on a key they landed.
+const handleCanvasMouseDown = (event: MouseEvent): void => {
+  if (!isPianoView) pressLaneAt(event.clientX)
+}
+const handleCanvasMouseUp = (event: MouseEvent): void => {
+  if (!isPianoView) releaseLaneAt(event.clientX)
+}
 
 const handleCanvasTouch = (event: TouchEvent): void => {
   event.preventDefault()
+  if (isPianoView) return
   ;[...event.changedTouches].forEach((t) => pressLaneAt(t.clientX))
 }
 
 const handleCanvasTouchEnd = (event: TouchEvent): void => {
   event.preventDefault()
+  if (isPianoView) return
   ;[...event.changedTouches].forEach((t) => releaseLaneAt(t.clientX))
 }
 
 onMounted(async () => {
   resizeCanvas()
   window.addEventListener('resize', resizeCanvas)
-  controls = game.mountControls(gameContainer.value)
+  // Four lane keys cannot play a keyboard.
+  if (!isPianoView) controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
   if (props.playInstrument === 'bass') void bass.start()
   if (props.playInstrument === 'piano') void midiPiano.start()
@@ -197,6 +221,9 @@ onUnmounted(() => {
         @touchstart="handleCanvasTouch"
         @touchend="handleCanvasTouchEnd"
         @touchcancel="handleCanvasTouchEnd"
+        @pointerdown="isPianoView && pianoPointer.pressAt($event)"
+        @pointerup="pianoPointer.releasePointer"
+        @pointercancel="pianoPointer.releasePointer"
       />
       <Transition name="rg-countdown">
         <div v-if="countdownValue !== null" class="rg-game__countdown">
@@ -207,7 +234,7 @@ onUnmounted(() => {
         v-if="playedNote"
         :key="`note-${playedNote.key}`"
         class="rg-game__played-note"
-        :style="{ left: `${((playedNote.lane + 0.5) / LANES) * 100}%` }"
+        :style="{ left: `${playedNotePosition * 100}%` }"
       >
         {{ playedNote.label }}
       </div>

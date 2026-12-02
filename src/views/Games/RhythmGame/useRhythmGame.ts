@@ -2,6 +2,7 @@ import { ref, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
 import {
   LANES,
+  PIANO_NOTE_NAME_COUNT,
   NOTE_SPEED_PX_PER_MS,
   HIT_ZONE_RATIO,
   NOTE_HEIGHT,
@@ -25,6 +26,10 @@ import { slowChartNotes, slowLiveSongNotes, slowScheduledNotes } from './tempo'
 import { useRoundScore } from './useRoundScore'
 import { useHoldNotes } from './useHoldNotes'
 import { createRhythmAudio } from './rhythmAudio'
+import { drawPianoFrame } from './drawPianoFrame'
+import { assignPianoKeys, getPianoRange } from './pianoKeyboard'
+import { usePianoKeys } from './usePianoKeys'
+import type { LaneFlash, PianoRange } from './types'
 import {
   buildScheduledNotes,
   evaluateHit,
@@ -43,7 +48,6 @@ import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
 
 type Particle = { x: number; y: number; r: number; alpha: number; color: string; lane: RgLane }
-type LaneFlash = { alpha: number; result: 'perfect' | 'good' | 'miss' }
 
 type DrawContext = {
   laneLabels: readonly string[]
@@ -62,6 +66,8 @@ export type GameDeps = {
   /** Holds a live Strudel song at each note until the player plays it; other songs ignore it. */
   learningMode: boolean
   instrument: RgInstrument
+  /** Draws a piano keyboard, each note falling onto its own key, instead of the four lanes. */
+  isPianoView?: boolean
   startAt: number
   customNotes?: RhythmNote[] | null
   backgroundNotes?: ScheduledNote[] | null
@@ -144,6 +150,15 @@ const buildControlsMapping = (
   }
 })
 
+const createControlsMounter =
+  (...handlers: Parameters<typeof buildControlsMapping>) =>
+  (touchTarget?: HTMLElement | null) =>
+    createControls({
+      ...buildControlsMapping(...handlers),
+      keyboardTarget: null,
+      touchTarget: touchTarget ?? null
+    })
+
 const spawnParticles = (
   canvas: HTMLCanvasElement,
   particles: Particle[],
@@ -154,7 +169,7 @@ const spawnParticles = (
   const cx = laneW * lane + laneW / 2
   const cy = canvas.height * HIT_ZONE_RATIO
   const count = result === 'perfect' ? 8 : result === 'good' ? 5 : 3
-  const color = result === 'miss' ? '#ff4040' : LANE_COLORS[lane]
+  const color = result === 'miss' ? '#ff4040' : LANE_COLORS[lane % LANES]
   Array.from({ length: count }, () => {
     particles.push({ x: cx, y: cy, r: 4 + Math.random() * 6, alpha: 1, color, lane })
   })
@@ -355,15 +370,67 @@ const drawFrame = (
 
 const applyHitFeedback = (
   result: 'perfect' | 'good' | 'miss',
-  lane: RgLane,
+  { lane, midiNote }: RhythmNote,
   laneFlashes: LaneFlash[],
   canvas: HTMLCanvasElement | null,
   particles: Particle[]
 ): void => {
   if (result !== 'miss') {
-    laneFlashes[lane] = { alpha: 1, result }
+    laneFlashes[lane] = { alpha: 1, result, midi: midiNote }
     if (canvas) spawnParticles(canvas, particles, lane, result)
   }
+}
+
+type RoundMoment = DrawContext & {
+  currentMs: number
+  dt: number
+  particles: Particle[]
+  range: PianoRange
+  heldKeys: Set<number>
+}
+
+// Draws one frame in the round's view and returns the particles still alive.
+const drawRound = (
+  canvas: HTMLCanvasElement,
+  deps: GameDeps,
+  moment: Omit<RoundMoment, 'laneLabels'>
+): Particle[] => {
+  const { currentMs, dt, particles, range, heldKeys, ...context } = moment
+  if (!deps.isPianoView) {
+    const laneLabels = deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS
+    return drawFrame(canvas, currentMs, dt, { ...context, laneLabels }, particles)
+  }
+  const { notes, combo, laneFlashes } = context
+  drawPianoFrame(canvas, { range, heldKeys, notes, combo, flashes: laneFlashes, currentMs })
+  laneFlashes.forEach((flash) => {
+    flash.alpha = Math.max(0, flash.alpha - dt * 0.004)
+  })
+  return particles
+}
+
+const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] => {
+  if (deps.isPianoView) return assignPianoKeys(notes)
+  return deps.instrument === 'bass' ? assignBassStrings(notes) : notes
+}
+
+const applyMissFeedback = (
+  note: RhythmNote,
+  laneFlashes: LaneFlash[],
+  canvas: HTMLCanvasElement | null,
+  particles: Particle[]
+): void => {
+  note.hit = 'miss'
+  laneFlashes[note.lane] = { alpha: 0.6, result: 'miss', midi: note.midiNote }
+  if (canvas) spawnParticles(canvas, particles, note.lane, 'miss')
+}
+
+const isSongOver = (notes: RhythmNote[], currentMs: number): boolean => {
+  const lastNote = notes.at(-1)
+  return (
+    lastNote !== undefined &&
+    currentMs > lastNote.time + 2000 &&
+    notes.every((note) => note.hit !== undefined && !note.holding)
+  )
 }
 
 const clearCanvas = (canvas: HTMLCanvasElement | null): void => {
@@ -382,6 +449,7 @@ export const useRhythmGame = (deps: GameDeps) => {
     deps.onScoreUpdate
   )
   const laneActive = ref<boolean[]>([false, false, false, false])
+  const pianoRange = ref(getPianoRange([]))
   const isLearning = isLearningRound(deps)
 
   const tempoRate = resolveTempoRate(deps)
@@ -390,7 +458,11 @@ export const useRhythmGame = (deps: GameDeps) => {
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
-  const laneFlashes: LaneFlash[] = Array.from({ length: LANES }, () => ({
+  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : LANES
+  // Particles are placed by the four lanes; the keyboard lights its keys instead.
+  const effectsCanvas = (): HTMLCanvasElement | null =>
+    deps.isPianoView ? null : deps.canvas.value
+  const laneFlashes: LaneFlash[] = Array.from({ length: laneCount }, () => ({
     alpha: 0,
     result: 'perfect' as const
   }))
@@ -419,7 +491,7 @@ export const useRhythmGame = (deps: GameDeps) => {
     }
 
     registerHit(result)
-    applyHitFeedback(result, lane, laneFlashes, deps.canvas.value, particles)
+    applyHitFeedback(result, notes[index], laneFlashes, effectsCanvas(), particles)
     lastHit.value = result
     hitKey.value++
     emitScore()
@@ -435,6 +507,8 @@ export const useRhythmGame = (deps: GameDeps) => {
       hitKey.value++
     }
   })
+
+  const pianoKeys = usePianoKeys({ onPress: (lane) => pressLane(lane), onRelease: releaseLane })
 
   const gameLoop = (timestamp: number): void => {
     const dt = timestamp - lastFrameTime
@@ -452,31 +526,27 @@ export const useRhythmGame = (deps: GameDeps) => {
     // A held song never runs a note past its window, so nothing expires while learning.
     const expired = isLearning ? [] : findExpiredNotes(notes, currentMs)
     expired.forEach((i) => {
-      notes[i].hit = 'miss'
       registerHit('miss')
-      laneFlashes[notes[i].lane] = { alpha: 0.6, result: 'miss' }
-      if (deps.canvas.value) spawnParticles(deps.canvas.value, particles, notes[i].lane, 'miss')
+      applyMissFeedback(notes[i], laneFlashes, effectsCanvas(), particles)
     })
     if (expired.length > 0) emitScore()
 
-    const drawContext: DrawContext = {
-      laneLabels: deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS,
+    particles = drawRound(canvas, deps, {
       notes,
-      laneActive: laneActive.value,
+      currentMs,
+      dt,
       combo: combo.value,
-      laneFlashes
-    }
-    particles = drawFrame(canvas, currentMs, dt, drawContext, particles)
+      laneFlashes,
+      particles,
+      laneActive: laneActive.value,
+      range: pianoRange.value,
+      heldKeys: pianoKeys.heldKeys
+    })
     if (songDurationMs.value > 0) {
       progressPct.value = Math.min(1, Math.max(0, currentMs) / songDurationMs.value)
     }
 
-    const lastNote = notes.at(-1)
-    if (
-      lastNote &&
-      currentMs > lastNote.time + 2000 &&
-      notes.every((n) => n.hit !== undefined && !n.holding)
-    ) {
+    if (isSongOver(notes, currentMs)) {
       scheduler.stop()
       stopSong()
       deps.onSongEnd()
@@ -493,7 +563,8 @@ export const useRhythmGame = (deps: GameDeps) => {
       deps.onSongEnd()
       return
     }
-    const charted = deps.instrument === 'bass' ? assignBassStrings(loadedNotes) : loadedNotes
+    const charted = arrangeChart(loadedNotes, deps)
+    pianoRange.value = getPianoRange(loadedNotes.map((note) => note.midiNote))
     const song = buildSongNotes(charted, deps, tempoRate)
     notes = song.chart
     songDurationMs.value = Math.max(
@@ -514,12 +585,7 @@ export const useRhythmGame = (deps: GameDeps) => {
     clearCanvas(deps.canvas.value)
   }
 
-  const mountControls = (touchTarget?: HTMLElement | null) =>
-    createControls({
-      ...buildControlsMapping(laneActive, pressLane, releaseLane),
-      keyboardTarget: null,
-      touchTarget: touchTarget ?? null
-    })
+  const mountControls = createControlsMounter(laneActive, pressLane, releaseLane)
 
   onUnmounted(destroy)
 
@@ -537,6 +603,9 @@ export const useRhythmGame = (deps: GameDeps) => {
     destroy,
     pressLane,
     releaseLane,
+    pianoRange,
+    pressKey: pianoKeys.pressKey,
+    releaseKey: pianoKeys.releaseKey,
     mountControls,
     songDurationMs,
     progressPct,
