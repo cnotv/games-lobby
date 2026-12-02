@@ -13,6 +13,7 @@ import {
   type RhythmNote,
   MIDI_PIANO_NOTICES
 } from './config'
+import type { RgPlayInstrument } from './types'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
 
@@ -21,8 +22,7 @@ const props = defineProps<{
   difficulty: RgDifficulty
   holdNotes: boolean
   learningMode: boolean
-  useBass: boolean
-  useMidiPiano: boolean
+  playInstrument: RgPlayInstrument
   instrument: RgInstrument
   startAt: number
   customNotes?: RhythmNote[] | null
@@ -85,12 +85,8 @@ const midiPiano = useMidiPianoController({
   onRelease: releaseLaneFromInstrument
 })
 
-const playedNotes = computed(() =>
-  [
-    { source: 'bass', note: bass.lastPlayedNote.value },
-    { source: 'midi-piano', note: midiPiano.lastPlayedNote.value }
-  ].flatMap(({ source, note }) => (note === null ? [] : [{ ...note, id: `${source}-${note.key}` }]))
-)
+// Only the picked instrument is ever started, so at most one of the two has a note.
+const playedNote = computed(() => bass.lastPlayedNote.value ?? midiPiano.lastPlayedNote.value)
 
 const midiPianoNotice = computed(() => MIDI_PIANO_NOTICES[midiPiano.status.value] ?? null)
 
@@ -143,8 +139,8 @@ onMounted(async () => {
   window.addEventListener('resize', resizeCanvas)
   controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
-  if (props.useBass) void bass.start()
-  if (props.useMidiPiano) void midiPiano.start()
+  if (props.playInstrument === 'bass') void bass.start()
+  if (props.playInstrument === 'piano') void midiPiano.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()
 
@@ -208,12 +204,12 @@ onUnmounted(() => {
         </div>
       </Transition>
       <div
-        v-for="note in playedNotes"
-        :key="note.id"
+        v-if="playedNote"
+        :key="`note-${playedNote.key}`"
         class="rg-game__played-note"
-        :style="{ left: `${((note.lane + 0.5) / LANES) * 100}%` }"
+        :style="{ left: `${((playedNote.lane + 0.5) / LANES) * 100}%` }"
       >
-        {{ note.label }}
+        {{ playedNote.label }}
       </div>
       <p v-if="midiPianoNotice" class="rg-game__notice" role="status">{{ midiPianoNotice }}</p>
       <div

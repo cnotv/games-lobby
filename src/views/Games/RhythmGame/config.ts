@@ -188,6 +188,12 @@ export const MIDI_PIANO_NOTICES: Partial<Record<string, string>> = {
   unsupported: 'This browser cannot read MIDI. Try Chrome, Edge or Firefox.'
 }
 
+export const PLAY_INSTRUMENTS = [
+  { id: 'keys', label: 'Keys' },
+  { id: 'piano', label: 'Piano' },
+  { id: 'bass', label: 'Bass' }
+] as const
+
 export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
 
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */

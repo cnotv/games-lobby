@@ -10,19 +10,17 @@ describe('start page preferences', () => {
       difficulty: 'medium',
       holdNotes: true,
       learningMode: false,
-      useBass: false,
-      useMidiPiano: false
+      playInstrument: 'keys'
     })
   })
 
-  it('remembers what the player picked, Use bass included', () => {
+  it('remembers what the player picked, instrument included', () => {
     // Arrange
     const picked = {
       difficulty: 'very-easy',
       holdNotes: false,
       learningMode: true,
-      useBass: true,
-      useMidiPiano: true
+      playInstrument: 'piano' as const
     }
 
     // Act
@@ -35,21 +33,31 @@ describe('start page preferences', () => {
   it('keeps the valid fields of damaged storage and defaults the rest', () => {
     localStorage.setItem(
       START_PREFERENCES_STORAGE_KEY,
-      JSON.stringify({ difficulty: 'impossible', holdNotes: 'yes', useBass: true })
+      JSON.stringify({ difficulty: 'impossible', holdNotes: 'yes', playInstrument: 'bass' })
     )
 
     expect(readStartPreferences()).toEqual({
       difficulty: 'medium',
       holdNotes: true,
       learningMode: false,
-      useBass: true,
-      useMidiPiano: false
+      playInstrument: 'bass'
     })
   })
 
   it('defaults when the stored text is not JSON', () => {
     localStorage.setItem(START_PREFERENCES_STORAGE_KEY, '{nope')
 
-    expect(readStartPreferences().useBass).toBe(false)
+    expect(readStartPreferences().playInstrument).toBe('keys')
+  })
+
+  it.each([
+    [{ useBass: true }, 'bass'],
+    [{ useBass: false }, 'keys'],
+    [{ useBass: true, playInstrument: 'piano' }, 'piano'],
+    [{ playInstrument: 'kazoo' }, 'keys']
+  ])('reads the instrument from %o as %s', (stored, expected) => {
+    localStorage.setItem(START_PREFERENCES_STORAGE_KEY, JSON.stringify(stored))
+
+    expect(readStartPreferences().playInstrument).toBe(expected)
   })
 })

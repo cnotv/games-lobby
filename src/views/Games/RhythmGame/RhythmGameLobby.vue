@@ -11,8 +11,10 @@ import {
   CHART_DIFFICULTY,
   DIFFICULTIES,
   DIFFICULTY_TEMPO,
+  PLAY_INSTRUMENTS,
   SONGS
 } from './config'
+import type { RgPlayInstrument } from './types'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
 import {
   midiStorageList,
@@ -47,8 +49,7 @@ const props = defineProps<{
   difficulty: RgDifficulty
   holdNotes: boolean
   learningMode: boolean
-  useBass: boolean
-  useMidiPiano: boolean
+  playInstrument: RgPlayInstrument
   showResults?: boolean
   winnerId?: string | null
   localPeerId?: string
@@ -74,8 +75,7 @@ const emit = defineEmits<{
   'update:difficulty': [difficulty: RgDifficulty]
   'update:holdNotes': [holdNotes: boolean]
   'update:learningMode': [learningMode: boolean]
-  'update:useBass': [useBass: boolean]
-  'update:useMidiPiano': [useMidiPiano: boolean]
+  'update:playInstrument': [playInstrument: RgPlayInstrument]
 }>()
 
 const store = useRhythmGameStore()
@@ -186,21 +186,13 @@ const holdNotesField = computed(
   })
 )
 
-const useBassField = computed(
+const playInstrumentField = computed(
   (): LobbyConfigField => ({
-    type: 'checkbox',
-    key: 'useBass',
-    label: 'Use bass',
-    value: props.useBass
-  })
-)
-
-const useMidiPianoField = computed(
-  (): LobbyConfigField => ({
-    type: 'checkbox',
-    key: 'useMidiPiano',
-    label: 'MIDI piano',
-    value: props.useMidiPiano
+    type: 'select',
+    key: 'playInstrument',
+    label: 'Instrument',
+    value: props.playInstrument,
+    options: PLAY_INSTRUMENTS.map(({ id, label }) => ({ value: id, label }))
   })
 )
 
@@ -231,8 +223,7 @@ const configFields = computed((): LobbyConfigField[] => [
   songField.value,
   ...(selectedMidiId.value === null ? [difficultyField.value] : []),
   holdNotesField.value,
-  useBassField.value,
-  useMidiPianoField.value,
+  playInstrumentField.value,
   // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : [])
@@ -270,21 +261,25 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
   )
 }
 
-// With Use bass on, a new song opens on its bass channel, not on the song's own favourite.
+const findPlayedTrack = <Track extends { name: string }>(
+  tracks: Track[],
+  playInstrument: RgPlayInstrument
+): Track | undefined =>
+  tracks.find((track) => findGameInstrumentName(track.name) === playInstrument)
+
+// With an instrument picked, a new song opens on its channel, not on the song's own favourite.
 const chooseOpeningTrack = (
   tracks: MidiTrackInfo[],
   instrumentFlag: string | null,
-  wantsBass: boolean
+  playInstrument: RgPlayInstrument
 ): { trackIndex: number; instrument: RgInstrument | null } => {
-  const bassTrack = wantsBass
-    ? tracks.find((track) => findGameInstrumentName(track.name) === 'bass')
-    : undefined
-  return bassTrack === undefined
+  const playedTrack = findPlayedTrack(tracks, playInstrument)
+  return playedTrack === undefined
     ? {
         trackIndex: findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index,
         instrument: findGameInstrumentName(instrumentFlag)
       }
-    : { trackIndex: bassTrack.index, instrument: 'bass' }
+    : { trackIndex: playedTrack.index, instrument: findGameInstrumentName(playedTrack.name) }
 }
 
 const pickStrudelSong = async (strudelId: string): Promise<void> => {
@@ -306,7 +301,7 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     const { trackIndex, instrument: gameInstrument } = chooseOpeningTrack(
       tracks,
       instrumentFlag,
-      props.useBass
+      props.playInstrument
     )
     selectedTrackIndex.value = trackIndex
     if (gameInstrument !== null) announceInstrument(gameInstrument)
@@ -349,19 +344,26 @@ const pickDifficulty = (difficultyValue: string): void => {
   if (selectedStrudelId.value !== null) emitStrudelSong(pickedDifficulty.id)
 }
 
-// A bass channel means the player has a bass in hand, so the bass input is switched on with it.
+// A bass channel means the player has a bass in hand, unless they already said what they play.
 const announceInstrument = (instrument: RgInstrument): void => {
   emit('instrumentPicked', instrument)
-  if (instrument === 'bass' && !props.useBass) emit('update:useBass', true)
+  if (instrument === 'bass' && props.playInstrument === 'keys') {
+    emit('update:playInstrument', 'bass')
+  }
 }
 
-const pickBassChannel = async (): Promise<void> => {
-  const bassTrack = strudelSong.value?.tracks.find(
-    (track) => findGameInstrumentName(track.name) === 'bass'
-  )
-  if (bassTrack !== undefined && bassTrack.index !== selectedTrackIndex.value) {
-    await pickTrack(bassTrack.index)
+const pickPlayedChannel = async (playInstrument: RgPlayInstrument): Promise<void> => {
+  const playedTrack = findPlayedTrack(strudelSong.value?.tracks ?? [], playInstrument)
+  if (playedTrack !== undefined && playedTrack.index !== selectedTrackIndex.value) {
+    await pickTrack(playedTrack.index)
   }
+}
+
+const pickPlayInstrument = async (instrumentValue: string): Promise<void> => {
+  const picked = PLAY_INSTRUMENTS.find((playInstrument) => playInstrument.id === instrumentValue)
+  if (picked === undefined) return
+  emit('update:playInstrument', picked.id)
+  if (selectedStrudelId.value !== null) await pickPlayedChannel(picked.id)
 }
 
 const pickTrack = async (trackIndex: number): Promise<void> => {
@@ -389,11 +391,7 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === true)
   if (key === 'learningMode') emit('update:learningMode', value === true)
-  if (key === 'useMidiPiano') emit('update:useMidiPiano', value === true)
-  if (key === 'useBass') {
-    emit('update:useBass', value === true)
-    if (value === true && selectedStrudelId.value !== null) await pickBassChannel()
-  }
+  if (key === 'playInstrument') await pickPlayInstrument(String(value))
   if (key === 'track') await pickTrack(Number(value))
 }
 
@@ -483,7 +481,7 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
-    :bass-device="useBass"
+    :bass-device="playInstrument === 'bass'"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"

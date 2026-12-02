@@ -1,13 +1,17 @@
 import { readStorage, writeStorage } from '@/utils/storage'
-import { DIFFICULTIES, START_PREFERENCES_STORAGE_KEY, type RgDifficulty } from './config'
-import type { RgStartPreferences } from './types'
+import {
+  DIFFICULTIES,
+  PLAY_INSTRUMENTS,
+  START_PREFERENCES_STORAGE_KEY,
+  type RgDifficulty
+} from './config'
+import type { RgPlayInstrument, RgStartPreferences } from './types'
 
 const DEFAULT_START_PREFERENCES: RgStartPreferences = {
   difficulty: 'medium',
   holdNotes: true,
   learningMode: false,
-  useBass: false,
-  useMidiPiano: false
+  playInstrument: 'keys'
 }
 
 const parseJson = (text: string): unknown => {
@@ -23,6 +27,16 @@ const readField = (stored: unknown, field: string): unknown =>
 
 const isDifficulty = (value: unknown): value is RgDifficulty =>
   DIFFICULTIES.some((difficulty) => difficulty.id === value)
+
+const isPlayInstrument = (value: unknown): value is RgPlayInstrument =>
+  PLAY_INSTRUMENTS.some((playInstrument) => playInstrument.id === value)
+
+// Before the Instrument dropdown a bass was a checkbox, and a player who ticked it still has one.
+const readPlayInstrument = (stored: unknown): RgPlayInstrument => {
+  const playInstrument = readField(stored, 'playInstrument')
+  if (isPlayInstrument(playInstrument)) return playInstrument
+  return readField(stored, 'useBass') === true ? 'bass' : DEFAULT_START_PREFERENCES.playInstrument
+}
 
 const booleanOr = (value: unknown, fallback: boolean): boolean =>
   typeof value === 'boolean' ? value : fallback
@@ -42,11 +56,7 @@ export const readStartPreferences = (): RgStartPreferences => {
       readField(stored, 'learningMode'),
       DEFAULT_START_PREFERENCES.learningMode
     ),
-    useBass: booleanOr(readField(stored, 'useBass'), DEFAULT_START_PREFERENCES.useBass),
-    useMidiPiano: booleanOr(
-      readField(stored, 'useMidiPiano'),
-      DEFAULT_START_PREFERENCES.useMidiPiano
-    )
+    playInstrument: readPlayInstrument(stored)
   }
 }
 

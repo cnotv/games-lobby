@@ -1,5 +1,8 @@
 import type { RgDifficulty, RgLane } from './config'
 
+/** What the player plays the lanes with, besides the keys and touch that always work. */
+export type RgPlayInstrument = 'keys' | 'piano' | 'bass'
+
 /** The last note an instrument played, as the game shows it over its lane. */
 export type PlayedNote = { label: string; lane: RgLane; key: number; midi: number }
 
@@ -14,6 +17,5 @@ export type RgStartPreferences = {
   difficulty: RgDifficulty
   holdNotes: boolean
   learningMode: boolean
-  useBass: boolean
-  useMidiPiano: boolean
+  playInstrument: RgPlayInstrument
 }
