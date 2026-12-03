@@ -31,6 +31,9 @@ const handleInput = (event: Event): void => {
 
 <style scoped>
 .lui-slider {
+  --lui-slider-stroke: 4px;
+
+  display: block;
   width: 100%;
   min-width: 0;
   height: 1.5rem;
@@ -39,26 +42,25 @@ const handleInput = (event: Event): void => {
   appearance: none;
 }
 
+/* The bar is a single rounded white stroke, with nothing to fill. */
 .lui-slider::-webkit-slider-runnable-track {
-  height: 0.5rem;
-  border: 2px solid var(--lui-stroke);
-  border-radius: var(--lui-radius-sketch-small);
+  height: var(--lui-slider-stroke);
+  border-radius: var(--lui-slider-stroke);
   box-shadow: var(--lui-border-shadow);
-  background: transparent;
+  background: var(--lui-stroke);
 }
 
 .lui-slider::-moz-range-track {
-  height: 0.5rem;
-  border: 2px solid var(--lui-stroke);
-  border-radius: var(--lui-radius-sketch-small);
+  height: var(--lui-slider-stroke);
+  border-radius: var(--lui-slider-stroke);
   box-shadow: var(--lui-border-shadow);
-  background: transparent;
+  background: var(--lui-stroke);
 }
 
 .lui-slider::-webkit-slider-thumb {
   width: 1.5rem;
   height: 1.5rem;
-  margin-top: -0.6rem;
+  margin-top: calc(var(--lui-slider-stroke) / 2 - 0.75rem);
   border: 2px solid var(--lui-stroke);
   border-radius: var(--lui-radius-sketch-small);
   box-shadow: var(--lui-border-shadow);

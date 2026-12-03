@@ -52,14 +52,8 @@ const MENU_MAPPING = {
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'email', 'password', 'search', 'tel', 'url'])
-// Keys that would otherwise open the native <select> picker. Blocked when the
-// active element is a <select> so the kit can run its own focus-trap behavior
-// without the OS dropdown popping up on top.
-const SELECT_OPEN_KEYS = new Set(['Enter', ' ', 'Spacebar', 'F4'])
-
 const shouldPreventDefault = (event: KeyboardEvent): boolean => {
   const active = document.activeElement
-  if (active instanceof HTMLSelectElement && SELECT_OPEN_KEYS.has(event.key)) return true
   if (!SCROLL_KEYS.has(event.key)) return false
   if (active instanceof HTMLInputElement && TEXT_INPUT_TYPES.has(active.type)) return false
   if (active instanceof HTMLTextAreaElement) return false
@@ -68,6 +62,24 @@ const shouldPreventDefault = (event: KeyboardEvent): boolean => {
 
 const preventScrollKeys = (event: KeyboardEvent): void => {
   if (shouldPreventDefault(event)) event.preventDefault()
+}
+
+/**
+ * Moves a focused range input one step on a left or right menu action and reports it as
+ * the user's own input. The native arrow keys are blocked above, so keyboard and gamepad
+ * both go through here.
+ * @param element The focused element
+ * @param action The menu action received
+ * @returns True when the action belonged to a range input
+ */
+export const slideRangeInput = (element: Element | null, action: MenuAction): boolean => {
+  if (!(element instanceof HTMLInputElement) || element.type !== 'range') return false
+  if (action !== 'left' && action !== 'right') return false
+  const previous = element.value
+  if (action === 'right') element.stepUp()
+  else element.stepDown()
+  if (element.value !== previous) element.dispatchEvent(new Event('input', { bubbles: true }))
+  return true
 }
 
 const announceGamepad = (event: GamepadEvent): void => {

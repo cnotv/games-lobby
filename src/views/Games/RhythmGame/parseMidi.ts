@@ -4,8 +4,6 @@ import type { ScheduledNote } from '@webgamekit/audio'
 import { HOLD_MIN_MS, type RhythmNote, type RgLane, type RgDifficulty } from './config'
 
 export type { MidiTrackInfo } from '@webgamekit/audio'
-export { midiGetTracks as getMidiTracks } from '@webgamekit/audio'
-export { midiParseBackground as parseAllMidiNotes } from '@webgamekit/audio'
 
 const MIN_GAP_MS: Record<RgDifficulty, number> = {
   'very-easy': 450,

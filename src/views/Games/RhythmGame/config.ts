@@ -182,10 +182,10 @@ export const CHART_DIFFICULTY: RgDifficulty = 'hard'
 export const RESUME_SETTLE_MS = 200
 
 export const DIFFICULTIES: { id: RgDifficulty; label: string }[] = [
-  { id: 'very-easy', label: 'Very easy (37.5%)' },
-  { id: 'easy', label: 'Easy (75%)' },
-  { id: 'medium', label: 'Medium (85%)' },
-  { id: 'hard', label: 'Hard (100%)' }
+  { id: 'very-easy', label: '37.5%' },
+  { id: 'easy', label: '75%' },
+  { id: 'medium', label: '85%' },
+  { id: 'hard', label: '100%' }
 ]
 
 export const SONGS: RgSongDef[] = [

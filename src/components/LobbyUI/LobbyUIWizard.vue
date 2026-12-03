@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
+import { useLobbyPrivacyStore } from '@/stores/lobbyPrivacy'
 import type {
   LobbyConfigField,
   LobbyConfigValue,
@@ -34,6 +35,8 @@ const props = withDefaults(
     actionTabLabel?: string
     showResults?: boolean
     canStart?: boolean
+    /** The game cannot be played alone, so its room starts open to others. */
+    needsOthers?: boolean
   }>(),
   { canStart: true }
 )
@@ -70,7 +73,9 @@ const setWizardTab = (value: string) => {
 const route = useRoute()
 const fromLobby = computed(() => !!route.query.game)
 
-const isPrivate = ref(false)
+const privacyStore = useLobbyPrivacyStore()
+// A game that can be played alone starts private.
+const isPrivate = ref(privacyStore.choices[props.roomId] ?? !props.needsOthers)
 
 const {
   isSearching,
@@ -95,6 +100,7 @@ const handleAccept = (entry: LobbyPendingRequest): void => {
 const setRoomHidden = inject<((hidden: boolean) => void) | undefined>('setRoomHidden', undefined)
 
 watch(isPrivate, (priv) => {
+  privacyStore.remember(props.roomId, priv)
   setRoomHidden?.(priv)
   if (priv) stopSearching()
   else if (!fromLobby.value) startSearching()
@@ -120,6 +126,7 @@ const { focusedHint, inputSource, jumpToAutofocus } = useLobbyWizardFocus(
 )
 
 onMounted(() => {
+  setRoomHidden?.(isPrivate.value)
   if (!props.showResults && !fromLobby.value && !isPrivate.value) startSearching()
   nextTick(() => jumpToAutofocus())
   setTimeout(() => {

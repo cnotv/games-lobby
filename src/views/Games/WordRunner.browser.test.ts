@@ -32,9 +32,10 @@ describe('WordRunner - a race from the lobby', () => {
         timeout: 10_000,
         interval: 250
       })
-      const selects = wrapper.findAll('select')
-      expect((selects[0].element as HTMLSelectElement).value).toBe('de')
-      expect(selects[1].findAll('option').map((option) => option.text())).toEqual(['A1 · Im Café'])
+      const picked = wrapper.findAll('input[type="range"]')
+      expect(picked[0].attributes('aria-valuetext')).toBe('German')
+      expect(picked[1].attributes('aria-valuetext')).toBe('A1 · Im Café')
+      expect(picked[1].attributes('max')).toBe('0')
 
       await startButton()?.trigger('click')
 

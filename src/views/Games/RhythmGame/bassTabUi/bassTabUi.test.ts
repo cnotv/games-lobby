@@ -46,7 +46,7 @@ describe('the Bass tab drawn with LobbyUI', () => {
       }
     })
 
-    await wrapper.get('select').setValue('usb')
+    await wrapper.get('input[type="range"]').setValue('1')
 
     expect(wrapper.emitted('update:modelValue')).toEqual([['usb']])
   })

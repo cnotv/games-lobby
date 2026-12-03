@@ -43,6 +43,12 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
 - **Yes or no options are checkboxes**: a lobby option that is on or off is a `LobbyConfigField`
   of `type: 'checkbox'`, drawn like the Private toggle. Never a select with On and Off options.
 
+- **Private by default**: a game's room starts private. A game that cannot be played alone
+  passes `needs-others` to `LobbyUIWizard`.
+- **Picking one of a list** is a `LobbyConfigField` of `type: 'select'`, never a dropdown: it
+  is drawn by `LobbyUIOptionSlider`, a stepped slider up to four values and sliding text
+  beyond that or with `asText`. Left and right change it, up and down leave it.
+
 - **Text sizing**: every string uses one of the `--lui-text-*` presets. Never a raw `rem`,
   `px` or `clamp()` font size. If none fits, add a new token to `lobby-ui.scss` and document
   it there.

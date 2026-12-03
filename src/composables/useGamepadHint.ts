@@ -14,9 +14,6 @@ const TEXT_INPUT_TYPES = new Set(['text', 'number', 'email', 'password', 'search
 const isNumberInput = (element: Element | null): element is HTMLInputElement =>
   element instanceof HTMLInputElement && element.type === 'number'
 
-const isSelectElement = (element: Element | null): element is HTMLSelectElement =>
-  element instanceof HTMLSelectElement
-
 /**
  * Composable that tracks which element has gamepad focus and returns a
  * positioned hint chip describing the active button affordance. Only
@@ -31,8 +28,10 @@ export const useGamepadHint = (editingElement: { value: HTMLElement | null }) =>
   const anchorElement = ref<HTMLElement | null>(null)
 
   const describeControl = (element: HTMLElement): HintPart[] => {
-    const isCyclable = isNumberInput(element) || isSelectElement(element)
-    if (isCyclable) {
+    if (element instanceof HTMLInputElement && element.type === 'range') {
+      return [{ glyph: '↔', label: 'Change' }]
+    }
+    if (isNumberInput(element)) {
       return editingElement.value === element
         ? [{ glyph: '✕', label: 'Confirm' }]
         : [{ glyph: '↕', label: 'Change' }]

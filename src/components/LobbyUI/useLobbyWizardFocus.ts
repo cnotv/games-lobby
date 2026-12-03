@@ -1,5 +1,6 @@
 import { ref, type Ref } from 'vue'
 import {
+  slideRangeInput,
   useMenuNavigation,
   type MenuAction,
   type MenuSource
@@ -7,7 +8,7 @@ import {
 import { useGamepadHint } from '@/composables/useGamepadHint'
 
 const FOCUSABLE_SELECTOR =
-  'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
+  'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled), textarea:not(:disabled)'
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'email', 'password'])
 
 interface WizardFocusState {
@@ -23,9 +24,6 @@ const isTextInput = (element: Element | null): boolean =>
 
 const isNumberInput = (element: Element | null): element is HTMLInputElement =>
   element instanceof HTMLInputElement && element.type === 'number'
-
-const isSelectElement = (element: Element | null): element is HTMLSelectElement =>
-  element instanceof HTMLSelectElement
 
 const queryRows = (root: HTMLElement | null): HTMLElement[] => {
   if (!root) return []
@@ -66,26 +64,15 @@ const commitControl = (element: HTMLElement): void => {
   element.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-const bumpControl = (element: HTMLElement, direction: 1 | -1): void => {
-  if (isNumberInput(element)) {
-    if (direction === 1) element.stepUp()
-    else element.stepDown()
-    commitControl(element)
-  } else if (isSelectElement(element)) {
-    const next = Math.max(
-      0,
-      Math.min(element.options.length - 1, element.selectedIndex + direction)
-    )
-    if (next !== element.selectedIndex) {
-      element.value = element.options[next].value
-      element.dispatchEvent(new Event('change', { bubbles: true }))
-    }
-  }
+const bumpControl = (element: HTMLInputElement, direction: 1 | -1): void => {
+  if (direction === 1) element.stepUp()
+  else element.stepDown()
+  commitControl(element)
 }
 
 const handleCyclableControl = (
   state: WizardFocusState,
-  active: HTMLElement,
+  active: HTMLInputElement,
   action: MenuAction,
   rowCount: number
 ): boolean => {
@@ -162,19 +149,18 @@ const runWizardAction = (state: WizardFocusState, action: MenuAction, source: Me
   if (!rows.length) return
   const active = document.activeElement
   if (isTextInput(active) && (action === 'left' || action === 'right')) return
-  if (
-    active instanceof HTMLElement &&
-    (isNumberInput(active) || isSelectElement(active)) &&
-    handleCyclableControl(state, active, action, rows.length)
-  )
+  if (slideRangeInput(active, action)) {
+    state.updateFocusedHint(active as HTMLElement)
     return
+  }
+  if (isNumberInput(active) && handleCyclableControl(state, active, action, rows.length)) return
   handleRowNav(state, action, rows, active, source)
 }
 
 /**
  * Roving keyboard/gamepad focus for the lobby wizard: up/down move between
  * `[data-lui-row]` rows, left/right between controls in a row, activate clicks
- * buttons and edit-cycles number/select inputs (committing on each bump).
+ * buttons and edit-cycles number inputs (committing on each bump); left/right slide a range input.
  * Renders gamepad hints via `useGamepadHint`.
  * @param root The wizard root element containing the rows
  * @param isBlocked When it returns true, navigation input is ignored

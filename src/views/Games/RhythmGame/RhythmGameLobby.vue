@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue'
-import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
+import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
 import type { RhythmLiveSong } from './types'
@@ -20,14 +20,6 @@ import {
 } from './config'
 import type { RgPlayInstrument } from './types'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
-import {
-  midiStorageList,
-  midiStorageLoad,
-  midiStorageSave,
-  midiStorageDelete,
-  type MidiLibraryEntry
-} from './midiStorage'
-import { getMidiTracks, parseMidiTrack, parseAllMidiNotes } from './parseMidi'
 import { buildLiveSongCode, buildStrudelChart, listStrudelTracks } from './strudelSong'
 import { strudelSongNotes } from './strudelNotesCache'
 import RhythmGameSongEditorDialog from './RhythmGameSongEditorDialog.vue'
@@ -82,9 +74,6 @@ const emit = defineEmits<{
 }>()
 
 const store = useRhythmGameStore()
-const fileInput = ref<HTMLInputElement | null>(null)
-const library = ref<MidiLibraryEntry[]>([])
-const selectedMidiId = ref<string | null>(null)
 const selectedTrackIndex = ref(0)
 /** Leaves the picked channel of a Strudel song unheard in the round. */
 const isChannelMuted = ref(false)
@@ -110,10 +99,6 @@ const strudelSong = ref<{
 // song picked last counts: an earlier pick still rendering is ignored when it finishes.
 const renderingStrudelId = ref<string | null>(null)
 
-const loadLibrary = async (): Promise<void> => {
-  library.value = await midiStorageList()
-}
-
 const lobbyClosed = { value: false }
 const ACTIVATION_EVENTS = ['pointerdown', 'keydown'] as const
 
@@ -135,9 +120,7 @@ const restorePickedSong = async (): Promise<void> => {
   else fallBackToDefaultSong()
 }
 
-onMounted(async () => {
-  await loadLibrary()
-  if (lobbyClosed.value) return
+onMounted(() => {
   void restorePickedSong()
   if (navigator.userActivation?.hasBeenActive) writeSongsAhead()
   else ACTIVATION_EVENTS.forEach((name) => window.addEventListener(name, writeSongsAhead))
@@ -147,10 +130,7 @@ onUnmounted(() => {
   ACTIVATION_EVENTS.forEach((name) => window.removeEventListener(name, writeSongsAhead))
 })
 
-const selectedEntry = computed(() => library.value.find((e) => e.id === selectedMidiId.value))
-const availableTracks = computed(
-  () => strudelSong.value?.tracks ?? selectedEntry.value?.tracks ?? []
-)
+const availableTracks = computed(() => strudelSong.value?.tracks ?? [])
 
 const songField = computed(
   (): LobbyConfigField => ({
@@ -159,15 +139,14 @@ const songField = computed(
     label: 'Song',
     value:
       selectedStrudelId.value === null
-        ? (selectedMidiId.value ?? props.song)
+        ? props.song
         : `${STRUDEL_SONG_PREFIX}${selectedStrudelId.value}`,
     options: [
       ...SONGS.map((song) => ({ value: song.id, label: `${song.label} (${song.bpm} BPM)` })),
       ...strudelSongs.value.map((song) => ({
         value: `${STRUDEL_SONG_PREFIX}${song.id}`,
         label: song.label
-      })),
-      ...library.value.map((entry) => ({ value: entry.id, label: entry.name }))
+      }))
     ]
   })
 )
@@ -176,7 +155,7 @@ const difficultyField = computed(
   (): LobbyConfigField => ({
     type: 'select',
     key: 'difficulty',
-    label: 'Difficulty',
+    label: 'Speed',
     value: props.difficulty,
     options: DIFFICULTIES.map(({ id, label }) => ({ value: id, label }))
   })
@@ -216,6 +195,8 @@ const trackField = computed(
     key: 'track',
     label: 'Channel',
     value: selectedTrackIndex.value,
+    // Channel names carry a note count, too long to sit side by side over a bar.
+    asText: true,
     options: availableTracks.value.map((track) => ({
       value: track.index,
       label: `${track.name} (${track.noteCount}n)`
@@ -232,35 +213,17 @@ const muteChannelField = computed(
   })
 )
 
-// An uploaded song is always played whole, so only a built-in or Strudel song has a difficulty.
 const configFields = computed((): LobbyConfigField[] => [
   songField.value,
-  ...(selectedMidiId.value === null ? [difficultyField.value] : []),
+  difficultyField.value,
   holdNotesField.value,
   playInstrumentField.value,
-  // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
+  // Only a live Strudel song can be held, so a recording has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
   ...(availableTracks.value.length > 1 ? [trackField.value] : []),
   // Only a live Strudel song can leave a channel out.
   ...(selectedStrudelId.value === null ? [] : [muteChannelField.value])
 ])
-
-const loadAndEmit = async (midiId: string, trackIndex: number, songName: string): Promise<void> => {
-  const buf = await midiStorageLoad(midiId)
-  if (!buf) return
-  const gameNotes = parseMidiTrack(buf, trackIndex, 'hard')
-  const backgroundNotes = parseAllMidiNotes(buf)
-  emit('midiParsed', gameNotes, backgroundNotes, songName)
-}
-
-const resolveTrackLabel = (midiId: string, trackIndex: number): string => {
-  const entry = library.value.find((e) => e.id === midiId)
-  const trackInfo = entry?.tracks.find((t) => t.index === trackIndex)
-  if (!entry) return ''
-  return entry.tracks.length > 1
-    ? `${entry.name} — ${trackInfo?.name ?? `Track ${trackIndex + 1}`}`
-    : entry.name
-}
 
 const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
@@ -305,7 +268,6 @@ const chooseOpeningTrack = (
 const pickStrudelSong = async (strudelId: string): Promise<void> => {
   const song = strudelSongs.value.find((candidate) => candidate.id === strudelId)
   if (song === undefined) return
-  selectedMidiId.value = null
   selectedStrudelId.value = strudelId
   store.customSongValue = `${STRUDEL_SONG_PREFIX}${strudelId}`
   strudelSong.value = null
@@ -343,18 +305,9 @@ const pickSong = async (songValue: string): Promise<void> => {
   renderingStrudelId.value = null
   strudelSong.value = null
   const builtInSong = SONGS.find((song) => song.id === songValue)
-  if (builtInSong !== undefined) {
-    selectedMidiId.value = null
-    store.customSongValue = null
-    emit('songPicked', builtInSong.id)
-    return
-  }
-  selectedMidiId.value = songValue
-  store.customSongValue = songValue
-  const firstTrack = library.value.find((e) => e.id === songValue)?.tracks[0]
-  if (!firstTrack) return
-  selectedTrackIndex.value = firstTrack.index
-  await loadAndEmit(songValue, firstTrack.index, resolveTrackLabel(songValue, firstTrack.index))
+  if (builtInSong === undefined) return
+  store.customSongValue = null
+  emit('songPicked', builtInSong.id)
 }
 
 const pickDifficulty = (difficultyValue: string): void => {
@@ -372,38 +325,29 @@ const announceInstrument = (instrument: RgInstrument): void => {
   }
 }
 
-const pickPlayedChannel = async (playInstrument: RgPlayInstrument): Promise<void> => {
+const pickPlayedChannel = (playInstrument: RgPlayInstrument): void => {
   const playedTrack = findPlayedTrack(strudelSong.value?.tracks ?? [], playInstrument)
   if (playedTrack !== undefined && playedTrack.index !== selectedTrackIndex.value) {
-    await pickTrack(playedTrack.index)
+    pickTrack(playedTrack.index)
   }
 }
 
-const pickPlayInstrument = async (instrumentValue: string): Promise<void> => {
+const pickPlayInstrument = (instrumentValue: string): void => {
   const picked = PLAY_INSTRUMENTS.find((playInstrument) => playInstrument.id === instrumentValue)
   if (picked === undefined) return
   emit('update:playInstrument', picked.id)
-  if (selectedStrudelId.value !== null) await pickPlayedChannel(picked.id)
+  if (selectedStrudelId.value !== null) pickPlayedChannel(picked.id)
 }
 
-const pickTrack = async (trackIndex: number): Promise<void> => {
-  if (selectedStrudelId.value !== null) {
-    selectedTrackIndex.value = trackIndex
-    const pickedTrackName = strudelSong.value?.tracks.find(
-      (track) => track.index === trackIndex
-    )?.name
-    const trackInstrument = findGameInstrumentName(pickedTrackName ?? null)
-    if (trackInstrument !== null) announceInstrument(trackInstrument)
-    emitStrudelSong(props.difficulty)
-    return
-  }
-  if (!selectedMidiId.value) return
+const pickTrack = (trackIndex: number): void => {
+  if (selectedStrudelId.value === null) return
   selectedTrackIndex.value = trackIndex
-  await loadAndEmit(
-    selectedMidiId.value,
-    trackIndex,
-    resolveTrackLabel(selectedMidiId.value, trackIndex)
-  )
+  const pickedTrackName = strudelSong.value?.tracks.find(
+    (track) => track.index === trackIndex
+  )?.name
+  const trackInstrument = findGameInstrumentName(pickedTrackName ?? null)
+  if (trackInstrument !== null) announceInstrument(trackInstrument)
+  emitStrudelSong(props.difficulty)
 }
 
 const toggleChannelMute = (isMuted: boolean): void => {
@@ -416,42 +360,9 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === true)
   if (key === 'learningMode') emit('update:learningMode', value === true)
-  if (key === 'playInstrument') await pickPlayInstrument(String(value))
-  if (key === 'track') await pickTrack(Number(value))
+  if (key === 'playInstrument') pickPlayInstrument(String(value))
+  if (key === 'track') pickTrack(Number(value))
   if (key === 'muteChannel') toggleChannelMute(value === true)
-}
-
-const handleFileChange = async (event: Event): Promise<void> => {
-  const file = (event.target as HTMLInputElement).files?.[0]
-  if (!file) return
-  if (fileInput.value) fileInput.value.value = ''
-  const name = file.name.replace(/\.midi?$/i, '')
-  const buf = await file.arrayBuffer()
-  const tracks = getMidiTracks(buf)
-  const id = await midiStorageSave(name, buf, tracks)
-  await loadLibrary()
-  const firstTrack = tracks[0]
-  if (!firstTrack) return
-  selectedStrudelId.value = null
-  renderingStrudelId.value = null
-  strudelSong.value = null
-  selectedMidiId.value = id
-  store.customSongValue = id
-  selectedTrackIndex.value = firstTrack.index
-  const trackLabel = tracks.length > 1 ? `${name} — ${firstTrack.name}` : name
-  const gameNotes = parseMidiTrack(buf, firstTrack.index, 'hard')
-  const backgroundNotes = parseAllMidiNotes(buf)
-  emit('midiParsed', gameNotes, backgroundNotes, trackLabel)
-}
-
-const handleDelete = async (): Promise<void> => {
-  if (!selectedMidiId.value) return
-  await midiStorageDelete(selectedMidiId.value)
-  selectedMidiId.value = null
-  store.customSongValue = null
-  selectedTrackIndex.value = 0
-  emit('songPicked', SONGS[0].id)
-  await loadLibrary()
 }
 
 const fallBackToDefaultSong = (): void => {
@@ -534,21 +445,6 @@ const closeEditor = (): void => {
         />
       </div>
     </template>
-    <template #profile-extra>
-      <LobbyUIRow v-if="isHost" label="Your MIDI" inline>
-        <LobbyUIButton variant="ghost" size="sm" @click="fileInput?.click()">Upload</LobbyUIButton>
-        <LobbyUIButton v-if="selectedMidiId" variant="ghost" size="sm" @click="handleDelete">
-          Remove
-        </LobbyUIButton>
-        <input
-          ref="fileInput"
-          type="file"
-          accept=".mid,.midi"
-          class="rgl-file-input"
-          @change="handleFileChange"
-        />
-      </LobbyUIRow>
-    </template>
 
     <template #summary>
       <RhythmGameSummary
@@ -573,9 +469,5 @@ const closeEditor = (): void => {
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
-}
-
-.rgl-file-input {
-  display: none;
 }
 </style>

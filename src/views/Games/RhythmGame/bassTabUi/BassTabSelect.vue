@@ -16,7 +16,9 @@ const field = computed(
     key: 'input',
     label: 'Input',
     value: props.modelValue ?? '',
-    options: props.options
+    options: props.options,
+    // Input names are too long to sit side by side over a bar.
+    asText: true
   })
 )
 </script>
