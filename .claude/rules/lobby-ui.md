@@ -43,8 +43,9 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
 - **Yes or no options are checkboxes**: a lobby option that is on or off is a `LobbyConfigField`
   of `type: 'checkbox'`, drawn like the Private toggle. Never a select with On and Off options.
 
-- **Private by default**: a game's room starts private. A game that cannot be played alone
-  passes `needs-others` to `LobbyUIWizard`.
+- **Private by default**: a game's room starts private until the player chooses otherwise, and
+  the choice is remembered per game. A game that cannot be played alone passes `needs-others` to
+  `LobbyUIWizard`.
 - **Picking one of a list** is a `LobbyConfigField` of `type: 'select'`, never a dropdown: it
   is drawn by `LobbyUIOptionSlider`, a stepped slider up to four values and sliding text
   beyond that or with `asText`. Left and right change it, up and down leave it.
@@ -107,19 +108,25 @@ in solo when only one player is present. Every game works both as a direct route
 
 Use the shared pieces rather than a per-game copy:
 
-| Concern                          | Use                                                                                            |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Lobby / profile / settings step  | `GameLobbyWizard`, wrapped in `<GameName>Lobby.vue` passing `configFields` and a `#rules` slot |
-| Room id                          | `useRoomId()` from `src/composables/useRoomId.ts`                                              |
-| Name, colour, match-found, leave | `useMultiplayerLobbyHandlers()`                                                                |
-| Player list and chat             | `MultiplayerSidebar` with a `MultiplayerPlayer[]` prop                                         |
-| Mobile Game/Chat toggle          | `GameTabBar`, with `unreadCount` wired                                                         |
-| Back navigation                  | a `<GameName>Header.vue` emitting `leave-room`                                                 |
-| P2P session                      | a co-located `use<GameName>Session.ts`                                                         |
+| Concern                                     | Use                                                 |
+| ------------------------------------------- | --------------------------------------------------- |
+| Page frame, rules button, multiplayer panel | `LobbyLayout`, with `messages` and `local-peer-id`  |
+| Options, Private, join requests, Start      | `LobbyUIWizard`, wrapped in `<GameName>Lobby.vue`   |
+| Room id                                     | `useRoomId()`; a new one only with `createRoomId()` |
+| Name, colour, match-found, leave            | `useMultiplayerLobbyHandlers()`                     |
+| Player list and chat                        | `MultiplayerSidebar` in the layout's `sidebar` slot |
+| P2P session                                 | a co-located `use<GameName>Session.ts`              |
 
-`*Lobby.vue` components render `GameLobbyWizard` as their root element, with no enclosing
-wrapper. Rules live in their own template-only `<GameName>Rules.vue` next to the lobby, never
-inlined in the view. Multiplayer views use a two-column grid with `grid-area: main` and
-`grid-area: sidebar`, collapsing the sidebar behind `GameTabBar` at 720px.
+Rules live in their own template-only `<GameName>Rules.vue` next to the lobby, never inlined in
+the view.
+
+## Multiplayer constraints
+
+- Never join a room id right after leaving it: Trystero hands back the room being torn down.
+  The player already in a room stays; a move is announced from inside the matchmaker
+  (`announceRoom`).
+- Only the host searches, and a match does not end the search.
+- A session reads name and colour at every send, and writes them to its own list entry too.
+- Options that shape a round sit on the page; what is about the player sits in the panel.
 
 Walkthrough: [`guides/adding-game-to-lobby.md`](https://github.com/cnotv/generative-art/blob/main/documentation/docs/guides/adding-game-to-lobby.md) in generative-art.
