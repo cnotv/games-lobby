@@ -163,6 +163,7 @@ const isListening = computed(() => listeningDevice.value !== null)
       <LobbyUIOptionToggle
         :model-value="shownDevice"
         :options="deviceOptions"
+        size="sm"
         hide-label-on-mobile
         @update:model-value="setDevice"
       />

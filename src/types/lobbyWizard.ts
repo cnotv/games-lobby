@@ -11,6 +11,8 @@ export type LobbyConfigField =
       label: string
       value: string | number
       options: LobbyConfigSelectOption[]
+      /** Draws sliding text however few the options. */
+      asText?: boolean
     }
   | { type: 'checkbox'; key: string; label: string; value: boolean }
   | {

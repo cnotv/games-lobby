@@ -102,6 +102,7 @@ const handleConfig = (key: string, value: string | number): void => {
     :room-id="roomId"
     :matchmaker-room="MATCHMAKER_ROOM"
     :can-start="playerList.length >= MIN_PLAYERS"
+    needs-others
     :config-fields="configFields"
     @update:player-name="emit('update:playerName', $event)"
     @update:player-color="emit('update:playerColor', $event)"

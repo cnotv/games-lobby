@@ -21,7 +21,10 @@ describe('LobbyUIOptionSlider', () => {
 
     expect(wrapper.findAll('.lui-option-slider__step')).toHaveLength(steps)
     expect(wrapper.findAll('button')).toHaveLength(arrows)
-    expect(wrapper.get('.lui-option-slider__value').text()).toBe('Label 1')
+    expect(wrapper.findAll('.lui-option-slider__label')).toHaveLength(steps)
+    expect(
+      wrapper.get(steps ? '.lui-option-slider__label--picked' : '.lui-option-slider__value').text()
+    ).toBe('Label 1')
     expect(wrapper.get('input').attributes('aria-valuetext')).toBe('Label 1')
   })
 
@@ -51,5 +54,14 @@ describe('LobbyUIOptionSlider', () => {
 
     expect(previous.attributes('disabled')).toBeDefined()
     expect(next.attributes('disabled')).toBeUndefined()
+  })
+
+  it('shows few options as sliding text when told to', () => {
+    const wrapper = mount(LobbyUIOptionSlider, {
+      props: { modelValue: 'v0', options: optionsOf(2), label: 'Input', asText: true }
+    })
+
+    expect(wrapper.findAll('.lui-option-slider__step')).toHaveLength(0)
+    expect(wrapper.get('.lui-option-slider__value').text()).toBe('Label 0')
   })
 })

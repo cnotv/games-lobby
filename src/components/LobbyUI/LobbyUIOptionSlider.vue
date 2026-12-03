@@ -12,8 +12,10 @@ const props = withDefaults(
     options: LobbyConfigSelectOption[]
     label: string
     size?: 'sm' | 'md'
+    /** Shows only the picked value as sliding text, however few the options. */
+    asText?: boolean
   }>(),
-  { size: 'md' }
+  { size: 'md', asText: false }
 )
 
 const emit = defineEmits<{
@@ -27,7 +29,12 @@ const selectedIndex = computed(() =>
   )
 )
 const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?? '')
-const isStepped = computed(() => props.options.length <= MAX_STEPPED_OPTIONS)
+const isStepped = computed(() => !props.asText && props.options.length <= MAX_STEPPED_OPTIONS)
+
+// Half a label column, less half the thumb, so each step sits under the middle of its label.
+const trackInset = computed(() => `calc(${50 / props.options.length}% - 0.75rem)`)
+const stepPosition = (index: number): string =>
+  `calc(0.75rem + (100% - 1.5rem) * ${index / Math.max(1, props.options.length - 1)})`
 
 const slideDirection = ref<'forward' | 'backward'>('forward')
 watch(selectedIndex, (next, previous) => {
@@ -58,29 +65,51 @@ const pick = (index: number): void => {
     </button>
 
     <div class="lui-option-slider__face">
-      <span class="lui-option-slider__window">
+      <span v-if="isStepped" class="lui-option-slider__labels" aria-hidden="true">
+        <span
+          v-for="(option, index) in options"
+          :key="option.value"
+          class="lui-option-slider__label"
+          :class="{ 'lui-option-slider__label--picked': index === selectedIndex }"
+        >
+          {{ option.label }}
+        </span>
+      </span>
+      <span v-else class="lui-option-slider__window">
         <Transition :name="`lui-option-slider-${slideDirection}`">
           <span :key="selectedIndex" class="lui-option-slider__value">{{ selectedLabel }}</span>
         </Transition>
       </span>
-      <LobbyUISlider
-        class="lui-option-slider__range"
-        :model-value="selectedIndex"
-        :min="0"
-        :max="options.length - 1"
-        :step="1"
-        :label="label"
-        :aria-valuetext="selectedLabel"
-        @update:model-value="pick"
-      />
-      <span v-if="isStepped" class="lui-option-slider__steps" aria-hidden="true">
-        <span
-          v-for="(option, index) in options"
-          :key="option.value"
-          class="lui-option-slider__step"
-          :class="{ 'lui-option-slider__step--reached': index <= selectedIndex }"
-        />
-      </span>
+      <div
+        class="lui-option-slider__track"
+        :style="isStepped ? { paddingInline: trackInset } : undefined"
+      >
+        <div class="lui-option-slider__rail">
+          <LobbyUISlider
+            class="lui-option-slider__range"
+            :model-value="selectedIndex"
+            :min="0"
+            :max="options.length - 1"
+            :step="1"
+            :label="label"
+            :aria-valuetext="selectedLabel"
+            @update:model-value="pick"
+          />
+          <template v-if="isStepped">
+            <span
+              v-for="(option, index) in options"
+              :key="option.value"
+              class="lui-option-slider__step"
+              :class="{
+                'lui-option-slider__step--reached': index < selectedIndex,
+                'lui-option-slider__step--picked': index === selectedIndex
+              }"
+              :style="{ left: stepPosition(index) }"
+              aria-hidden="true"
+            />
+          </template>
+        </div>
+      </div>
     </div>
 
     <button
@@ -107,29 +136,49 @@ const pick = (index: number): void => {
   color: var(--lui-text-color);
   font-family: var(--lui-font);
   font-weight: 900;
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-small);
 }
 
 .lui-option-slider--sm {
-  font-size: var(--lui-text-small);
+  font-size: var(--lui-text-tiny);
 }
 
 .lui-option-slider__face {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
   width: min(18rem, 70vw);
   max-width: 100%;
   min-width: 0;
-  padding: var(--spacing-1) var(--spacing-2);
-  border: 3px solid transparent;
-  border-radius: var(--lui-radius-sketch);
 }
 
-.lui-option-slider__face:focus-within {
+.lui-option-slider__face:focus-within .lui-option-slider__value,
+.lui-option-slider__face:focus-within .lui-option-slider__label--picked {
   color: var(--lui-focus-color);
-  border-color: var(--lui-focus-color);
+}
+
+.lui-option-slider__labels {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+}
+
+.lui-option-slider__label {
+  padding-inline: 0.15em;
+  overflow-wrap: anywhere;
+  font-size: var(--lui-text-micro);
+  text-align: center;
+  text-shadow: var(--lui-text-shadow);
+  opacity: 0.7;
+}
+
+.lui-option-slider__label--picked {
+  opacity: 1;
+}
+
+.lui-option-slider__rail {
+  position: relative;
 }
 
 /* One grid cell holds both the leaving and the entering label while they slide. */
@@ -158,23 +207,26 @@ const pick = (index: number): void => {
   pointer-events: none;
 }
 
-/* Inset by half the thumb, so each dot sits where the thumb stops. */
-.lui-option-slider__steps {
-  display: flex;
-  justify-content: space-between;
-  padding-inline: 0.5rem;
-}
-
+/* Dots sit on the bar; the thumb stands in for the picked one. */
 .lui-option-slider__step {
-  width: 0.5rem;
-  height: 0.5rem;
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
   border: 2px solid var(--lui-stroke);
   border-radius: 50%;
   box-shadow: var(--lui-border-shadow);
+  background: var(--lui-outline-color);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .lui-option-slider__step--reached {
   background: var(--lui-stroke);
+}
+
+.lui-option-slider__step--picked {
+  visibility: hidden;
 }
 
 .lui-option-slider__arrow {
@@ -183,8 +235,13 @@ const pick = (index: number): void => {
   border: 0;
   background: transparent;
   color: inherit;
-  filter: drop-shadow(2px 2px 0 #000);
+  filter: var(--lui-icon-shadow);
   cursor: pointer;
+}
+
+.lui-option-slider__arrow svg {
+  width: 1.2em;
+  height: 1.2em;
 }
 
 .lui-option-slider__arrow:disabled {

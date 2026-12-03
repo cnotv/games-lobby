@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import LobbyUIWizard from './LobbyUIWizard.vue'
@@ -16,9 +17,11 @@ vi.mock('@/composables/useGameLobby', () => ({
   })
 }))
 
-const mountWizard = () =>
+const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.fn()) =>
   mount(LobbyUIWizard, {
+    global: { plugins: [createPinia()], provide: { setRoomHidden } },
     props: {
+      ...extra,
       playerName: 'Player',
       playerColor: '#fff',
       isHost: true,
@@ -54,5 +57,16 @@ describe('LobbyUIWizard', () => {
     // Assert
     expect(wrapper.emitted('actionTab')).toEqual([[]])
     expect(wrapper.text()).toContain('Private')
+  })
+
+  it.each([
+    [false, true],
+    [true, false]
+  ])('with needsOthers %s starts the room hidden: %s', (needsOthers, hidden) => {
+    const setRoomHidden = vi.fn()
+
+    mountWizard({ needsOthers }, setRoomHidden)
+
+    expect(setRoomHidden).toHaveBeenCalledWith(hidden)
   })
 })
