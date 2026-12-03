@@ -140,6 +140,7 @@ const songField = computed(
     type: 'select',
     key: 'song',
     label: songFieldLabel(renderingStrudelId.value !== null, soundProgress.value),
+    isLoading: renderingStrudelId.value !== null,
     value:
       selectedStrudelId.value === null
         ? props.song

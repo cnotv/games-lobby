@@ -69,4 +69,25 @@ describe('LobbyUIWizard', () => {
 
     expect(setRoomHidden).toHaveBeenCalledWith(hidden)
   })
+
+  it.each([
+    { isLoading: true, spinners: 1 },
+    { isLoading: false, spinners: 0 }
+  ])(
+    'shows $spinners spinner beside a field loading: $isLoading',
+    async ({ isLoading, spinners }) => {
+      // Arrange
+      const wrapper = mountWizard()
+
+      // Act
+      await wrapper.setProps({
+        configFields: [
+          { type: 'select', key: 'song', label: 'Song', value: 'a', options: [], isLoading }
+        ]
+      })
+
+      // Assert
+      expect(wrapper.findAll('.lui-row__spinner')).toHaveLength(spinners)
+    }
+  )
 })
