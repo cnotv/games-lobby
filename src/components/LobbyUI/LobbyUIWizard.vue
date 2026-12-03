@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, inject, nextTick } from 'vue'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
+import { LOBBY_PANEL_KEY } from '@/layout/lobbyPanel'
 import type {
   LobbyConfigField,
   LobbyConfigValue,
@@ -16,6 +17,7 @@ import LobbyUIButton from './LobbyUIButton.vue'
 import LobbyUIOptionToggle from './LobbyUIOptionToggle.vue'
 import LobbyUIFocusHint from './LobbyUIFocusHint.vue'
 import LobbyUIWizardForm from './LobbyUIWizardForm.vue'
+import LobbyUIWizardMultiplayer from './LobbyUIWizardMultiplayer.vue'
 import { useLobbyWizardFocus } from './useLobbyWizardFocus'
 
 const props = withDefaults(
@@ -110,7 +112,28 @@ watch(
   }
 )
 
+const panel = inject(LOBBY_PANEL_KEY, undefined)
+const gameFields = computed(() => props.configFields.filter((field) => !field.multiplayer))
+const multiplayerFields = computed(() => props.configFields.filter((field) => field.multiplayer))
+
+watch(
+  () => pendingRequests.value.map((entry) => displayName(entry.fromPeerId)),
+  (names) => {
+    if (panel) panel.joinRequestNames.value = names
+  },
+  { immediate: true }
+)
+onUnmounted(() => {
+  if (panel) panel.joinRequestNames.value = []
+})
+
 const wizardRoot = ref<HTMLElement | null>(null)
+const multiplayerRoot = ref<HTMLElement | null>(null)
+// With a layout around it, the header and the open chat panel are reached as the wizard is.
+const focusRoots = (): (HTMLElement | null)[] =>
+  panel
+    ? [panel.header.value, wizardRoot.value, panel.isOpen.value ? multiplayerRoot.value : null]
+    : [wizardRoot.value]
 const MOUNT_DEBOUNCE_MS = 150
 const readyForInput = ref(false)
 
@@ -118,7 +141,7 @@ const readyForInput = ref(false)
 const isWizardInputBlocked = (): boolean => !readyForInput.value || mapperStore?.capturing === true
 
 const { focusedHint, inputSource, jumpToAutofocus } = useLobbyWizardFocus(
-  wizardRoot,
+  focusRoots,
   isWizardInputBlocked
 )
 
@@ -160,28 +183,37 @@ onMounted(() => {
 
       <LobbyUIWizardForm
         v-else
-        :player-name="playerName"
-        :player-color="playerColor"
-        :is-host="isHost"
-        :player-list="playerList"
-        :config-fields="configFields"
-        :is-private="isPrivate"
-        :is-searching="isSearching"
-        :pending-requests="pendingRequests"
-        :display-name="displayName"
-        @update:player-name="emit('update:playerName', $event)"
-        @update:player-color="emit('update:playerColor', $event)"
-        @update:is-private="isPrivate = $event"
-        @name-change="emit('nameChange')"
+        :config-fields="gameFields"
         @config-change="(key, value) => emit('configChange', key, value)"
-        @accept="handleAccept"
-        @ignore="ignoreRequest"
-        @leave-room="emit('leaveRoom')"
       >
         <template #profile-extra>
           <slot name="profile-extra" />
         </template>
       </LobbyUIWizardForm>
+
+      <Teleport :to="panel?.element.value ?? 'body'" :disabled="!panel?.element.value">
+        <div ref="multiplayerRoot" class="lui-wizard__multiplayer">
+          <LobbyUIWizardMultiplayer
+            :player-name="playerName"
+            :player-color="playerColor"
+            :is-host="isHost"
+            :player-list="playerList"
+            :config-fields="multiplayerFields"
+            :is-private="isPrivate"
+            :is-searching="isSearching"
+            :pending-requests="pendingRequests"
+            :display-name="displayName"
+            @update:player-name="emit('update:playerName', $event)"
+            @update:player-color="emit('update:playerColor', $event)"
+            @update:is-private="isPrivate = $event"
+            @name-change="emit('nameChange')"
+            @config-change="(key, value) => emit('configChange', key, value)"
+            @accept="handleAccept"
+            @ignore="ignoreRequest"
+            @leave-room="emit('leaveRoom')"
+          />
+        </div>
+      </Teleport>
 
       <div class="lui-wizard__nav" data-lui-row>
         <LobbyUIButton
@@ -228,6 +260,12 @@ onMounted(() => {
   margin: 0 auto;
   padding: var(--spacing-4);
   box-sizing: border-box;
+}
+
+.lui-wizard__multiplayer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
 }
 
 .lui-wizard__tabs {

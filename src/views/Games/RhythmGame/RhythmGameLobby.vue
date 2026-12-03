@@ -211,6 +211,7 @@ const readOnlyField = (key: string, label: string, text: string): LobbyConfigFie
 const modeField = computed(
   (): LobbyConfigField => ({
     type: 'select',
+    multiplayer: true,
     key: 'mode',
     label: 'Mode',
     value: store.multiplayerMode,
@@ -221,12 +222,17 @@ const modeField = computed(
 const ownPart = computed(() => store.partAssignments[props.localPeerId ?? ''])
 
 const partField = computed((): LobbyConfigField => {
-  if (!store.isBand) return readOnlyField('part', 'Your part', 'Needs a song with channels')
+  if (!store.isBand)
+    return {
+      ...readOnlyField('part', 'Your part', 'Needs a song with channels'),
+      multiplayer: true
+    }
   const takenByOthers = Object.entries(store.partAssignments)
     .filter(([peerId]) => peerId !== props.localPeerId)
     .map(([, part]) => part)
   return {
     type: 'select',
+    multiplayer: true,
     key: 'part',
     label: 'Your part',
     value: ownPart.value,
@@ -236,13 +242,6 @@ const partField = computed((): LobbyConfigField => {
       .map(({ name }) => ({ value: name, label: name }))
   }
 })
-
-const lobbyPlayers = computed(() =>
-  props.playerList.map((player) => ({
-    ...player,
-    detail: store.isBand ? store.partAssignments[player.id] : undefined
-  }))
-)
 
 const bandFields = computed((): LobbyConfigField[] =>
   store.multiplayerMode === 'band' ? [partField.value] : []
@@ -291,11 +290,14 @@ const hostSongLabel = computed(
 )
 
 const guestFields = computed((): LobbyConfigField[] => [
-  readOnlyField(
-    'mode',
-    'Mode',
-    MULTIPLAYER_MODES.find(({ id }) => id === store.multiplayerMode)?.label ?? ''
-  ),
+  {
+    ...readOnlyField(
+      'mode',
+      'Mode',
+      MULTIPLAYER_MODES.find(({ id }) => id === store.multiplayerMode)?.label ?? ''
+    ),
+    multiplayer: true
+  },
   ...bandFields.value,
   readOnlyField('song', 'Song', hostSongLabel.value),
   readOnlyField(
@@ -521,7 +523,7 @@ const closeEditor = (): void => {
     :player-name="playerName"
     :player-color="playerColor"
     :is-host="isHost"
-    :player-list="lobbyPlayers"
+    :player-list="playerList"
     :room-id="roomId"
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"

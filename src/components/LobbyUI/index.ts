@@ -1,5 +1,6 @@
 export { default as LobbyUIWizard } from './LobbyUIWizard.vue'
 export { default as LobbyUIWizardForm } from './LobbyUIWizardForm.vue'
+export { default as LobbyUIWizardMultiplayer } from './LobbyUIWizardMultiplayer.vue'
 export { default as LobbyUIWizardMatchmaking } from './LobbyUIWizardMatchmaking.vue'
 export { default as LobbyUIRow } from './LobbyUIRow.vue'
 export { default as LobbyUINameInput } from './LobbyUINameInput.vue'

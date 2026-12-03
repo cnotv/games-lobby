@@ -17,7 +17,6 @@ import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
 import { useGameAudio } from '@/composables/useGameAudio'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 import {
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
@@ -193,13 +192,6 @@ const handleFinish = (seconds: number): void => {
   if (!solo.value) session.broadcastFinish(seconds)
 }
 
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch([showSidebar, messages], ([open]) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-
 // Scores stay live, but the order waits until a new one has held, so close players do not flicker.
 const shownOrder = useSteadyRanking(() => playerList.value, RANKING_HOLD_SECONDS)
 const sidebarPlayers = computed((): MultiplayerPlayer[] =>
@@ -228,8 +220,8 @@ onUnmounted(() => {
   <LobbyLayout
     class="word-runner"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="inRoom"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :main-placement="phase === 'race' ? 'fill' : 'center'"
     @leave-room="handleLeaveRoom"
   >
@@ -281,7 +273,7 @@ onUnmounted(() => {
       @lobby="handleBackToLobby"
     />
 
-    <template v-if="inRoom" #sidebar>
+    <template #sidebar>
       <MultiplayerSidebar
         :players="sidebarPlayers"
         :local-peer-id="localPeerId"
@@ -289,10 +281,6 @@ onUnmounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="inRoom" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>
