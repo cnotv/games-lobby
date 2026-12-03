@@ -29,10 +29,12 @@ const selectedIndex = computed(() =>
   )
 )
 const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?? '')
-const isStepped = computed(() => !props.asText && props.options.length <= MAX_STEPPED_OPTIONS)
+// A lone option has no steps to stand between, so it reads as text.
+const isStepped = computed(
+  () => !props.asText && props.options.length > 1 && props.options.length <= MAX_STEPPED_OPTIONS
+)
 
-// Half a label column, less half the thumb, so each step sits under the middle of its label.
-const trackInset = computed(() => `calc(${50 / props.options.length}% - 0.75rem)`)
+// Where the middle of the thumb stops for an option, which its dot and label are centred on.
 const stepPosition = (index: number): string =>
   `calc(0.75rem + (100% - 1.5rem) * ${index / Math.max(1, props.options.length - 1)})`
 
@@ -71,6 +73,7 @@ const pick = (index: number): void => {
           :key="option.value"
           class="lui-option-slider__label"
           :class="{ 'lui-option-slider__label--picked': index === selectedIndex }"
+          :style="{ left: stepPosition(index) }"
         >
           {{ option.label }}
         </span>
@@ -80,35 +83,27 @@ const pick = (index: number): void => {
           <span :key="selectedIndex" class="lui-option-slider__value">{{ selectedLabel }}</span>
         </Transition>
       </span>
-      <div
-        class="lui-option-slider__track"
-        :style="isStepped ? { paddingInline: trackInset } : undefined"
-      >
-        <div class="lui-option-slider__rail">
-          <LobbyUISlider
-            class="lui-option-slider__range"
-            :model-value="selectedIndex"
-            :min="0"
-            :max="options.length - 1"
-            :step="1"
-            :label="label"
-            :aria-valuetext="selectedLabel"
-            @update:model-value="pick"
+      <div class="lui-option-slider__rail">
+        <LobbyUISlider
+          class="lui-option-slider__range"
+          :model-value="selectedIndex"
+          :min="0"
+          :max="options.length - 1"
+          :step="1"
+          :label="label"
+          :aria-valuetext="selectedLabel"
+          @update:model-value="pick"
+        />
+        <template v-if="isStepped">
+          <span
+            v-for="(option, index) in options"
+            :key="option.value"
+            class="lui-option-slider__step"
+            :class="{ 'lui-option-slider__step--picked': index === selectedIndex }"
+            :style="{ left: stepPosition(index) }"
+            aria-hidden="true"
           />
-          <template v-if="isStepped">
-            <span
-              v-for="(option, index) in options"
-              :key="option.value"
-              class="lui-option-slider__step"
-              :class="{
-                'lui-option-slider__step--reached': index < selectedIndex,
-                'lui-option-slider__step--picked': index === selectedIndex
-              }"
-              :style="{ left: stepPosition(index) }"
-              aria-hidden="true"
-            />
-          </template>
-        </div>
+        </template>
       </div>
     </div>
 
@@ -131,6 +126,7 @@ const pick = (index: number): void => {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
+  width: min(21rem, 80vw);
   min-width: 0;
   max-width: 100%;
   color: var(--lui-text-color);
@@ -147,8 +143,7 @@ const pick = (index: number): void => {
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(18rem, 70vw);
-  max-width: 100%;
+  flex: 1;
   min-width: 0;
 }
 
@@ -158,18 +153,17 @@ const pick = (index: number): void => {
 }
 
 .lui-option-slider__labels {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  align-items: end;
+  position: relative;
+  height: 1.6em;
+  font-size: var(--lui-text-micro);
 }
 
 .lui-option-slider__label {
-  padding-inline: 0.15em;
-  overflow-wrap: anywhere;
-  font-size: var(--lui-text-micro);
-  text-align: center;
+  position: absolute;
+  bottom: 0;
+  white-space: nowrap;
   text-shadow: var(--lui-text-shadow);
+  transform: translateX(-50%);
   opacity: 0.7;
 }
 
@@ -177,7 +171,7 @@ const pick = (index: number): void => {
   opacity: 1;
 }
 
-.lui-option-slider__rail {
+.lui-option-slider--stepped .lui-option-slider__rail {
   position: relative;
 }
 
@@ -213,16 +207,11 @@ const pick = (index: number): void => {
   top: 50%;
   width: 0.75rem;
   height: 0.75rem;
-  border: 2px solid var(--lui-stroke);
   border-radius: 50%;
   box-shadow: var(--lui-border-shadow);
-  background: var(--lui-outline-color);
+  background: var(--lui-stroke);
   transform: translate(-50%, -50%);
   pointer-events: none;
-}
-
-.lui-option-slider__step--reached {
-  background: var(--lui-stroke);
 }
 
 .lui-option-slider__step--picked {

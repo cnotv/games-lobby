@@ -13,6 +13,7 @@ const mountSlider = (count: number, picked = 'v1') =>
 describe('LobbyUIOptionSlider', () => {
   it.each([
     [2, 2, 0],
+    [3, 3, 0],
     [4, 4, 0],
     [5, 0, 2],
     [12, 0, 2]
