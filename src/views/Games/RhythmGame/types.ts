@@ -36,6 +36,6 @@ export type RhythmLiveSong = {
   strudelCode: string
   tempoRate: number
   track: string | null
-  /** The tracks the lobby muted. */
-  mutedTracks: string[]
+  /** The lobby muted the charted track. */
+  isTrackMuted: boolean
 }

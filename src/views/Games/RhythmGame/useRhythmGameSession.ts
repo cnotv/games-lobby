@@ -25,7 +25,7 @@ type ConfigPayload = {
   /** The song itself, for a Strudel song every player plays live. */
   customStrudelCode?: string | null
   customStrudelTrack?: string | null
-  customStrudelMutedTracks?: string[]
+  isStrudelTrackMuted?: boolean
 }
 type StartPayload = {
   song: RgSong
@@ -36,7 +36,7 @@ type StartPayload = {
   customTempoRate?: number
   customStrudelCode?: string | null
   customStrudelTrack?: string | null
-  customStrudelMutedTracks?: string[]
+  isStrudelTrackMuted?: boolean
 }
 type ScorePayload = RgScore
 
@@ -84,7 +84,7 @@ export const applyConfigPayload = (store: RhythmGameStore, data: ConfigPayload):
   store.customTempoRate = data.customTempoRate ?? 1
   store.customStrudelCode = data.customStrudelCode ?? null
   store.customStrudelTrack = data.customStrudelTrack ?? null
-  store.customStrudelMutedTracks = data.customStrudelMutedTracks ?? []
+  store.isStrudelTrackMuted = data.isStrudelTrackMuted ?? false
 }
 
 /**
@@ -98,7 +98,7 @@ export const applyStartPayload = (store: RhythmGameStore, data: StartPayload): v
   store.customTempoRate = data.customTempoRate ?? 1
   store.customStrudelCode = data.customStrudelCode ?? null
   store.customStrudelTrack = data.customStrudelTrack ?? null
-  store.customStrudelMutedTracks = data.customStrudelMutedTracks ?? []
+  store.isStrudelTrackMuted = data.isStrudelTrackMuted ?? false
 }
 
 const bindGameData = (
@@ -163,7 +163,7 @@ export const useRhythmGameSession = (options: SessionOptions) => {
           customTempoRate: store.customTempoRate,
           customStrudelCode: store.customStrudelCode,
           customStrudelTrack: store.customStrudelTrack,
-          customStrudelMutedTracks: store.customStrudelMutedTracks
+          isStrudelTrackMuted: store.isStrudelTrackMuted
         }
         p2pSendData(s, CONFIG_CHANNEL, config)
       }
@@ -189,7 +189,7 @@ export const useRhythmGameSession = (options: SessionOptions) => {
       customTempoRate: store.customTempoRate,
       customStrudelCode: store.customStrudelCode,
       customStrudelTrack: store.customStrudelTrack,
-      customStrudelMutedTracks: store.customStrudelMutedTracks
+      isStrudelTrackMuted: store.isStrudelTrackMuted
     }
     p2pSendData(session.value, START_CHANNEL, payload)
     store.phase = 'playing'

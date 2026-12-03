@@ -61,11 +61,7 @@ describe('buildSongNotes', () => {
 
   it('leaves out the chart tones of a muted channel', () => {
     // Arrange
-    const deps = makeDeps({
-      customStrudelCode: 's("bd")',
-      customStrudelTrack: 'gm_epiano1',
-      customStrudelMutedTracks: ['gm_epiano1']
-    })
+    const deps = makeDeps({ customStrudelCode: 's("bd")', isStrudelTrackMuted: true })
 
     // Act
     const song = buildSongNotes(chart, deps, 1)
@@ -75,17 +71,17 @@ describe('buildSongNotes', () => {
   })
 
   it.each([
-    { muted: ['gm_epiano1'], heard: false, expected: ['gm_epiano1'] },
-    { muted: ['gm_epiano1'], heard: true, expected: ['gm_epiano1', 'gm_bass'] },
-    { muted: ['gm_bass'], heard: true, expected: ['gm_bass'] }
-  ])('mutes $muted, own bass heard $heard', ({ muted, heard, expected }) => {
+    { isMuted: false, heard: false, expected: [] },
+    { isMuted: true, heard: false, expected: ['gm_bass'] },
+    { isMuted: false, heard: true, expected: ['gm_bass'] }
+  ])('mutes the charted track: muted $isMuted, bass heard $heard', (row) => {
     const deps = makeDeps({
       customStrudelTrack: 'gm_bass',
-      customStrudelMutedTracks: muted,
-      isOwnBassHeard: heard
+      isStrudelTrackMuted: row.isMuted,
+      isOwnBassHeard: row.heard
     })
 
-    expect(readMutedSounds(deps)).toEqual(expected)
+    expect(readMutedSounds(deps)).toEqual(row.expected)
   })
 
   it('turns holds into taps when hold notes are off', () => {

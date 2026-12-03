@@ -68,7 +68,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   /** A Strudel song plays live from this code, its tempo already set for the round. */
   const customStrudelCode = ref<string | null>(null)
   const customStrudelTrack = ref<string | null>(null)
-  const customStrudelMutedTracks = ref<string[]>([])
+  const isStrudelTrackMuted = ref(false)
   const customTempoRate = ref(1)
   /** The lobby's picked Strudel or MIDI song, so a lobby opened again can show it. */
   const customSongValue = ref<string | null>(null)
@@ -131,7 +131,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     customSongName,
     customStrudelCode,
     customStrudelTrack,
-    customStrudelMutedTracks,
+    isStrudelTrackMuted,
     customTempoRate,
     customSongValue,
     backgroundNotes,
