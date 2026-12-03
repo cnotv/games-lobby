@@ -17,7 +17,6 @@ import {
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 import RhythmGameLobby from './RhythmGameLobby.vue'
 import RhythmGameGame from './RhythmGameGame.vue'
 import type { RgSong, RgDifficulty, RhythmNote } from './config'
@@ -78,24 +77,14 @@ session.onStart((payload) => {
 })
 
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const sidebarPlayers = computed((): MultiplayerPlayer[] =>
   playerList.value.map((p) => ({
     id: p.id,
     name: p.name,
     color: p.color,
     score: p.score,
-    isHost: p.id === hostId.value
+    isHost: p.id === hostId.value,
+    detail: isBand.value ? partAssignments.value[p.id] : undefined
   }))
 )
 
@@ -238,8 +227,8 @@ onMounted(() => {
   <LobbyLayout
     class="rg"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :main-placement="phase === 'playing' ? 'fill' : 'center'"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
@@ -322,10 +311,6 @@ onMounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

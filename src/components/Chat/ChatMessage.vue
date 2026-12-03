@@ -6,7 +6,6 @@ defineProps<{
   isOwn: boolean
   groupedWithPrevious?: boolean
   groupedWithNext?: boolean
-  variant?: 'game' | 'lobby-ui' | 'web'
 }>()
 </script>
 
@@ -14,8 +13,6 @@ defineProps<{
   <div
     class="chat-message"
     :class="{
-      'chat-message--game': variant === 'game',
-      'chat-message--lobby-ui': !variant || variant === 'lobby-ui',
       'chat-message--own': isOwn,
       'chat-message--system': message.kind === 'system',
       'chat-message--success': message.kind === 'success',
@@ -36,21 +33,17 @@ defineProps<{
   flex-direction: column;
   gap: var(--spacing-0);
   padding: var(--spacing-1) var(--spacing-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-secondary);
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--lui-text-color);
+  font-family: var(--lui-font);
   font-size: inherit;
-  color: #111;
+  text-shadow: var(--lui-text-shadow);
   overflow-wrap: break-word;
 }
 
-.chat-message--game {
-  border-radius: var(--radius-xl);
-  background: #d7d8d9;
-}
-
 .chat-message--own {
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
+  background: rgb(255 255 255 / 0.18);
   align-self: flex-end;
 }
 
@@ -63,17 +56,8 @@ defineProps<{
   border-bottom-right-radius: var(--radius-sm);
 }
 
-.chat-message--game.chat-message--group-top {
-  border-bottom-left-radius: 4px;
-  border-bottom-right-radius: 4px;
-}
-
 .chat-message--group-middle {
   border-radius: var(--radius-sm);
-}
-
-.chat-message--game.chat-message--group-middle {
-  border-radius: 4px;
 }
 
 .chat-message--group-bottom {
@@ -81,20 +65,15 @@ defineProps<{
   border-top-right-radius: var(--radius-sm);
 }
 
-.chat-message--game.chat-message--group-bottom {
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px;
-}
-
 .chat-message--system {
-  background: var(--chat-system-bg, var(--color-muted));
-  color: var(--chat-system-color, var(--color-foreground));
+  background: transparent;
+  opacity: 0.6;
   font-style: italic;
 }
 
 .chat-message--success {
-  background: var(--chat-success-bg, var(--color-primary));
-  color: var(--chat-success-color, var(--color-primary-foreground));
+  background: var(--chat-success-bg, rgb(255 255 255 / 0.18));
+  color: var(--chat-success-color, var(--lui-text-color));
   font-weight: 700;
   border: 2px solid var(--chat-success-border, transparent);
 }
@@ -106,33 +85,5 @@ defineProps<{
 
 .chat-message__text {
   line-height: 1.3;
-}
-
-/* lobby-ui theme */
-.chat-message--lobby-ui {
-  background: rgb(255 255 255 / 0.08);
-  color: var(--lui-text-color);
-  font-family: var(--lui-font);
-  font-size: inherit;
-  border-radius: var(--radius-xl);
-}
-
-.chat-message--lobby-ui .chat-message__sender {
-  text-shadow: var(--lui-text-shadow);
-}
-
-.chat-message--lobby-ui .chat-message__text {
-  text-shadow: var(--lui-text-shadow);
-}
-
-.chat-message--lobby-ui.chat-message--own {
-  background: rgb(255 255 255 / 0.18);
-  color: var(--lui-text-color);
-  align-self: flex-end;
-}
-
-.chat-message--lobby-ui.chat-message--system {
-  background: transparent;
-  opacity: 0.6;
 }
 </style>

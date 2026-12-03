@@ -22,7 +22,6 @@ import SquaresMultiplayerGame from './SquaresMultiplayerGame.vue'
 import SquaresMultiplayerIntermission from './SquaresMultiplayerIntermission.vue'
 import SquaresMultiplayerSummary from './SquaresMultiplayerSummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -72,16 +71,6 @@ const session = useSquaresMultiplayerSession({
 
 const { isHost, localPeerId } = session
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const sidebarPlayers = computed((): MultiplayerPlayer[] =>
   playerList.value.map((p) => ({
     id: p.id,
@@ -189,8 +178,8 @@ onMounted(() => {
   <LobbyLayout
     class="wm"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
   >
@@ -280,10 +269,6 @@ onMounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

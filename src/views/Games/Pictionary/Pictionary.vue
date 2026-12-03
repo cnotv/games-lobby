@@ -24,7 +24,6 @@ import PictionaryDrawing from './PictionaryDrawing.vue'
 import PictionaryIntermission from './PictionaryIntermission.vue'
 import PictionarySummary from './PictionarySummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -87,15 +86,6 @@ const session = usePictionarySession({
 const { isHost, isDrawer, localPeerId } = session
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
 const COUNTDOWN_TICK_SECONDS = 5
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
 watch(
   () => messages.value.length,
   () => {
@@ -209,10 +199,9 @@ onMounted(() => {
   <LobbyLayout
     class="pictionary"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
-    sidebar-width="320px"
-    :hide-header-on-mobile="['drawing', 'choosing'].includes(phase)"
+    :messages="messages"
+    :local-peer-id="localPeerId"
+    open-chat-in-play
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
   >
@@ -312,10 +301,6 @@ onMounted(() => {
         :chat-disabled="isDrawer && phase === 'drawing'"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

@@ -25,7 +25,6 @@ import MinigolfLobby from './MinigolfLobby.vue'
 import MinigolfGame from './MinigolfGame.vue'
 import MinigolfSummary from './MinigolfSummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -60,16 +59,6 @@ const session = useMinigolfSession({
 const { isHost, localPeerId } = session
 
 const isSolo = computed(() => playerList.value.length <= 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const activeHoles = computed(() =>
   selectedHoles.value.length > 0
     ? selectedHoles.value.map((i) => HOLES[i]).filter(Boolean)
@@ -202,8 +191,8 @@ onUnmounted(() => {
   <LobbyLayout
     class="mg"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="!isSolo"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
   >
@@ -276,10 +265,6 @@ onUnmounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template #tabbar>
-      <GameTabBar v-if="!isSolo" v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>
