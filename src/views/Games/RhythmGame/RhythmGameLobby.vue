@@ -195,6 +195,8 @@ const trackField = computed(
     key: 'track',
     label: 'Channel',
     value: selectedTrackIndex.value,
+    // Channel names carry a note count, too long to sit side by side over a bar.
+    asText: true,
     options: availableTracks.value.map((track) => ({
       value: track.index,
       label: `${track.name} (${track.noteCount}n)`
