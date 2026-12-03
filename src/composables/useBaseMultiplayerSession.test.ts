@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { p2pSendData } from '@webgamekit/multiplayer-p2p'
 import { useBaseMultiplayerSession } from './useBaseMultiplayerSession'
 
 vi.mock('@webgamekit/multiplayer-p2p', () => ({
@@ -15,13 +16,14 @@ type Player = { id: string; name: string; color: string; score: number }
 
 const joinRoom = async () => {
   const onAppendMessage = vi.fn()
+  const profile = { name: 'SwiftCat', color: 'orange' }
   const players: Record<string, Player> = {}
   const session = useBaseMultiplayerSession<Player>({
     roomId: 'room',
     matchmakerRoom: 'matchmaker',
     channels: { avatar: 'avatar', chat: 'chat', restart: 'restart' },
-    getProfile: () => ({ name: 'SwiftCat', color: 'orange' }),
-    setProfile: vi.fn(),
+    getProfile: () => ({ ...profile }),
+    setProfile: (name, color) => Object.assign(profile, { name, color }),
     getHostId: () => 'self',
     getPlayer: (peerId) => players[peerId],
     onUpsertPlayer: (player) => {
@@ -54,5 +56,19 @@ describe('useBaseMultiplayerSession', () => {
 
     // Assert
     expect(players.self).toEqual({ id: 'self', name: 'cnotv', color: 'green', score: 7 })
+  })
+
+  it('announces itself again under the name it has by then', async () => {
+    vi.useFakeTimers()
+    const { session } = await joinRoom()
+
+    session.updateProfile('cnotv', 'green')
+    vi.runAllTimers()
+
+    expect(p2pSendData).toHaveBeenLastCalledWith(expect.anything(), 'avatar', {
+      name: 'cnotv',
+      color: 'green'
+    })
+    vi.useRealTimers()
   })
 })

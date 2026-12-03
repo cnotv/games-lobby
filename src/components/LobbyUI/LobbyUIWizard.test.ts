@@ -124,6 +124,40 @@ describe('LobbyUIWizard', () => {
   )
 })
 
+describe('LobbyUIWizard with a twin in the room', () => {
+  const twin = { name: 'Player', color: '#fff' }
+  const playerList = [
+    { id: 'a', ...twin },
+    { id: 'b', ...twin }
+  ]
+
+  it('gives a guest a name and colour nobody has', async () => {
+    const wrapper = mountWizard()
+
+    await wrapper.setProps({ isHost: false, playerList })
+
+    const [[name]] = wrapper.emitted('update:playerName') as string[][]
+    const [[color]] = wrapper.emitted('update:playerColor') as string[][]
+    expect(name).not.toBe(twin.name)
+    expect(color).not.toBe(twin.color)
+  })
+
+  it.each([
+    ['the host', true, playerList],
+    [
+      'a guest sharing only the name',
+      false,
+      [playerList[0], { id: 'b', name: 'Player', color: '#000' }]
+    ]
+  ])('leaves %s as they are', async (_who, isHost, players) => {
+    const wrapper = mountWizard()
+
+    await wrapper.setProps({ isHost, playerList: players })
+
+    expect(wrapper.emitted('update:playerName')).toBeUndefined()
+  })
+})
+
 describe('LobbyUIWizard in a layout', () => {
   it('keeps Mode and Private on the page, and only the player in the panel', async () => {
     // Arrange

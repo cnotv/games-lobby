@@ -4,6 +4,7 @@ import { useGameLobby } from '@/composables/useGameLobby'
 import { useRoomIdInUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
+import { pickFreshProfile } from '@/utils/playerProfile'
 import { LOBBY_PANEL_KEY } from '@/layout/lobbyPanel'
 import type {
   LobbyConfigField,
@@ -119,6 +120,25 @@ watch(
 )
 
 watch(() => props.roomId, announceRoom)
+
+// Two tabs of one browser share a saved profile. The guest takes a new one, so both can be told apart.
+const isTwin = computed(
+  () =>
+    !props.isHost &&
+    props.playerList.filter(
+      (player) => player.name === props.playerName && player.color === props.playerColor
+    ).length > 1
+)
+watch(
+  isTwin,
+  (twin) => {
+    if (!twin) return
+    const { name, color } = pickFreshProfile(props.playerList)
+    emit('update:playerName', name)
+    emit('update:playerColor', color)
+  },
+  { immediate: true }
+)
 
 const panel = inject(LOBBY_PANEL_KEY, undefined)
 

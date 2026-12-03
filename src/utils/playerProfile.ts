@@ -48,6 +48,27 @@ export const buildRandomGradient = (): string => {
 export const randomPick = <T>(list: readonly T[]): T =>
   list[Math.floor(Math.random() * list.length)]
 
+/**
+ * Pick a name and a colour nobody in the room has.
+ * @param taken - The players already there.
+ * @returns A fresh profile; the colour repeats only once every colour is in use.
+ */
+export const pickFreshProfile = (
+  taken: { name: string; color: string }[]
+): { name: string; color: string } => {
+  const names = NAME_ADJECTIVES.flatMap((adjective) =>
+    NAME_ANIMALS.map((animal) => `${adjective}${animal}`)
+  )
+  const freeNames = names.filter((name) => !taken.some((player) => player.name === name))
+  const freeColors = PLAYER_COLORS.filter(
+    (color) => !taken.some((player) => player.color === color)
+  )
+  return {
+    name: randomPick(freeNames.length ? freeNames : names),
+    color: randomPick(freeColors.length ? freeColors : PLAYER_COLORS)
+  }
+}
+
 export const PROFILE_STORAGE_KEY = 'game-profile'
 
 type StoredProfile = { name: string; color: string }

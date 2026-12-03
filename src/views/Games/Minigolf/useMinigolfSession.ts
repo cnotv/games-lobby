@@ -80,6 +80,12 @@ type MgContext = {
   isHost: ComputedRef<boolean>
 }
 
+const buildHello = (ctx: MgContext): HelloPayload => ({
+  name: ctx.options.name,
+  color: ctx.options.color,
+  scores: ctx.store.players[ctx.localPeerId.value]?.scores ?? []
+})
+
 const announceSelf = (ctx: MgContext, joined: P2PSession): void => {
   const player: MgPlayer = {
     id: joined.peerId,
@@ -88,11 +94,10 @@ const announceSelf = (ctx: MgContext, joined: P2PSession): void => {
     scores: []
   }
   ctx.store.upsertPlayer(player)
-  const hello: HelloPayload = { name: ctx.options.name, color: ctx.options.color, scores: [] }
-  p2pSendData(joined, HELLO_CHANNEL, hello)
-  setTimeout(() => {
-    p2pSendData(joined, HELLO_CHANNEL, hello)
-  }, REANNOUNCE_DELAY_MS)
+  // Built at each send: the name may have changed before the second one.
+  const sendHello = (): void => p2pSendData(joined, HELLO_CHANNEL, buildHello(ctx))
+  sendHello()
+  setTimeout(sendHello, REANNOUNCE_DELAY_MS)
 }
 
 const sendConfig = (ctx: MgContext, target: P2PSession): void => {
@@ -105,12 +110,7 @@ const sendConfig = (ctx: MgContext, target: P2PSession): void => {
 
 const bindPeerEvents = (ctx: MgContext, joined: P2PSession): void => {
   p2pOnPeerJoin(joined, (_peerId) => {
-    const hello: HelloPayload = {
-      name: ctx.options.name,
-      color: ctx.options.color,
-      scores: ctx.store.players[ctx.localPeerId.value]?.scores ?? []
-    }
-    p2pSendData(joined, HELLO_CHANNEL, hello)
+    p2pSendData(joined, HELLO_CHANNEL, buildHello(ctx))
     if (ctx.isHost.value) sendConfig(ctx, joined)
   })
 
