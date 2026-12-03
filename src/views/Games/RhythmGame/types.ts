@@ -19,6 +19,8 @@ export type LaneFlash = {
 
 export type SongNotes = { midi: ArrayBuffer; cyclesPerSecond: number }
 
+export type SoundLoadProgress = { loaded: number; total: number }
+
 export type SongNotesStorage = {
   read: (songCode: string) => SongNotes | null
   write: (songCode: string, notes: SongNotes) => void

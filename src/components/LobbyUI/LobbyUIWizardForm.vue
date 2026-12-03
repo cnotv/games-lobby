@@ -68,6 +68,7 @@ const emit = defineEmits<{
     :key="field.key"
     :label="field.label"
     :inline="field.type !== 'select'"
+    :busy="field.type === 'select' && field.isLoading"
   >
     <LobbyUIConfigField :field="field" @change="(key, value) => emit('configChange', key, value)" />
   </LobbyUIRow>

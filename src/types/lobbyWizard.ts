@@ -13,6 +13,8 @@ export type LobbyConfigField =
       options: LobbyConfigSelectOption[]
       /** Draws sliding text however few the options. */
       asText?: boolean
+      /** Shows a spinner beside the label while the pick is not ready. */
+      isLoading?: boolean
     }
   | { type: 'checkbox'; key: string; label: string; value: boolean }
   | {
