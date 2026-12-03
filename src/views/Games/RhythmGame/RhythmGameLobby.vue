@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue
 import { LobbyUIButton, LobbyUIRow, LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
+import type { RhythmLiveSong } from './types'
 import { BASS_TAB_UI } from './bassTabUi/bassTabUi'
 import type { LobbyConfigField, LobbyConfigValue, LobbyPlayer } from '@/types/lobbyWizard'
 import {
@@ -12,6 +13,9 @@ import {
   DIFFICULTIES,
   DIFFICULTY_TEMPO,
   PLAY_INSTRUMENTS,
+  RHYTHM_BASS_MONITOR_PERCENT,
+  RHYTHM_BASS_SYNTH_PERCENT,
+  RHYTHM_BASS_SYNTH_SOUND,
   SONGS
 } from './config'
 import type { RgPlayInstrument } from './types'
@@ -67,8 +71,7 @@ const emit = defineEmits<{
     gameNotes: RhythmNote[],
     backgroundNotes: ScheduledNote[],
     songName: string,
-    strudelCode?: string | null,
-    tempoRate?: number
+    liveSong?: RhythmLiveSong
   ]
   songPicked: [song: RgSong]
   instrumentPicked: [instrument: RgInstrument]
@@ -83,6 +86,8 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const library = ref<MidiLibraryEntry[]>([])
 const selectedMidiId = ref<string | null>(null)
 const selectedTrackIndex = ref(0)
+/** Leaves the picked channel of a Strudel song unheard in the round. */
+const isChannelMuted = ref(false)
 // The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
 const StrudelBassTab = defineAsyncComponent(() =>
   import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
@@ -218,6 +223,15 @@ const trackField = computed(
   })
 )
 
+const muteChannelField = computed(
+  (): LobbyConfigField => ({
+    type: 'checkbox',
+    key: 'muteChannel',
+    label: 'Mute played channel',
+    value: isChannelMuted.value
+  })
+)
+
 // An uploaded song is always played whole, so only a built-in or Strudel song has a difficulty.
 const configFields = computed((): LobbyConfigField[] => [
   songField.value,
@@ -226,7 +240,9 @@ const configFields = computed((): LobbyConfigField[] => [
   playInstrumentField.value,
   // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
-  ...(availableTracks.value.length > 1 ? [trackField.value] : [])
+  ...(availableTracks.value.length > 1 ? [trackField.value] : []),
+  // Only a live Strudel song can leave a channel out.
+  ...(selectedStrudelId.value === null ? [] : [muteChannelField.value])
 ])
 
 const loadAndEmit = async (midiId: string, trackIndex: number, songName: string): Promise<void> => {
@@ -249,15 +265,19 @@ const resolveTrackLabel = (midiId: string, trackIndex: number): string => {
 const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
   if (song === undefined || strudelSong.value === null) return
-  const { code, cyclesPerSecond, midi } = strudelSong.value
+  const { code, cyclesPerSecond, midi, tracks } = strudelSong.value
   const tempoRate = DIFFICULTY_TEMPO[difficulty]
   emit(
     'midiParsed',
     buildStrudelChart(midi, selectedTrackIndex.value, CHART_DIFFICULTY),
     [],
     song.label,
-    buildLiveSongCode(code, cyclesPerSecond, tempoRate),
-    tempoRate
+    {
+      strudelCode: buildLiveSongCode(code, cyclesPerSecond, tempoRate),
+      tempoRate,
+      track: tracks.find((track) => track.index === selectedTrackIndex.value)?.name ?? null,
+      isTrackMuted: isChannelMuted.value
+    }
   )
 }
 
@@ -386,6 +406,11 @@ const pickTrack = async (trackIndex: number): Promise<void> => {
   )
 }
 
+const toggleChannelMute = (isMuted: boolean): void => {
+  isChannelMuted.value = isMuted
+  emitStrudelSong(props.difficulty)
+}
+
 const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
@@ -393,6 +418,7 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'learningMode') emit('update:learningMode', value === true)
   if (key === 'playInstrument') await pickPlayInstrument(String(value))
   if (key === 'track') await pickTrack(Number(value))
+  if (key === 'muteChannel') toggleChannelMute(value === true)
 }
 
 const handleFileChange = async (event: Event): Promise<void> => {
@@ -497,8 +523,15 @@ const closeEditor = (): void => {
     @instrument-picked="emit('instrumentPicked', $event)"
   >
     <template #bass>
-      <div data-theme="dark">
-        <StrudelBassTab :ui="BASS_TAB_UI" />
+      <div class="rgl-bass" data-theme="dark">
+        <StrudelBassTab
+          :ui="BASS_TAB_UI"
+          :synth-sound="RHYTHM_BASS_SYNTH_SOUND"
+          :sound-picker="false"
+          :default-synth-percent="RHYTHM_BASS_SYNTH_PERCENT"
+          :default-monitor-percent="RHYTHM_BASS_MONITOR_PERCENT"
+          auto-start
+        />
       </div>
     </template>
     <template #profile-extra>
@@ -530,6 +563,18 @@ const closeEditor = (): void => {
 </template>
 
 <style scoped>
+/* The Bass tab's own text takes the LobbyUI look through the fonts and colours it reads. */
+.rgl-bass {
+  --strudel-bass-note-font: var(--lui-font);
+  --strudel-bass-label-font: var(--lui-font);
+  --color-foreground: var(--lui-text-color);
+  --color-muted-foreground: var(--lui-text-color);
+
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+}
+
 .rgl-file-input {
   display: none;
 }

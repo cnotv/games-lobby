@@ -22,7 +22,8 @@ describe('the song a host shares', () => {
       startAt: 0,
       customNotes: chart,
       customTempoRate: 0.75,
-      customStrudelCode: 's("bd")\nsetcps(0.375)'
+      customStrudelCode: 's("bd")\nsetcps(0.375)',
+      customStrudelTrack: 'gm_electric_bass_finger'
     }
 
     // Act
@@ -33,6 +34,7 @@ describe('the song a host shares', () => {
     expect(store.customNotes).toEqual(chart)
     expect(store.customTempoRate).toBe(0.75)
     expect(store.customStrudelCode).toBe('s("bd")\nsetcps(0.375)')
+    expect(store.customStrudelTrack).toBe('gm_electric_bass_finger')
   })
 
   it('plays a song shared without a tempo at full speed', () => {

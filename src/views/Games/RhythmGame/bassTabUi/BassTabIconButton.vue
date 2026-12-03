@@ -9,3 +9,10 @@ defineProps<{ active?: boolean; size?: string }>()
     <slot />
   </LobbyUIIconButton>
 </template>
+
+<style scoped>
+/* LobbyUIButton shades its icons; the icon button leaves it to each user, so this one does. */
+:slotted(svg) {
+  filter: var(--lui-icon-shadow);
+}
+</style>

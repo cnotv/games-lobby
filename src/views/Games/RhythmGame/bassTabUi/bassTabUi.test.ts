@@ -4,6 +4,7 @@ import BassTabButton from './BassTabButton.vue'
 import BassTabCheckbox from './BassTabCheckbox.vue'
 import BassTabSelect from './BassTabSelect.vue'
 import BassTabSlider from './BassTabSlider.vue'
+import { RHYTHM_BASS_SYNTH_SOUND } from '../config'
 
 describe('the Bass tab drawn with LobbyUI', () => {
   it('turns the editor button looks into LobbyUI ones', () => {
@@ -56,5 +57,8 @@ describe('the Bass tab drawn with LobbyUI', () => {
     await wrapper.get('input').setValue(true)
 
     expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
+  })
+  it('plays the synth on a bass, whatever instrument the round uses', () => {
+    expect(RHYTHM_BASS_SYNTH_SOUND).toMatch(/bass/)
   })
 })

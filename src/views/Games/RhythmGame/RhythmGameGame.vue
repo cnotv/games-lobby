@@ -5,6 +5,7 @@ import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
 import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
+import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
@@ -30,6 +31,8 @@ const props = defineProps<{
   customNotes?: RhythmNote[] | null
   backgroundNotes?: ScheduledNote[] | null
   customStrudelCode?: string | null
+  customStrudelTrack?: string | null
+  isStrudelTrackMuted?: boolean
   customTempoRate?: number
   songName?: string
   opponentName?: string
@@ -47,6 +50,8 @@ const countdownValue = ref<number | null>(null)
 let controls: { destroyControls: () => void } | null = null
 
 const isPianoView = props.playInstrument === 'piano'
+// Read once as the round starts: the lobby, where it is set, is closed from here on.
+const bassPlayback = readRhythmBassPlayback(props.playInstrument === 'bass')
 
 const game = useRhythmGame({
   isPianoView,
@@ -60,6 +65,9 @@ const game = useRhythmGame({
   customNotes: props.customNotes,
   backgroundNotes: props.backgroundNotes,
   customStrudelCode: props.customStrudelCode,
+  customStrudelTrack: props.customStrudelTrack,
+  isStrudelTrackMuted: props.isStrudelTrackMuted,
+  isOwnBassHeard: isBassHeard(bassPlayback),
   customTempoRate: props.customTempoRate,
   onScoreUpdate: (data) => emit('scoreUpdate', data),
   onSongEnd: () => emit('songEnd')
@@ -79,6 +87,7 @@ const releaseLaneFromInstrument = (lane: RgLane): void => {
 
 const bass = useBassMidiController({
   instrument: props.instrument,
+  playback: bassPlayback,
   onPress: pressLaneFromInstrument,
   onRelease: releaseLaneFromInstrument
 })

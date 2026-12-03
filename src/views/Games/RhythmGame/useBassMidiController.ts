@@ -1,7 +1,11 @@
 import { onUnmounted, ref } from 'vue'
 import { createBassMidi, type BassMidiHandle } from '@webgamekit/bass-midi'
-import { readBassStringSetup } from '@webgamekit/strudel-editor/helpers'
-import type { RgInstrument, RgLane } from './config'
+import {
+  createBassSynthPlayer,
+  readBassStringSetup,
+  type StrudelBassPlayback
+} from '@webgamekit/strudel-editor/helpers'
+import { RHYTHM_BASS_SYNTH_SOUND, type RgInstrument, type RgLane } from './config'
 import { formatGuessedNote, formatPlayedNote, mapMidiNoteToLane } from './midiController'
 import type { PlayedNote } from './types'
 
@@ -9,6 +13,8 @@ type BassControllerStatus = 'idle' | 'starting' | 'connected' | 'denied'
 
 type BassControllerDeps = {
   instrument: RgInstrument
+  /** How the player's bass is heard, as set in the lobby's Bass section. */
+  playback: StrudelBassPlayback
   onPress: (lane: RgLane, midi: number) => void
   onRelease: (lane: RgLane) => void
 }
@@ -26,19 +32,28 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
   const lanesByHeldNote = new Map<number, RgLane>()
   let handle: BassMidiHandle | null = null
   let isDestroyed = false
+  const synth = createBassSynthPlayer({
+    readSound: () => RHYTHM_BASS_SYNTH_SOUND,
+    readVolume: () => deps.playback.synthVolume,
+    onError: (error) => console.warn('The bass synth could not play', error)
+  })
 
   const start = async (): Promise<void> => {
+    // Before the first await, so the click that started the round unlocks the synth's audio.
+    synth.prepare()
     status.value = 'starting'
     // The Bass tab's calibration, so a note shows the string and fret it was really played at.
     const { model, stringGuessMs } = readBassStringSetup()
     const started = await createBassMidi({
       params: { stringGuessMs },
+      monitorVolume: deps.playback.monitorVolume,
       onInharmonicity: ({ midi, inharmonicity }) => {
         const lastNote = lastPlayedNote.value
         if (model === null || lastNote === null || lastNote.midi !== midi) return
         lastPlayedNote.value = { ...lastNote, label: formatGuessedNote(midi, inharmonicity, model) }
       },
-      onNoteOn: ({ midi }) => {
+      onNoteOn: ({ midi, velocity }) => {
+        synth.noteOn(midi, velocity)
         const lane = mapMidiNoteToLane(midi, deps.instrument)
         lanesByHeldNote.set(midi, lane)
         noteCounter.value++
@@ -51,6 +66,7 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
         deps.onPress(lane, midi)
       },
       onNoteOff: ({ midi }) => {
+        synth.noteOff()
         const heldLane = lanesByHeldNote.get(midi)
         lanesByHeldNote.delete(midi)
         if (heldLane !== undefined) deps.onRelease(heldLane)
@@ -70,6 +86,7 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
 
   onUnmounted(() => {
     isDestroyed = true
+    synth.noteOff()
     handle?.stop()
   })
 

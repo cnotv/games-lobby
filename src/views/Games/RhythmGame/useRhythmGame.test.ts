@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { midiNoteToFreq } from '@webgamekit/audio'
-import { buildSongNotes, isLearningRound } from './useRhythmGame'
+import { buildSongNotes, readMutedSounds, isLearningRound } from './useRhythmGame'
 import type { GameDeps } from './useRhythmGame'
 
 const chart = [
@@ -18,6 +18,7 @@ const makeDeps = (overrides: Partial<GameDeps> = {}): GameDeps => ({
   instrument: 'bass',
   startAt: 0,
   customNotes: chart,
+  isOwnBassHeard: false,
   onScoreUpdate: () => undefined,
   onSongEnd: () => undefined,
   ...overrides
@@ -46,6 +47,43 @@ describe('Learning mode', () => {
 })
 
 describe('buildSongNotes', () => {
+  it('leaves the chart tones to a player whose bass is heard', () => {
+    // Arrange
+    const deps = makeDeps({ customStrudelCode: 's("bd")', isOwnBassHeard: true })
+
+    // Act
+    const song = buildSongNotes(chart, deps, 1)
+
+    // Assert
+    expect(song.scheduled).toHaveLength(0)
+    expect(song.chart).toHaveLength(chart.length)
+  })
+
+  it('leaves out the chart tones of a muted channel', () => {
+    // Arrange
+    const deps = makeDeps({ customStrudelCode: 's("bd")', isStrudelTrackMuted: true })
+
+    // Act
+    const song = buildSongNotes(chart, deps, 1)
+
+    // Assert
+    expect(song.scheduled).toHaveLength(0)
+  })
+
+  it.each([
+    { isMuted: false, heard: false, expected: [] },
+    { isMuted: true, heard: false, expected: ['gm_bass'] },
+    { isMuted: false, heard: true, expected: ['gm_bass'] }
+  ])('mutes the charted track: muted $isMuted, bass heard $heard', (row) => {
+    const deps = makeDeps({
+      customStrudelTrack: 'gm_bass',
+      isStrudelTrackMuted: row.isMuted,
+      isOwnBassHeard: row.heard
+    })
+
+    expect(readMutedSounds(deps)).toEqual(row.expected)
+  })
+
   it('turns holds into taps when hold notes are off', () => {
     const holdChart = [{ lane: 0 as const, midiNote: 60, time: 1000, durationMs: 900 }]
 

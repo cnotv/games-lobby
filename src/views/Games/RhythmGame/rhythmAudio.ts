@@ -10,11 +10,13 @@ import type { StrudelLiveSong } from '@webgamekit/strudel-editor/helpers'
  * falling notes follow what is heard rather than drifting from it.
  * @param tempoRate - Share of full speed, 1 for the recording as it is
  * @param strudelCode - Code of a Strudel song to play live, its tempo already set; none for others
+ * @param mutedSounds - Sounds of the live song to leave unheard, such as the bass the player plays
  * @returns The scheduler, the round's clock, and functions to start and stop the song
  */
 export const createRhythmAudio = (
   tempoRate: number,
-  strudelCode: string | null | undefined
+  strudelCode: string | null | undefined,
+  mutedSounds: string[] = []
 ): {
   scheduler: NoteScheduler
   readCurrentMs: () => number
@@ -63,7 +65,7 @@ export const createRhythmAudio = (
 
   const playLiveSong = async (code: string): Promise<void> => {
     const { playStrudelSong } = await import('@webgamekit/strudel-editor/helpers')
-    const liveSong = await playStrudelSong(code).catch(() => null)
+    const liveSong = await playStrudelSong(code, { mutedSounds }).catch(() => null)
     if (audio.stopped) {
       await liveSong?.stop()
       return
