@@ -22,6 +22,7 @@ import {
 } from '@/utils/playerProfile'
 import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import { useLobbySession } from './useLobbySession'
+import { createRoomId } from '@/composables/useRoomId'
 import { useSquaresMultiplayerStore } from '@/stores/squaresMultiplayer'
 import { usePictionaryStore } from '@/stores/pictionary'
 import { useWordleMultiplayerStore } from '@/stores/wordleMultiplayer'
@@ -121,6 +122,14 @@ watch(
   { deep: true }
 )
 
+// Accepting a match moves the player to another room, so the one they advertised is gone
+watch(
+  () => route.query.room,
+  (roomId) => {
+    if (activeGame.value && roomId && ownRoom.value && ownRoom.value.id !== roomId) closeRoom()
+  }
+)
+
 // Auto-close own lobby room when navigating away from a game
 watch(activeGame, (game, previous) => {
   if (previous && !game) {
@@ -167,7 +176,7 @@ const handleColorPick = (color: string): void => {
 }
 
 const pickGame = (game: GameType): void => {
-  const roomId = crypto.randomUUID()
+  const roomId = createRoomId()
   const room: LobbyRoom = {
     id: roomId,
     name: `${playerName.value}'s room`,

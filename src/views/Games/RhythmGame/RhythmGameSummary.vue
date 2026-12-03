@@ -9,6 +9,8 @@ const props = defineProps<{
   localPeerId: string
   isHost: boolean
   resultsOnly?: boolean
+  /** Set on a band round, which scores together and has no winner. */
+  teamScore?: number
 }>()
 
 const emit = defineEmits<{
@@ -47,7 +49,10 @@ const isWinner = computed(() => props.winnerId === props.localPeerId)
     <div class="rg-summary__card" :class="{ 'rg-summary__card--flat': resultsOnly }">
       <div class="rg-summary__grade" :style="{ color: gradeColor }">{{ grade }}</div>
 
-      <div v-if="winnerId" class="rg-summary__result">
+      <div v-if="teamScore !== undefined" class="rg-summary__result">
+        Team score: {{ teamScore.toLocaleString() }}
+      </div>
+      <div v-else-if="winnerId" class="rg-summary__result">
         {{ isWinner ? '🏆 You win!' : 'Nice try!' }}
       </div>
 

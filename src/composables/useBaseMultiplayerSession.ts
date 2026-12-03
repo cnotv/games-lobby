@@ -42,12 +42,11 @@ const announceSelf = <TPlayer extends { id: string; name: string; color: string 
   s: P2PSession,
   options: BaseSessionOptions<TPlayer>
 ): void => {
-  const { name, color } = options.getProfile()
   options.onUpsertPlayer(options.makeSelfPlayer(s.peerId))
-  p2pSendData(s, options.channels.avatar, { name, color })
-  setTimeout(() => {
-    p2pSendData(s, options.channels.avatar, { name, color })
-  }, REANNOUNCE_DELAY_MS)
+  // Read at each send: the name may have changed before the second one.
+  const sendProfile = (): void => p2pSendData(s, options.channels.avatar, options.getProfile())
+  sendProfile()
+  setTimeout(sendProfile, REANNOUNCE_DELAY_MS)
 }
 
 const bindEvents = <TPlayer extends { id: string; name: string; color: string }>(
@@ -73,7 +72,8 @@ const bindEvents = <TPlayer extends { id: string; name: string; color: string }>
   p2pOnData(s, options.channels.chat, (data: { text: string }, peerId) => {
     const player = options.getPlayer(peerId)
     if (!player) return
-    options.onAppendMessage(chatMessageCreate(peerId, player.name, player.color, data.text))
+    const message = chatMessageCreate(peerId, player.name, data.text)
+    if (message) options.onAppendMessage(message)
   })
 
   p2pOnData(s, options.channels.restart, () => {
@@ -122,6 +122,8 @@ export const useBaseMultiplayerSession = <
   const updateProfile = (name: string, color: string): void => {
     if (!session.value) return
     options.setProfile(name, color)
+    const self = options.getPlayer(localPeerId.value)
+    if (self) options.onUpsertPlayer({ ...self, name, color })
     p2pSendData(session.value, options.channels.avatar, { name, color })
   }
 
@@ -129,7 +131,9 @@ export const useBaseMultiplayerSession = <
     if (!session.value) return
     const player = options.getPlayer(localPeerId.value)
     if (!player) return
-    options.onAppendMessage(chatMessageCreate(localPeerId.value, player.name, player.color, text))
+    const message = chatMessageCreate(localPeerId.value, player.name, text)
+    if (!message) return
+    options.onAppendMessage(message)
     p2pSendData(session.value, options.channels.chat, { text })
   }
 

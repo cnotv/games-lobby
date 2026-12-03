@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
 import { useGameLobby } from '@/composables/useGameLobby'
+import { useRoomIdInUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
-import { useLobbyPrivacyStore } from '@/stores/lobbyPrivacy'
+import { readStorage, writeStorage } from '@/utils/storage'
+import { pickFreshProfile } from '@/utils/playerProfile'
+import { LOBBY_PANEL_KEY } from '@/layout/lobbyPanel'
 import type {
   LobbyConfigField,
   LobbyConfigValue,
@@ -17,6 +19,10 @@ import LobbyUIButton from './LobbyUIButton.vue'
 import LobbyUIOptionToggle from './LobbyUIOptionToggle.vue'
 import LobbyUIFocusHint from './LobbyUIFocusHint.vue'
 import LobbyUIWizardForm from './LobbyUIWizardForm.vue'
+import LobbyUIWizardMultiplayer from './LobbyUIWizardMultiplayer.vue'
+import LobbyUIWizardMatchmaking from './LobbyUIWizardMatchmaking.vue'
+import LobbyUIPrivateToggle from './LobbyUIPrivateToggle.vue'
+import LobbyUIRow from './LobbyUIRow.vue'
 import { useLobbyWizardFocus } from './useLobbyWizardFocus'
 
 const props = withDefaults(
@@ -70,26 +76,24 @@ const setWizardTab = (value: string) => {
   else wizardTab.value = value as WizardTab
 }
 
-const route = useRoute()
-const fromLobby = computed(() => !!route.query.game)
-
-const privacyStore = useLobbyPrivacyStore()
-// A game that can be played alone starts private.
-const isPrivate = ref(privacyStore.choices[props.roomId] ?? !props.needsOthers)
+// The choice is kept per game. Until one is made, a game that can be played alone starts private.
+const privacyKey = `lobby-private:${props.matchmakerRoom}`
+const storedPrivacy = readStorage(privacyKey)
+const isPrivate = ref(storedPrivacy === null ? !props.needsOthers : storedPrivacy === 'true')
 
 const {
   isSearching,
   pendingRequests,
   startSearching,
   stopSearching,
+  announceRoom,
   acceptRequest,
   ignoreRequest,
   displayName
 } = useGameLobby({
   matchmakerRoom: props.matchmakerRoom,
   getRoomId: () => props.roomId,
-  getPlayerName: () => props.playerName,
-  onMatchAccepted: () => emit('matchFound', props.roomId)
+  getPlayerName: () => props.playerName
 })
 
 const handleAccept = (entry: LobbyPendingRequest): void => {
@@ -100,20 +104,53 @@ const handleAccept = (entry: LobbyPendingRequest): void => {
 const setRoomHidden = inject<((hidden: boolean) => void) | undefined>('setRoomHidden', undefined)
 
 watch(isPrivate, (priv) => {
-  privacyStore.remember(props.roomId, priv)
+  writeStorage(privacyKey, String(priv))
   setRoomHidden?.(priv)
   if (priv) stopSearching()
-  else if (!fromLobby.value) startSearching()
+  else startSearching()
 })
 
+// Only a room's host looks for more players, and takes that on if the role passes to them.
 watch(
   () => props.isHost,
   (isHost) => {
     if (!isHost) stopSearching()
+    else if (!isPrivate.value && !props.showResults) startSearching()
   }
 )
 
+watch(() => props.roomId, announceRoom)
+
+// Two tabs of one browser share a saved profile. The guest takes a new one, so both can be told apart.
+const isTwin = computed(
+  () =>
+    !props.isHost &&
+    props.playerList.filter(
+      (player) => player.name === props.playerName && player.color === props.playerColor
+    ).length > 1
+)
+watch(
+  isTwin,
+  (twin) => {
+    if (!twin) return
+    const { name, color } = pickFreshProfile(props.playerList)
+    emit('update:playerName', name)
+    emit('update:playerColor', color)
+  },
+  { immediate: true }
+)
+
+const panel = inject(LOBBY_PANEL_KEY, undefined)
+
+useRoomIdInUrl(isPrivate, () => props.roomId)
+
 const wizardRoot = ref<HTMLElement | null>(null)
+const multiplayerRoot = ref<HTMLElement | null>(null)
+// With a layout around it, the header and the open chat panel are reached as the wizard is.
+const focusRoots = (): (HTMLElement | null)[] =>
+  panel
+    ? [panel.header.value, wizardRoot.value, panel.isOpen.value ? multiplayerRoot.value : null]
+    : [wizardRoot.value]
 const MOUNT_DEBOUNCE_MS = 150
 const readyForInput = ref(false)
 
@@ -121,13 +158,13 @@ const readyForInput = ref(false)
 const isWizardInputBlocked = (): boolean => !readyForInput.value || mapperStore?.capturing === true
 
 const { focusedHint, inputSource, jumpToAutofocus } = useLobbyWizardFocus(
-  wizardRoot,
+  focusRoots,
   isWizardInputBlocked
 )
 
 onMounted(() => {
   setRoomHidden?.(isPrivate.value)
-  if (!props.showResults && !fromLobby.value && !isPrivate.value) startSearching()
+  if (!props.showResults && !isPrivate.value) startSearching()
   nextTick(() => jumpToAutofocus())
   setTimeout(() => {
     readyForInput.value = true
@@ -161,31 +198,44 @@ onMounted(() => {
         </template>
       </ControlsMapperConfig>
 
-      <LobbyUIWizardForm
-        v-else
-        :player-name="playerName"
-        :player-color="playerColor"
-        :is-host="isHost"
-        :player-list="playerList"
-        :config-fields="configFields"
-        :is-private="isPrivate"
-        :can-matchmake="!fromLobby"
-        :is-searching="isSearching"
-        :pending-requests="pendingRequests"
-        :display-name="displayName"
-        @update:player-name="emit('update:playerName', $event)"
-        @update:player-color="emit('update:playerColor', $event)"
-        @update:is-private="isPrivate = $event"
-        @name-change="emit('nameChange')"
-        @config-change="(key, value) => emit('configChange', key, value)"
-        @accept="handleAccept"
-        @ignore="ignoreRequest"
-        @leave-room="emit('leaveRoom')"
-      >
-        <template #profile-extra>
-          <slot name="profile-extra" />
-        </template>
-      </LobbyUIWizardForm>
+      <template v-else>
+        <LobbyUIWizardForm
+          :config-fields="configFields"
+          @config-change="(key, value) => emit('configChange', key, value)"
+        >
+          <template #profile-extra>
+            <slot name="profile-extra" />
+          </template>
+        </LobbyUIWizardForm>
+
+        <LobbyUIRow label="Private" inline>
+          <LobbyUIPrivateToggle v-model="isPrivate" />
+        </LobbyUIRow>
+
+        <LobbyUIWizardMatchmaking
+          v-if="!isPrivate"
+          :searching="isSearching"
+          :requests="playerList.length > 1 ? [] : pendingRequests"
+          :display-name="displayName"
+          @accept="handleAccept"
+          @ignore="ignoreRequest"
+        />
+      </template>
+
+      <Teleport :to="panel?.element.value ?? 'body'" :disabled="!panel?.element.value">
+        <div ref="multiplayerRoot" class="lui-wizard__multiplayer">
+          <LobbyUIWizardMultiplayer
+            :player-name="playerName"
+            :player-color="playerColor"
+            :is-host="isHost"
+            :player-list="playerList"
+            @update:player-name="emit('update:playerName', $event)"
+            @update:player-color="emit('update:playerColor', $event)"
+            @name-change="emit('nameChange')"
+            @leave-room="emit('leaveRoom')"
+          />
+        </div>
+      </Teleport>
 
       <div class="lui-wizard__nav" data-lui-row>
         <LobbyUIButton
@@ -232,6 +282,21 @@ onMounted(() => {
   margin: 0 auto;
   padding: var(--spacing-4);
   box-sizing: border-box;
+}
+
+/* Start sits at the foot of the page, however few options are above it. */
+.lui-wizard__body {
+  flex: 1;
+}
+
+.lui-wizard__body > .lui-wizard__nav {
+  margin-top: auto;
+}
+
+.lui-wizard__multiplayer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
 }
 
 .lui-wizard__tabs {

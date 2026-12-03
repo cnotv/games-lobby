@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -24,7 +25,6 @@ import PictionaryDrawing from './PictionaryDrawing.vue'
 import PictionaryIntermission from './PictionaryIntermission.vue'
 import PictionarySummary from './PictionarySummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,15 +57,7 @@ const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
 const backgroundStyle = { backgroundImage: buildRandomGradient() }
 const drawingReference = ref<InstanceType<typeof PictionaryDrawing> | null>(null)
 
-const resolvedRoomId = ((): string => {
-  const existing = route.query.room as string | undefined
-  if (existing) return existing
-  const next = crypto.randomUUID()
-  router.replace({ query: { ...route.query, room: next } })
-  return next
-})()
-
-const roomId = ref(resolvedRoomId)
+const { roomId, resolvedRoomId } = useRoomId()
 
 const maskedWord = computed(() => {
   const word = round.value.word
@@ -87,15 +79,6 @@ const session = usePictionarySession({
 const { isHost, isDrawer, localPeerId } = session
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
 const COUNTDOWN_TICK_SECONDS = 5
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
 watch(
   () => messages.value.length,
   () => {
@@ -157,7 +140,7 @@ const handleMatchFound = (gameRoomId: string): void => {
 }
 
 const handleLeaveRoom = (): void => {
-  const freshId = crypto.randomUUID()
+  const freshId = createRoomId()
   roomId.value = freshId
   router.replace({ query: { ...route.query, room: freshId } })
   session.reconnect(freshId)
@@ -209,10 +192,9 @@ onMounted(() => {
   <LobbyLayout
     class="pictionary"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
-    sidebar-width="320px"
-    :hide-header-on-mobile="['drawing', 'choosing'].includes(phase)"
+    :messages="messages"
+    :local-peer-id="localPeerId"
+    open-chat-in-play
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
   >
@@ -312,10 +294,6 @@ onMounted(() => {
         :chat-disabled="isDrawer && phase === 'drawing'"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

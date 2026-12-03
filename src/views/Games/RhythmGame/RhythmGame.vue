@@ -17,11 +17,11 @@ import {
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 import RhythmGameLobby from './RhythmGameLobby.vue'
 import RhythmGameGame from './RhythmGameGame.vue'
 import type { RgSong, RgDifficulty, RhythmNote } from './config'
 import type { RgScore } from '@/stores/rhythmGame'
+import { findGameInstrumentName } from './strudelInstruments'
 import type { ScheduledNote } from '@webgamekit/audio'
 
 const store = useRhythmGameStore()
@@ -35,6 +35,7 @@ const {
   difficulty,
   holdNotes,
   learningMode,
+  isLearning,
   playInstrument,
   instrument,
   customNotes,
@@ -44,7 +45,12 @@ const {
   isStrudelTrackMuted,
   customTempoRate,
   backgroundNotes,
-  solo
+  solo,
+  multiplayerMode,
+  bandParts,
+  partAssignments,
+  isBand,
+  teamScore
 } = storeToRefs(store)
 
 const storedProfile = loadProfile()
@@ -72,28 +78,39 @@ session.onStart((payload) => {
 })
 
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const sidebarPlayers = computed((): MultiplayerPlayer[] =>
   playerList.value.map((p) => ({
     id: p.id,
     name: p.name,
     color: p.color,
     score: p.score,
-    isHost: p.id === hostId.value
+    isHost: p.id === hostId.value,
+    detail: isBand.value ? partAssignments.value[p.id] : undefined
   }))
 )
 
 const opponentPlayer = computed(() => playerList.value.find((p) => p.id !== localPeerId.value))
+
+/** The channel this player charts: their own part in a band, otherwise the host's. */
+const playedChart = computed(() => {
+  const partName = partAssignments.value[localPeerId.value]
+  const part = isBand.value
+    ? bandParts.value.find((candidate) => candidate.name === partName)
+    : undefined
+  return part === undefined
+    ? { notes: customNotes.value, track: customStrudelTrack.value, instrument: instrument.value }
+    : {
+        notes: part.notes,
+        track: part.name,
+        instrument: findGameInstrumentName(part.name) ?? instrument.value
+      }
+})
+
+const rival = computed(() =>
+  isBand.value
+    ? { name: 'Team', score: teamScore.value }
+    : { name: opponentPlayer.value?.name, score: opponentPlayer.value?.score }
+)
 
 const {
   handleNameChange,
@@ -109,7 +126,13 @@ const handleLeaveRoom = (): void => {
 }
 
 // A recording or an uploaded file has no code to play live.
-const NO_LIVE_SONG = { strudelCode: null, track: null, isTrackMuted: false, tempoRate: 1 }
+const NO_LIVE_SONG = {
+  strudelCode: null,
+  track: null,
+  isTrackMuted: false,
+  tempoRate: 1,
+  bandParts: []
+}
 
 const handleMidiParsed = (
   gameNotes: RhythmNote[],
@@ -117,7 +140,8 @@ const handleMidiParsed = (
   songName: string,
   liveSong: RhythmLiveSong | null = null
 ): void => {
-  const { strudelCode, track, isTrackMuted, tempoRate } = liveSong ?? NO_LIVE_SONG
+  const { strudelCode, track, isTrackMuted, tempoRate, bandParts } = liveSong ?? NO_LIVE_SONG
+  store.bandParts = bandParts
   store.customStrudelCode = strudelCode
   store.customStrudelTrack = track
   store.isStrudelTrackMuted = isTrackMuted
@@ -137,6 +161,7 @@ const handleSongPicked = (pickedSong: RgSong): void => {
   store.isStrudelTrackMuted = false
   store.customTempoRate = 1
   store.customSongValue = null
+  store.bandParts = []
   store.song = pickedSong
 }
 
@@ -170,7 +195,10 @@ const handleScoreUpdate = (data: RgScore): void => {
 }
 
 const handleSongEnd = (): void => {
-  if (store.solo) {
+  if (store.isBand) {
+    store.winnerId = null
+    store.phase = 'summary'
+  } else if (store.solo) {
     store.phase = 'summary'
   } else {
     session.broadcastGameOver()
@@ -200,8 +228,8 @@ onMounted(() => {
   <LobbyLayout
     class="rg"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :main-placement="phase === 'playing' ? 'fill' : 'center'"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
@@ -216,7 +244,8 @@ onMounted(() => {
         <li>Perfect ≤ 50 ms · Good ≤ 120 ms · Miss = combo reset</li>
         <li>Combo multiplier stacks at ×2, ×4, ×8 — keep the streak alive</li>
         <li>Keyboard: D F J K · Arrows · Faux-pad: swipe directions</li>
-        <li>In multiplayer — same song, same start time, highest score wins</li>
+        <li>VS: everyone plays the same channel from the same start; highest score wins</li>
+        <li>Band: each player gets a channel of the song and all score as one team</li>
       </ul>
     </template>
 
@@ -257,19 +286,19 @@ onMounted(() => {
       :song="song"
       :difficulty="difficulty"
       :hold-notes="holdNotes"
-      :learning-mode="learningMode"
+      :learning-mode="isLearning"
       :play-instrument="playInstrument"
-      :instrument="instrument"
-      :custom-notes="customNotes"
+      :instrument="playedChart.instrument"
+      :custom-notes="playedChart.notes"
       :background-notes="backgroundNotes"
       :custom-strudel-code="customStrudelCode"
-      :custom-strudel-track="customStrudelTrack"
+      :custom-strudel-track="playedChart.track"
       :is-strudel-track-muted="isStrudelTrackMuted"
       :custom-tempo-rate="customTempoRate"
       :song-name="customSongName || undefined"
       :start-at="gameStartAt"
-      :opponent-name="opponentPlayer?.name"
-      :opponent-score="opponentPlayer?.score"
+      :opponent-name="rival.name"
+      :opponent-score="rival.score"
       @score-update="handleScoreUpdate"
       @song-end="handleSongEnd"
     />
@@ -282,10 +311,6 @@ onMounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

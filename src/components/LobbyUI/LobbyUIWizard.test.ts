@@ -1,25 +1,33 @@
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import LobbyUIWizard from './LobbyUIWizard.vue'
+import LobbyLayout from '@/layout/LobbyLayout.vue'
 
-vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }) }))
+const startSearching = vi.fn()
 vi.mock('@/composables/useGameLobby', () => ({
   useGameLobby: () => ({
     isSearching: ref(false),
     pendingRequests: ref([]),
-    startSearching: vi.fn(),
+    startSearching,
     stopSearching: vi.fn(),
+    announceRoom: vi.fn(),
     acceptRequest: vi.fn(),
     ignoreRequest: vi.fn(),
     displayName: (peerId: string) => peerId
   })
 }))
 
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/', component: { render: () => null } }]
+})
+
 const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.fn()) =>
   mount(LobbyUIWizard, {
-    global: { plugins: [createPinia()], provide: { setRoomHidden } },
+    global: { plugins: [createPinia(), router], provide: { setRoomHidden } },
     props: {
       ...extra,
       playerName: 'Player',
@@ -34,6 +42,30 @@ const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.f
   })
 
 describe('LobbyUIWizard', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    startSearching.mockClear()
+  })
+
+  it('remembers the Private choice for the next visit', async () => {
+    const first = mountWizard()
+    await first.find('input[type="checkbox"]').setValue(false)
+    first.unmount()
+    const setRoomHidden = vi.fn()
+
+    mountWizard({}, setRoomHidden)
+
+    expect(setRoomHidden).toHaveBeenCalledWith(false)
+  })
+
+  it('looks for players as soon as Private is unticked', async () => {
+    const wrapper = mountWizard()
+
+    await wrapper.find('input[type="checkbox"]').setValue(false)
+
+    expect(startSearching).toHaveBeenCalled()
+  })
+
   it('opens the game form on the Game tab', () => {
     // Arrange
     const wrapper = mountWizard()
@@ -90,4 +122,79 @@ describe('LobbyUIWizard', () => {
       expect(wrapper.findAll('.lui-row__spinner')).toHaveLength(spinners)
     }
   )
+})
+
+describe('LobbyUIWizard with a twin in the room', () => {
+  const twin = { name: 'Player', color: '#fff' }
+  const playerList = [
+    { id: 'a', ...twin },
+    { id: 'b', ...twin }
+  ]
+
+  it('gives a guest a name and colour nobody has', async () => {
+    const wrapper = mountWizard()
+
+    await wrapper.setProps({ isHost: false, playerList })
+
+    const [[name]] = wrapper.emitted('update:playerName') as string[][]
+    const [[color]] = wrapper.emitted('update:playerColor') as string[][]
+    expect(name).not.toBe(twin.name)
+    expect(color).not.toBe(twin.color)
+  })
+
+  it.each([
+    ['the host', true, playerList],
+    [
+      'a guest sharing only the name',
+      false,
+      [playerList[0], { id: 'b', name: 'Player', color: '#000' }]
+    ]
+  ])('leaves %s as they are', async (_who, isHost, players) => {
+    const wrapper = mountWizard()
+
+    await wrapper.setProps({ isHost, playerList: players })
+
+    expect(wrapper.emitted('update:playerName')).toBeUndefined()
+  })
+})
+
+describe('LobbyUIWizard in a layout', () => {
+  it('keeps Mode and Private on the page, and only the player in the panel', async () => {
+    // Arrange
+    const Room = defineComponent({
+      render: () =>
+        h(
+          LobbyLayout,
+          { phase: 'lobby' },
+          {
+            default: () =>
+              h(LobbyUIWizard, {
+                playerName: 'Player',
+                playerColor: '#fff',
+                isHost: true,
+                playerList: [
+                  { id: 'a', name: 'Player', color: '#fff' },
+                  { id: 'b', name: 'Other', color: '#000' }
+                ],
+                roomId: 'room',
+                matchmakerRoom: 'matchmaker',
+                configFields: [{ type: 'checkbox', key: 'mode', label: 'Mode', value: false }]
+              }),
+            sidebar: () => h('p', 'Chat')
+          }
+        )
+    })
+
+    // Act
+    const wrapper = mount(Room, { global: { plugins: [createPinia(), router] } })
+    await nextTick()
+
+    // Assert
+    const main = wrapper.get('.lobby-layout__main').text()
+    expect(main).toContain('Mode')
+    expect(main).toContain('Private')
+    const panel = wrapper.get('.lobby-layout__sidebar').text()
+    expect(panel).toContain('Name')
+    expect(panel).not.toContain('Private')
+  })
 })
