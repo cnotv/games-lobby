@@ -73,7 +73,8 @@ const bindEvents = <TPlayer extends { id: string; name: string; color: string }>
   p2pOnData(s, options.channels.chat, (data: { text: string }, peerId) => {
     const player = options.getPlayer(peerId)
     if (!player) return
-    options.onAppendMessage(chatMessageCreate(peerId, player.name, player.color, data.text))
+    const message = chatMessageCreate(peerId, player.name, data.text)
+    if (message) options.onAppendMessage(message)
   })
 
   p2pOnData(s, options.channels.restart, () => {
@@ -131,7 +132,9 @@ export const useBaseMultiplayerSession = <
     if (!session.value) return
     const player = options.getPlayer(localPeerId.value)
     if (!player) return
-    options.onAppendMessage(chatMessageCreate(localPeerId.value, player.name, player.color, text))
+    const message = chatMessageCreate(localPeerId.value, player.name, text)
+    if (!message) return
+    options.onAppendMessage(message)
     p2pSendData(session.value, options.channels.chat, { text })
   }
 

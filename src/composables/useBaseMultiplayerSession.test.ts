@@ -13,28 +13,41 @@ vi.mock('@webgamekit/multiplayer-p2p', () => ({
 
 type Player = { id: string; name: string; color: string; score: number }
 
+const joinRoom = async () => {
+  const onAppendMessage = vi.fn()
+  const players: Record<string, Player> = {}
+  const session = useBaseMultiplayerSession<Player>({
+    roomId: 'room',
+    matchmakerRoom: 'matchmaker',
+    channels: { avatar: 'avatar', chat: 'chat', restart: 'restart' },
+    getProfile: () => ({ name: 'SwiftCat', color: 'orange' }),
+    setProfile: vi.fn(),
+    getHostId: () => 'self',
+    getPlayer: (peerId) => players[peerId],
+    onUpsertPlayer: (player) => {
+      players[player.id] = player
+    },
+    onRemovePlayer: vi.fn(),
+    onAppendMessage,
+    makeSelfPlayer: (id) => ({ id, name: 'SwiftCat', color: 'orange', score: 7 }),
+    makePeerPlayer: (id, data) => ({ id, ...data, score: 0 }),
+    onRestart: vi.fn()
+  })
+  await session.init()
+  return { session, players, onAppendMessage }
+}
+
 describe('useBaseMultiplayerSession', () => {
+  it('puts what was written in the chat, not the colour of who wrote it', async () => {
+    const { session, onAppendMessage } = await joinRoom()
+
+    session.broadcastChat('hello')
+
+    expect(onAppendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: 'hello' }))
+  })
+
   it('shows a new name and colour on the own player entry', async () => {
-    // Arrange
-    const players: Record<string, Player> = {}
-    const session = useBaseMultiplayerSession<Player>({
-      roomId: 'room',
-      matchmakerRoom: 'matchmaker',
-      channels: { avatar: 'avatar', chat: 'chat', restart: 'restart' },
-      getProfile: () => ({ name: 'SwiftCat', color: 'orange' }),
-      setProfile: vi.fn(),
-      getHostId: () => 'self',
-      getPlayer: (peerId) => players[peerId],
-      onUpsertPlayer: (player) => {
-        players[player.id] = player
-      },
-      onRemovePlayer: vi.fn(),
-      onAppendMessage: vi.fn(),
-      makeSelfPlayer: (id) => ({ id, name: 'SwiftCat', color: 'orange', score: 7 }),
-      makePeerPlayer: (id, data) => ({ id, ...data, score: 0 }),
-      onRestart: vi.fn()
-    })
-    await session.init()
+    const { session, players } = await joinRoom()
 
     // Act
     session.updateProfile('cnotv', 'green')
