@@ -19,7 +19,7 @@ const props = withDefaults(
     openChatInPlay?: boolean
   }>(),
   {
-    sidebarWidth: '360px',
+    sidebarWidth: '440px',
     mainPlacement: 'center',
     messages: () => [],
     localPeerId: ''
@@ -178,7 +178,7 @@ const layoutStyle = computed(() => ({
       <slot />
     </div>
     <div v-if="hasChat" v-show="chatOpen" class="lobby-layout__sidebar">
-      <div ref="panelElement" />
+      <div ref="panelElement" class="lobby-layout__panel" />
       <slot name="sidebar" />
     </div>
 
@@ -271,6 +271,10 @@ const layoutStyle = computed(() => ({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.lobby-layout__panel {
+  padding: 0 var(--spacing-3);
 }
 
 .lobby-layout__sidebar {
