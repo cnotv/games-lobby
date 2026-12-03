@@ -180,6 +180,7 @@ export const CHART_DIFFICULTY: RgDifficulty = 'hard'
  * Strudel's scheduler reports a stale position until its first tick after starting.
  */
 export const RESUME_SETTLE_MS = 200
+export const SOUND_PRELOAD_LIMIT_MS = 60000
 
 export const DIFFICULTIES: { id: RgDifficulty; label: string }[] = [
   { id: 'very-easy', label: '37.5%' },
@@ -219,6 +220,11 @@ export const MIDI_PIANO_NOTICES: Partial<Record<string, string>> = {
   denied: 'MIDI access was refused. Allow it for this site.',
   unsupported: 'This browser cannot read MIDI. Try Chrome, Edge or Firefox.'
 }
+
+export const MULTIPLAYER_MODES = [
+  { id: 'vs', label: 'VS' },
+  { id: 'band', label: 'Band' }
+] as const
 
 export const PLAY_INSTRUMENTS = [
   { id: 'keys', label: 'Keys' },

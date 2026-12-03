@@ -11,6 +11,8 @@ export type MultiplayerPlayer = {
   isHost?: boolean
   isDrawer?: boolean
   isSolved?: boolean
+  /** What the player has taken on in this room. */
+  detail?: string
 }
 
 defineProps<{
@@ -40,7 +42,12 @@ const emit = defineEmits<{
           }"
         >
           <span class="multiplayer-sidebar__player-dot" :style="{ background: player.color }" />
-          <span class="multiplayer-sidebar__player-name">{{ player.name }}</span>
+          <span class="multiplayer-sidebar__player-name">
+            {{ player.name }}
+            <span v-if="player.detail" class="multiplayer-sidebar__player-detail">{{
+              player.detail
+            }}</span>
+          </span>
           <span v-if="player.isHost" class="multiplayer-sidebar__player-tag">(Host)</span>
           <span v-if="player.isDrawer" class="multiplayer-sidebar__player-icon" aria-label="Drawing"
             >✏️</span
@@ -131,6 +138,14 @@ const emit = defineEmits<{
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.multiplayer-sidebar__player-detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--lui-text-tiny);
+  opacity: 0.6;
 }
 
 .multiplayer-sidebar__player-tag {

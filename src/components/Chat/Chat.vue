@@ -2,6 +2,8 @@
 import { ref, watch, nextTick, computed } from 'vue'
 import { Send, Plus, Minus } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
+import { LobbyUIIconButton, LobbyUINameInput } from '@/components/LobbyUI'
+import '@/assets/styles/lobby-ui.scss'
 import ChatMessageItem from './ChatMessage.vue'
 
 const isUserMessage = (message: ChatMessage): boolean =>
@@ -19,7 +21,6 @@ const props = defineProps<{
   localPeerId: string
   placeholder?: string
   disabled?: boolean
-  variant?: 'game' | 'lobby-ui' | 'web'
 }>()
 
 const emit = defineEmits<{
@@ -57,61 +58,52 @@ watch(() => props.messages.length, scrollToBottom)
 </script>
 
 <template>
-  <div
-    class="chat"
-    :class="{
-      'chat--game': variant === 'game',
-      'chat--lobby-ui': !variant || variant === 'lobby-ui'
-    }"
-    :style="fontScaleStyle"
-  >
+  <div class="chat" :style="fontScaleStyle">
     <div class="chat__zoom">
-      <button
-        class="chat__zoom-btn"
-        type="button"
+      <LobbyUIIconButton
+        size="sm"
         title="Decrease chat font"
+        aria-label="Decrease chat font"
         :disabled="fontScale <= FONT_SCALE_MIN"
         @click="zoomOut"
       >
-        <Minus class="chat__zoom-icon" />
-      </button>
-      <button
-        class="chat__zoom-btn"
-        type="button"
+        <Minus class="chat__icon" aria-hidden="true" />
+      </LobbyUIIconButton>
+      <LobbyUIIconButton
+        size="sm"
         title="Increase chat font"
+        aria-label="Increase chat font"
         :disabled="fontScale >= FONT_SCALE_MAX"
         @click="zoomIn"
       >
-        <Plus class="chat__zoom-icon" />
-      </button>
+        <Plus class="chat__icon" aria-hidden="true" />
+      </LobbyUIIconButton>
     </div>
     <div ref="listReference" class="chat__list">
       <ChatMessageItem
         v-for="(message, index) in messages"
         :key="message.id"
         :message="message"
-        :variant="variant"
         :is-own="message.senderId === localPeerId"
         :grouped-with-previous="index > 0 && isSameUser(messages[index - 1], message)"
         :grouped-with-next="index < messages.length - 1 && isSameUser(messages[index + 1], message)"
       />
     </div>
     <form class="chat__form" @submit.prevent="submit">
-      <input
+      <LobbyUINameInput
         v-model="draft"
         class="chat__input"
-        type="text"
         :placeholder="placeholder ?? 'Type a message…'"
         :disabled="disabled"
       />
-      <button
-        class="chat__send-btn"
+      <LobbyUIIconButton
         type="submit"
         title="Send message"
+        aria-label="Send message"
         :disabled="disabled || !draft.trim()"
       >
-        <Send class="chat__send-icon" />
-      </button>
+        <Send class="chat__icon" aria-hidden="true" />
+      </LobbyUIIconButton>
     </form>
   </div>
 </template>
@@ -121,21 +113,12 @@ watch(() => props.messages.length, scrollToBottom)
   --chat-font-scale: 1;
 
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--spacing-2);
   height: 100%;
   min-height: 0;
   font-size: calc(var(--font-size-md, 1rem) * var(--chat-font-scale));
-}
-
-.chat--game {
-  flex: 1;
-  background: var(--game-surface-subtle);
-  border: 3px solid var(--game-border);
-  border-radius: 1.25rem;
-  box-shadow: 3px 3px 0 var(--game-border);
-  padding: var(--spacing-2);
-  box-sizing: border-box;
 }
 
 .chat__zoom {
@@ -144,31 +127,11 @@ watch(() => props.messages.length, scrollToBottom)
   justify-content: flex-end;
 }
 
-.chat__zoom-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-secondary);
-  color: var(--color-foreground);
-  cursor: pointer;
-}
-
-.chat--game .chat__zoom-btn {
-  border-radius: 999px;
-  border: 2px solid var(--game-border);
-}
-
-.chat__zoom-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.chat__zoom-icon {
-  width: 0.875rem;
-  height: 0.875rem;
+.chat__icon {
+  width: var(--lui-text-small);
+  height: var(--lui-text-small);
+  stroke-width: 3;
+  filter: var(--lui-icon-shadow);
 }
 
 .chat__list {
@@ -179,116 +142,16 @@ watch(() => props.messages.length, scrollToBottom)
   flex-direction: column;
   gap: var(--spacing-1);
   padding: var(--spacing-1);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.chat--game .chat__list {
-  border-radius: 1rem;
-  border: 2px solid var(--game-border);
-  background: var(--game-surface-subtle);
 }
 
 .chat__form {
   display: flex;
-  gap: var(--spacing-1);
+  align-items: center;
+  gap: var(--spacing-2);
 }
 
 .chat__input {
   flex: 1;
-  padding: var(--spacing-1) var(--spacing-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-background);
-  color: var(--color-foreground);
-  font-size: var(--font-size-md, 1rem);
-}
-
-.chat--game .chat__input {
-  border-radius: 999px;
-  border: 2px solid var(--game-border);
-}
-
-.chat__input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.chat__send-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-1) var(--spacing-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  cursor: pointer;
-}
-
-.chat--game .chat__send-btn {
-  border-radius: 999px;
-  border: 2px solid var(--game-border);
-}
-
-.chat__send-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.chat__send-icon {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* lobby-ui theme — transparent, uses LobbyUI design tokens */
-.chat--lobby-ui {
-  flex: 1;
-  background: transparent;
-}
-
-.chat--lobby-ui .chat__zoom-btn {
-  border-radius: 999px;
-  border: 2px solid var(--lui-stroke-faint);
-  background: transparent;
-  color: var(--lui-text-color);
-}
-
-.chat--lobby-ui .chat__zoom-btn:hover {
-  border-color: var(--lui-stroke);
-}
-
-.chat--lobby-ui .chat__list {
-  border: none;
-  background: transparent;
-}
-
-.chat--lobby-ui .chat__input {
-  border: none;
-  border-bottom: 2px solid var(--lui-stroke-faint);
-  border-radius: 0;
-  background: transparent;
-  color: var(--lui-text-color);
-  font-family: var(--lui-font);
-  font-size: inherit;
-  font-weight: 700;
-}
-
-.chat--lobby-ui .chat__input:focus {
-  outline: none;
-  border-bottom-color: var(--lui-stroke);
-}
-
-.chat--lobby-ui .chat__send-btn {
-  border-radius: 999px;
-  border: 2px solid var(--lui-stroke-faint);
-  background: transparent;
-  color: var(--lui-text-color);
-  box-shadow: var(--lui-border-shadow);
-}
-
-.chat--lobby-ui .chat__send-btn:hover:not(:disabled) {
-  border-color: var(--lui-stroke);
+  min-width: 0;
 }
 </style>

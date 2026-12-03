@@ -42,12 +42,11 @@ const announceSelf = <TPlayer extends { id: string; name: string; color: string 
   s: P2PSession,
   options: BaseSessionOptions<TPlayer>
 ): void => {
-  const { name, color } = options.getProfile()
   options.onUpsertPlayer(options.makeSelfPlayer(s.peerId))
-  p2pSendData(s, options.channels.avatar, { name, color })
-  setTimeout(() => {
-    p2pSendData(s, options.channels.avatar, { name, color })
-  }, REANNOUNCE_DELAY_MS)
+  // Read at each send: the name may have changed before the second one.
+  const sendProfile = (): void => p2pSendData(s, options.channels.avatar, options.getProfile())
+  sendProfile()
+  setTimeout(sendProfile, REANNOUNCE_DELAY_MS)
 }
 
 const bindEvents = <TPlayer extends { id: string; name: string; color: string }>(

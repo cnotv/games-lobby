@@ -12,7 +12,7 @@ const FOCUSABLE_SELECTOR =
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'email', 'password'])
 
 interface WizardFocusState {
-  root: Ref<HTMLElement | null>
+  roots: () => (HTMLElement | null)[]
   row: Ref<number>
   col: Ref<number>
   editing: Ref<HTMLElement | null>
@@ -25,19 +25,17 @@ const isTextInput = (element: Element | null): boolean =>
 const isNumberInput = (element: Element | null): element is HTMLInputElement =>
   element instanceof HTMLInputElement && element.type === 'number'
 
-const queryRows = (root: HTMLElement | null): HTMLElement[] => {
-  if (!root) return []
-  return [...root.querySelectorAll<HTMLElement>('[data-lui-row]')].filter(
-    (row) => row.querySelectorAll(FOCUSABLE_SELECTOR).length > 0
-  )
-}
+const queryRows = (roots: (HTMLElement | null)[]): HTMLElement[] =>
+  roots
+    .flatMap((root) => (root ? [...root.querySelectorAll<HTMLElement>('[data-lui-row]')] : []))
+    .filter((row) => row.querySelectorAll(FOCUSABLE_SELECTOR).length > 0)
 
 const queryFocusables = (row: HTMLElement): HTMLElement[] => [
   ...row.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
 ]
 
 const applyFocus = (state: WizardFocusState): void => {
-  const rows = queryRows(state.root.value)
+  const rows = queryRows(state.roots())
   const row = rows[state.row.value]
   if (!row) return
   const items = queryFocusables(row)
@@ -47,12 +45,11 @@ const applyFocus = (state: WizardFocusState): void => {
 }
 
 const jumpToAutofocus = (state: WizardFocusState): void => {
-  if (!state.root.value) return
-  const autofocused = state.root.value.querySelector<HTMLElement>('[autofocus]')
-  if (!autofocused) return
-  const rows = queryRows(state.root.value)
-  const rowIndex = rows.findIndex((row) => row.contains(autofocused))
+  const rows = queryRows(state.roots())
+  const rowIndex = rows.findIndex((row) => row.querySelector('[autofocus]'))
   if (rowIndex === -1) return
+  const autofocused = rows[rowIndex].querySelector<HTMLElement>('[autofocus]')
+  if (!autofocused) return
   state.row.value = rowIndex
   const items = queryFocusables(rows[rowIndex])
   state.col.value = items.indexOf(autofocused)
@@ -145,7 +142,7 @@ const handleRowNav = (
 }
 
 const runWizardAction = (state: WizardFocusState, action: MenuAction, source: MenuSource): void => {
-  const rows = queryRows(state.root.value)
+  const rows = queryRows(state.roots())
   if (!rows.length) return
   const active = document.activeElement
   if (isTextInput(active) && (action === 'left' || action === 'right')) return
@@ -162,16 +159,19 @@ const runWizardAction = (state: WizardFocusState, action: MenuAction, source: Me
  * `[data-lui-row]` rows, left/right between controls in a row, activate clicks
  * buttons and edit-cycles number inputs (committing on each bump); left/right slide a range input.
  * Renders gamepad hints via `useGamepadHint`.
- * @param root The wizard root element containing the rows
+ * @param roots The elements containing the rows, top to bottom
  * @param isBlocked When it returns true, navigation input is ignored
  * @returns Hint state, input source and autofocus jump
  */
-export const useLobbyWizardFocus = (root: Ref<HTMLElement | null>, isBlocked: () => boolean) => {
+export const useLobbyWizardFocus = (
+  roots: () => (HTMLElement | null)[],
+  isBlocked: () => boolean
+) => {
   const editing = ref<HTMLElement | null>(null)
   const { focusedHint, inputSource, updateFocusedHint, onInputSource } = useGamepadHint(editing)
 
   const state: WizardFocusState = {
-    root,
+    roots,
     row: ref(0),
     col: ref(0),
     editing,

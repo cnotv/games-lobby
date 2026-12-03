@@ -1,6 +1,6 @@
 import {
-  BASS_FRET_COUNT,
-  BASS_OPEN_STRING_MIDI,
+  FRET_COUNT,
+  INSTRUMENTS,
   formatFretPosition,
   guessStringPosition,
   type FretPosition,
@@ -11,8 +11,9 @@ import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './co
 const SEMITONES_PER_OCTAVE = 12
 const SEMITONES_PER_LANE = SEMITONES_PER_OCTAVE / LANES
 
-const LOWEST_BASS_NOTE = BASS_OPEN_STRING_MIDI[0]
-const HIGHEST_BASS_NOTE = BASS_OPEN_STRING_MIDI[BASS_OPEN_STRING_MIDI.length - 1] + BASS_FRET_COUNT
+const BASS_STRINGS = INSTRUMENTS.bass.openStringMidi
+const LOWEST_BASS_NOTE = BASS_STRINGS[0]
+const HIGHEST_BASS_NOTE = BASS_STRINGS[BASS_STRINGS.length - 1] + FRET_COUNT
 
 /**
  * Brings a note an octave at a time into what a four string bass can play, so a chart note below
@@ -36,8 +37,8 @@ export const foldIntoBassRange = (midiNote: number): number =>
  */
 export const bassPositionForNote = (midiNote: number): FretPosition => {
   const note = foldIntoBassRange(midiNote)
-  const stringIndex = BASS_OPEN_STRING_MIDI.findLastIndex((openNote) => openNote <= note)
-  return { stringIndex, fret: note - BASS_OPEN_STRING_MIDI[stringIndex] }
+  const stringIndex = BASS_STRINGS.findLastIndex((openNote) => openNote <= note)
+  return { stringIndex, fret: note - BASS_STRINGS[stringIndex] }
 }
 
 /**

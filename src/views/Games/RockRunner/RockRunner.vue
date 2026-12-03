@@ -18,7 +18,6 @@ import '@/assets/styles/lobby-ui.scss'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 import { LobbyUIButton, LobbyUIKeyPill, LobbyUIConfirm } from '@/components/LobbyUI'
 import { Video, LogOut } from 'lucide-vue-next'
 import { isMobile } from '@webgamekit/controls'
@@ -252,17 +251,6 @@ const confirmRunDialog = (): void => {
 }
 
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const sidebarPlayers = computed((): MultiplayerPlayer[] =>
   playerList.value.map((player) => ({
     id: player.id,
@@ -329,8 +317,8 @@ onUnmounted(() => {
   <LobbyLayout
     class="rr"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="hasOtherPlayers"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :main-placement="phase !== 'lobby' ? 'fill' : 'center'"
     @leave-room="handleLeaveRoom"
   >
@@ -429,10 +417,6 @@ onUnmounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template v-if="hasOtherPlayers" #tabbar>
-      <GameTabBar v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

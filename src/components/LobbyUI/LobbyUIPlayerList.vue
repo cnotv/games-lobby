@@ -25,6 +25,7 @@ defineProps<{
 <style scoped>
 .lui-players {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-2);
 }

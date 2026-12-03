@@ -48,3 +48,39 @@ describe('the song a host shares', () => {
     expect(store.customStrudelCode).toBeNull()
   })
 })
+
+describe('the multiplayer mode a host shares', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('brings the mode and the parts of a band to a peer', () => {
+    const store = useRhythmGameStore()
+    const bandParts = [{ name: 'bass', notes: chart }]
+
+    applyConfigPayload(store, {
+      song: 'custom',
+      difficulty: 'hard',
+      instrument: 'bass',
+      multiplayerMode: 'band',
+      bandParts
+    })
+
+    expect(store.multiplayerMode).toBe('band')
+    expect(store.bandParts).toEqual(bandParts)
+  })
+
+  it('starts a band round on the parts the host handed out', () => {
+    const store = useRhythmGameStore()
+
+    applyStartPayload(store, {
+      song: 'custom',
+      difficulty: 'hard',
+      instrument: 'bass',
+      startAt: 0,
+      multiplayerMode: 'band',
+      bandParts: [{ name: 'bass', notes: chart }],
+      startedParts: { peer: 'bass' }
+    })
+
+    expect(store.startedParts).toEqual({ peer: 'bass' })
+  })
+})

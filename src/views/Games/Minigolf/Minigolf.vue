@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { onMounted, onUnmounted, ref, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -25,7 +26,6 @@ import MinigolfLobby from './MinigolfLobby.vue'
 import MinigolfGame from './MinigolfGame.vue'
 import MinigolfSummary from './MinigolfSummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
-import GameTabBar from '@/components/GameTabBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -41,15 +41,7 @@ const playerName = ref(
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
 const backgroundStyle = { backgroundImage: buildRandomGradient() }
 
-const resolvedRoomId = ((): string => {
-  const existing = route.query.room as string | undefined
-  if (existing) return existing
-  const next = crypto.randomUUID()
-  router.replace({ query: { ...route.query, room: next } })
-  return next
-})()
-
-const roomId = ref(resolvedRoomId)
+const { roomId, resolvedRoomId } = useRoomId()
 
 const session = useMinigolfSession({
   name: playerName.value,
@@ -60,16 +52,6 @@ const session = useMinigolfSession({
 const { isHost, localPeerId } = session
 
 const isSolo = computed(() => playerList.value.length <= 1)
-const showSidebar = ref(false)
-const lastReadCount = ref(0)
-const unreadCount = computed(() => Math.max(0, messages.value.length - lastReadCount.value))
-watch(showSidebar, (open) => {
-  if (open) lastReadCount.value = messages.value.length
-})
-watch(messages, () => {
-  if (showSidebar.value) lastReadCount.value = messages.value.length
-})
-
 const activeHoles = computed(() =>
   selectedHoles.value.length > 0
     ? selectedHoles.value.map((i) => HOLES[i]).filter(Boolean)
@@ -150,7 +132,7 @@ const handleMatchFound = (gameRoomId: string): void => {
 }
 
 const handleLeaveRoom = (): void => {
-  const freshId = crypto.randomUUID()
+  const freshId = createRoomId()
   roomId.value = freshId
   router.replace({ query: { ...route.query, room: freshId } })
   session.reconnect(freshId)
@@ -202,8 +184,8 @@ onUnmounted(() => {
   <LobbyLayout
     class="mg"
     :phase="phase"
-    :show-sidebar="showSidebar"
-    :sidebar-visible="!isSolo"
+    :messages="messages"
+    :local-peer-id="localPeerId"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
   >
@@ -276,10 +258,6 @@ onUnmounted(() => {
         chat-placeholder="Say something…"
         @send="session.broadcastChat($event)"
       />
-    </template>
-
-    <template #tabbar>
-      <GameTabBar v-if="!isSolo" v-model:show-sidebar="showSidebar" :unread-count="unreadCount" />
     </template>
   </LobbyLayout>
 </template>

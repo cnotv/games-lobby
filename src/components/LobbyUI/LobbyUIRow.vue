@@ -1,15 +1,22 @@
 <script setup lang="ts">
+import { LoaderCircle } from 'lucide-vue-next'
+
 defineProps<{
   label?: string
   /** Keeps the label and a short control side by side on a narrow screen instead of stacking. */
   inline?: boolean
+  /** Spins an icon beside the label. */
+  busy?: boolean
 }>()
 </script>
 
 <template>
   <div class="lui-row" :class="{ 'lui-row--inline': inline }" data-lui-row>
     <slot name="label">
-      <span v-if="label" class="lui-row__label">{{ label }}</span>
+      <span v-if="label" class="lui-row__label">
+        {{ label }}
+        <LoaderCircle v-if="busy" class="lui-row__spinner" aria-hidden="true" />
+      </span>
     </slot>
     <div class="lui-row__control">
       <slot />
@@ -44,6 +51,21 @@ defineProps<{
   gap: var(--spacing-2);
   flex-wrap: wrap;
   min-width: 0;
+}
+
+.lui-row__spinner {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  filter: var(--lui-icon-shadow);
+  animation: lui-row-spin 1s linear infinite;
+}
+
+@keyframes lui-row-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (width <= 480px) {

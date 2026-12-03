@@ -26,3 +26,51 @@ describe('LobbyLayout header', () => {
     expect(closeButton.text()).toBe('')
   })
 })
+
+const chatMessage = (senderId: string, text: string) => ({
+  id: text,
+  senderId,
+  senderName: senderId,
+  text,
+  timestamp: 0
+})
+
+const mountChatLayout = () =>
+  mount(LobbyLayout, {
+    props: { phase: 'lobby', localPeerId: 'me', messages: [] },
+    slots: { sidebar: '<p class="chat-slot">Chat</p>' }
+  })
+
+describe('LobbyLayout chat', () => {
+  it('keeps the multiplayer panel closed until its button is clicked', async () => {
+    // Arrange
+    const wrapper = mountChatLayout()
+    const sidebar = wrapper.get('.lobby-layout__sidebar')
+    expect(sidebar.attributes('style')).toContain('display: none')
+
+    // Act
+    await wrapper.get('button[aria-label="Open multiplayer"]').trigger('click')
+
+    // Assert
+    expect(sidebar.attributes('style') ?? '').not.toContain('display: none')
+  })
+
+  it('marks the button when someone else writes, until the chat is opened', async () => {
+    // Arrange
+    const wrapper = mountChatLayout()
+    await wrapper.setProps({ messages: [chatMessage('me', 'mine')] })
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
+
+    // Act
+    await wrapper.setProps({ messages: [chatMessage('me', 'mine'), chatMessage('Ann', 'hello')] })
+
+    // Assert
+    const alert = wrapper.get('.lobby-layout__chat-alert')
+    expect(alert.text()).toBe('!')
+    expect(alert.attributes('aria-label')).toBe('Ann: hello')
+    await wrapper.get('button[aria-label="Open multiplayer"]').trigger('click')
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
+    await wrapper.get('button[aria-label="Close multiplayer"]').trigger('click')
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
+  })
+})
