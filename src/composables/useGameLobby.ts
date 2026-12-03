@@ -15,12 +15,7 @@ type UseGameLobbyOptions = {
  * @param options - Lobby configuration.
  * @returns Reactive state and handlers for lobby search/accept/ignore.
  */
-export const useGameLobby = ({
-  matchmakerRoom,
-  getRoomId,
-  getPlayerName,
-  onMatchAccepted
-}: UseGameLobbyOptions & { onMatchAccepted?: () => void }) => {
+export const useGameLobby = ({ matchmakerRoom, getRoomId, getPlayerName }: UseGameLobbyOptions) => {
   const lobbyHandle = ref<LobbyHandle | null>(null) as Ref<LobbyHandle | null>
   const pendingRequests = ref<LobbyPendingRequest[]>([])
   const peerNames = ref<Record<string, string>>({})
@@ -44,16 +39,13 @@ export const useGameLobby = ({
         pendingRequests.value = pendingRequests.value.filter((r) => r.fromPeerId !== peerId)
       },
       onRequest: (request, fromPeerId) => {
+        // A peer sends again when it moves, so only its latest room is on offer.
+        const others = pendingRequests.value.filter((r) => r.fromPeerId !== fromPeerId)
         const isAlreadyHere = request.gameRoomId === getRoomId()
-        if (!isAlreadyHere && !pendingRequests.value.some((r) => r.fromPeerId === fromPeerId)) {
-          pendingRequests.value = [...pendingRequests.value, { request, fromPeerId }]
-        }
+        pendingRequests.value = isAlreadyHere ? others : [...others, { request, fromPeerId }]
       },
-      onAccepted: () => {
-        // Our outgoing request was accepted — peer is switching to our room
-        stopSearching()
-        onMatchAccepted?.()
-      },
+      // The other player is coming to this room: nothing to do, and others may still follow.
+      onAccepted: () => {},
       onIgnored: () => {},
       onPeerName: (peerId, name) => {
         peerNames.value = { ...peerNames.value, [peerId]: name }
@@ -68,9 +60,16 @@ export const useGameLobby = ({
   const acceptRequest = (entry: LobbyPendingRequest): string => {
     if (!lobbyHandle.value) return ''
     lobbyHandle.value.acceptRequest(entry.request, entry.fromPeerId)
-    const gameRoomId = entry.request.gameRoomId
-    stopSearching()
-    return gameRoomId
+    pendingRequests.value = pendingRequests.value.filter((r) => r.fromPeerId !== entry.fromPeerId)
+    return entry.request.gameRoomId
+  }
+
+  // Leaving the matchmaker and joining it again at once loses it, so a move is sent from inside.
+  const announceRoom = (): void => {
+    pendingRequests.value = []
+    lobbyHandle.value
+      ?.getPeerIds()
+      .forEach((peerId) => lobbyHandle.value?.sendRequest(peerId, getRoomId()))
   }
 
   const ignoreRequest = (entry: LobbyPendingRequest): void => {
@@ -92,6 +91,7 @@ export const useGameLobby = ({
     peerNames,
     startSearching,
     stopSearching,
+    announceRoom,
     acceptRequest,
     ignoreRequest,
     displayName

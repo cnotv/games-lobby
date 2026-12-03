@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, inject, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useGameLobby } from '@/composables/useGameLobby'
+import { useRoomIdInUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
 import { LOBBY_PANEL_KEY } from '@/layout/lobbyPanel'
@@ -18,6 +19,9 @@ import LobbyUIOptionToggle from './LobbyUIOptionToggle.vue'
 import LobbyUIFocusHint from './LobbyUIFocusHint.vue'
 import LobbyUIWizardForm from './LobbyUIWizardForm.vue'
 import LobbyUIWizardMultiplayer from './LobbyUIWizardMultiplayer.vue'
+import LobbyUIWizardMatchmaking from './LobbyUIWizardMatchmaking.vue'
+import LobbyUIPrivateToggle from './LobbyUIPrivateToggle.vue'
+import LobbyUIRow from './LobbyUIRow.vue'
 import { useLobbyWizardFocus } from './useLobbyWizardFocus'
 
 const props = withDefaults(
@@ -81,14 +85,14 @@ const {
   pendingRequests,
   startSearching,
   stopSearching,
+  announceRoom,
   acceptRequest,
   ignoreRequest,
   displayName
 } = useGameLobby({
   matchmakerRoom: props.matchmakerRoom,
   getRoomId: () => props.roomId,
-  getPlayerName: () => props.playerName,
-  onMatchAccepted: () => emit('matchFound', props.roomId)
+  getPlayerName: () => props.playerName
 })
 
 const handleAccept = (entry: LobbyPendingRequest): void => {
@@ -105,27 +109,20 @@ watch(isPrivate, (priv) => {
   else startSearching()
 })
 
+// Only a room's host looks for more players, and takes that on if the role passes to them.
 watch(
   () => props.isHost,
   (isHost) => {
     if (!isHost) stopSearching()
+    else if (!isPrivate.value && !props.showResults) startSearching()
   }
 )
 
-const panel = inject(LOBBY_PANEL_KEY, undefined)
-const gameFields = computed(() => props.configFields.filter((field) => !field.multiplayer))
-const multiplayerFields = computed(() => props.configFields.filter((field) => field.multiplayer))
+watch(() => props.roomId, announceRoom)
 
-watch(
-  () => pendingRequests.value.map((entry) => displayName(entry.fromPeerId)),
-  (names) => {
-    if (panel) panel.joinRequestNames.value = names
-  },
-  { immediate: true }
-)
-onUnmounted(() => {
-  if (panel) panel.joinRequestNames.value = []
-})
+const panel = inject(LOBBY_PANEL_KEY, undefined)
+
+useRoomIdInUrl(isPrivate, () => props.roomId)
 
 const wizardRoot = ref<HTMLElement | null>(null)
 const multiplayerRoot = ref<HTMLElement | null>(null)
@@ -181,15 +178,29 @@ onMounted(() => {
         </template>
       </ControlsMapperConfig>
 
-      <LobbyUIWizardForm
-        v-else
-        :config-fields="gameFields"
-        @config-change="(key, value) => emit('configChange', key, value)"
-      >
-        <template #profile-extra>
-          <slot name="profile-extra" />
-        </template>
-      </LobbyUIWizardForm>
+      <template v-else>
+        <LobbyUIWizardForm
+          :config-fields="configFields"
+          @config-change="(key, value) => emit('configChange', key, value)"
+        >
+          <template #profile-extra>
+            <slot name="profile-extra" />
+          </template>
+        </LobbyUIWizardForm>
+
+        <LobbyUIRow label="Private" inline>
+          <LobbyUIPrivateToggle v-model="isPrivate" />
+        </LobbyUIRow>
+
+        <LobbyUIWizardMatchmaking
+          v-if="!isPrivate"
+          :searching="isSearching"
+          :requests="playerList.length > 1 ? [] : pendingRequests"
+          :display-name="displayName"
+          @accept="handleAccept"
+          @ignore="ignoreRequest"
+        />
+      </template>
 
       <Teleport :to="panel?.element.value ?? 'body'" :disabled="!panel?.element.value">
         <div ref="multiplayerRoot" class="lui-wizard__multiplayer">
@@ -198,18 +209,9 @@ onMounted(() => {
             :player-color="playerColor"
             :is-host="isHost"
             :player-list="playerList"
-            :config-fields="multiplayerFields"
-            :is-private="isPrivate"
-            :is-searching="isSearching"
-            :pending-requests="pendingRequests"
-            :display-name="displayName"
             @update:player-name="emit('update:playerName', $event)"
             @update:player-color="emit('update:playerColor', $event)"
-            @update:is-private="isPrivate = $event"
             @name-change="emit('nameChange')"
-            @config-change="(key, value) => emit('configChange', key, value)"
-            @accept="handleAccept"
-            @ignore="ignoreRequest"
             @leave-room="emit('leaveRoom')"
           />
         </div>
@@ -260,6 +262,15 @@ onMounted(() => {
   margin: 0 auto;
   padding: var(--spacing-4);
   box-sizing: border-box;
+}
+
+/* Start sits at the foot of the page, however few options are above it. */
+.lui-wizard__body {
+  flex: 1;
+}
+
+.lui-wizard__body > .lui-wizard__nav {
+  margin-top: auto;
 }
 
 .lui-wizard__multiplayer {

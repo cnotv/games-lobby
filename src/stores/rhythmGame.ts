@@ -67,8 +67,8 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   const multiplayerMode = ref<RgMultiplayerMode>('vs')
   /** The channels of the host's song, each with its chart. */
   const bandParts = ref<RgBandPart[]>([])
-  /** The channel each player asked for, by peer id. */
-  const partPicks = ref<Record<string, string>>({})
+  /** The channel each player held at the last start, by peer id, so nobody changes mid round. */
+  const startedParts = ref<Record<string, string>>({})
   const instrument = ref<RgInstrument>('piano')
   const customNotes = ref<RhythmNote[] | null>(null)
   const customSongName = ref('')
@@ -85,6 +85,9 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
 
   const hostId = computed(() => electHostId(Object.keys(players.value)))
 
+  /** A song cannot wait for one player while others play it, so company turns learning off. */
+  const isLearning = computed(() => learningMode.value && playerList.value.length <= 1)
+
   /** A band needs company and a song with channels to share out. */
   const isBand = computed(
     () =>
@@ -93,17 +96,13 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   const partAssignments = computed(() =>
     assignBandParts(
       Object.keys(players.value),
-      partPicks.value,
+      startedParts.value,
       bandParts.value.map((part) => part.name)
     )
   )
   const teamScore = computed(() =>
     playerList.value.reduce((total, player) => total + player.score, 0)
   )
-
-  const pickPart = (peerId: string, partName: string): void => {
-    partPicks.value = { ...partPicks.value, [peerId]: partName }
-  }
 
   const upsertPlayer = (player: RgPlayer): void => {
     players.value = { ...players.value, [player.id]: { ...players.value[player.id], ...player } }
@@ -129,7 +128,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     phase.value = 'lobby'
     winnerId.value = null
     solo.value = false
-    partPicks.value = {}
+    startedParts.value = {}
   }
 
   const resetForReplay = (): void => {
@@ -153,14 +152,14 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     difficulty,
     holdNotes,
     learningMode,
+    isLearning,
     playInstrument,
     multiplayerMode,
     bandParts,
-    partPicks,
+    startedParts,
     isBand,
     partAssignments,
     teamScore,
-    pickPart,
     instrument,
     customNotes,
     customSongName,

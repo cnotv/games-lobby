@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { ref, computed, onUnmounted, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -53,15 +54,7 @@ const playerName = ref(
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
 const backgroundStyle = { backgroundImage: buildRandomGradient() }
 
-const resolvedRoomId = ((): string => {
-  const existing = route.query.room as string | undefined
-  if (existing) return existing
-  const next = crypto.randomUUID()
-  router.replace({ query: { ...route.query, room: next } })
-  return next
-})()
-
-const roomId = ref(resolvedRoomId)
+const { roomId, resolvedRoomId } = useRoomId()
 
 const session = useSquaresMultiplayerSession({
   name: playerName.value,
@@ -149,7 +142,7 @@ const handleMatchFound = (gameRoomId: string): void => {
 }
 
 const handleLeaveRoom = (): void => {
-  const freshId = crypto.randomUUID()
+  const freshId = createRoomId()
   roomId.value = freshId
   router.replace({ query: { ...route.query, room: freshId } })
   session.reconnect(freshId)

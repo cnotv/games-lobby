@@ -5,10 +5,7 @@ export type LobbyConfigValue = string | number | boolean
 
 export type LobbyConfigSelectOption = { value: string | number; label: string }
 
-export type LobbyConfigField = {
-  /** Shown in the chat panel with the other multiplayer options, not among the game's own. */
-  multiplayer?: boolean
-} & (
+export type LobbyConfigField = {} & (
   | {
       type: 'select'
       key: string
@@ -43,10 +40,9 @@ export type LobbyPendingRequest = { request: MatchRequest; fromPeerId: string }
 
 /** What a layout's chat panel shares with the wizard inside it. */
 export type LobbyPanelContext = {
-  /** Where the wizard moves its multiplayer options to. */
+  /** Where the wizard moves the player's own multiplayer options to. */
   element: Ref<HTMLElement | null>
   /** The header holding the panel's button, so a gamepad can reach it. */
   header: Ref<HTMLElement | null>
   isOpen: Ref<boolean>
-  joinRequestNames: Ref<string[]>
 }

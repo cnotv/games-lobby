@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import LobbyUIWizard from './LobbyUIWizard.vue'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 
@@ -12,15 +13,21 @@ vi.mock('@/composables/useGameLobby', () => ({
     pendingRequests: ref([]),
     startSearching,
     stopSearching: vi.fn(),
+    announceRoom: vi.fn(),
     acceptRequest: vi.fn(),
     ignoreRequest: vi.fn(),
     displayName: (peerId: string) => peerId
   })
 }))
 
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/', component: { render: () => null } }]
+})
+
 const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.fn()) =>
   mount(LobbyUIWizard, {
-    global: { plugins: [createPinia()], provide: { setRoomHidden } },
+    global: { plugins: [createPinia(), router], provide: { setRoomHidden } },
     props: {
       ...extra,
       playerName: 'Player',
@@ -118,7 +125,7 @@ describe('LobbyUIWizard', () => {
 })
 
 describe('LobbyUIWizard in a layout', () => {
-  it('moves the multiplayer options into the chat panel', async () => {
+  it('keeps Mode and Private on the page, and only the player in the panel', async () => {
     // Arrange
     const Room = defineComponent({
       render: () =>
@@ -131,19 +138,13 @@ describe('LobbyUIWizard in a layout', () => {
                 playerName: 'Player',
                 playerColor: '#fff',
                 isHost: true,
-                playerList: [],
+                playerList: [
+                  { id: 'a', name: 'Player', color: '#fff' },
+                  { id: 'b', name: 'Other', color: '#000' }
+                ],
                 roomId: 'room',
                 matchmakerRoom: 'matchmaker',
-                configFields: [
-                  { type: 'checkbox', key: 'hold', label: 'Hold notes', value: false },
-                  {
-                    type: 'checkbox',
-                    key: 'mode',
-                    label: 'Mode',
-                    value: false,
-                    multiplayer: true
-                  }
-                ]
+                configFields: [{ type: 'checkbox', key: 'mode', label: 'Mode', value: false }]
               }),
             sidebar: () => h('p', 'Chat')
           }
@@ -151,14 +152,15 @@ describe('LobbyUIWizard in a layout', () => {
     })
 
     // Act
-    const wrapper = mount(Room, { global: { plugins: [createPinia()] } })
+    const wrapper = mount(Room, { global: { plugins: [createPinia(), router] } })
     await nextTick()
 
     // Assert
-    const panel = wrapper.get('.lobby-layout__sidebar')
-    expect(panel.text()).toContain('Private')
-    expect(panel.text()).toContain('Mode')
-    expect(panel.text()).not.toContain('Hold notes')
-    expect(wrapper.get('.lobby-layout__main').text()).toContain('Hold notes')
+    const main = wrapper.get('.lobby-layout__main').text()
+    expect(main).toContain('Mode')
+    expect(main).toContain('Private')
+    const panel = wrapper.get('.lobby-layout__sidebar').text()
+    expect(panel).toContain('Name')
+    expect(panel).not.toContain('Private')
   })
 })

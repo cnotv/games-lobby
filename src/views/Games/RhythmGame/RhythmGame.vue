@@ -35,6 +35,7 @@ const {
   difficulty,
   holdNotes,
   learningMode,
+  isLearning,
   playInstrument,
   instrument,
   customNotes,
@@ -244,7 +245,7 @@ onMounted(() => {
         <li>Combo multiplier stacks at ×2, ×4, ×8 — keep the streak alive</li>
         <li>Keyboard: D F J K · Arrows · Faux-pad: swipe directions</li>
         <li>VS: everyone plays the same channel from the same start; highest score wins</li>
-        <li>Band: each player picks a channel of the song and all score as one team</li>
+        <li>Band: each player gets a channel of the song and all score as one team</li>
       </ul>
     </template>
 
@@ -264,7 +265,6 @@ onMounted(() => {
       :play-instrument="playInstrument"
       :winner-id="winnerId"
       :local-peer-id="localPeerId || 'solo'"
-      @pick-part="session.pickPart"
       @update:player-name="playerName = $event"
       @update:player-color="handleColorChange"
       @name-change="handleNameChange"
@@ -286,7 +286,7 @@ onMounted(() => {
       :song="song"
       :difficulty="difficulty"
       :hold-notes="holdNotes"
-      :learning-mode="learningMode"
+      :learning-mode="isLearning"
       :play-instrument="playInstrument"
       :instrument="playedChart.instrument"
       :custom-notes="playedChart.notes"

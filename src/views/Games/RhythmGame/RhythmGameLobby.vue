@@ -62,7 +62,6 @@ const emit = defineEmits<{
   matchFound: [roomId: string]
   leaveRoom: []
   playAgain: []
-  pickPart: [part: string]
   midiParsed: [
     gameNotes: RhythmNote[],
     backgroundNotes: ScheduledNote[],
@@ -211,40 +210,11 @@ const readOnlyField = (key: string, label: string, text: string): LobbyConfigFie
 const modeField = computed(
   (): LobbyConfigField => ({
     type: 'select',
-    multiplayer: true,
     key: 'mode',
     label: 'Mode',
     value: store.multiplayerMode,
     options: MULTIPLAYER_MODES.map(({ id, label }) => ({ value: id, label }))
   })
-)
-
-const ownPart = computed(() => store.partAssignments[props.localPeerId ?? ''])
-
-const partField = computed((): LobbyConfigField => {
-  if (!store.isBand)
-    return {
-      ...readOnlyField('part', 'Your part', 'Needs a song with channels'),
-      multiplayer: true
-    }
-  const takenByOthers = Object.entries(store.partAssignments)
-    .filter(([peerId]) => peerId !== props.localPeerId)
-    .map(([, part]) => part)
-  return {
-    type: 'select',
-    multiplayer: true,
-    key: 'part',
-    label: 'Your part',
-    value: ownPart.value,
-    asText: true,
-    options: store.bandParts
-      .filter(({ name }) => name === ownPart.value || !takenByOthers.includes(name))
-      .map(({ name }) => ({ value: name, label: name }))
-  }
-})
-
-const bandFields = computed((): LobbyConfigField[] =>
-  store.multiplayerMode === 'band' ? [partField.value] : []
 )
 
 const trackField = computed(
@@ -272,14 +242,14 @@ const muteChannelField = computed(
 )
 
 const hostFields = computed((): LobbyConfigField[] => [
-  ...(isMultiplayer.value ? [modeField.value, ...bandFields.value] : []),
+  ...(isMultiplayer.value ? [modeField.value] : []),
   songField.value,
   difficultyField.value,
   holdNotesField.value,
   playInstrumentField.value,
-  // Only a live Strudel song can be held, so a recording has no such mode.
-  ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
-  // In a band each player picks their own channel instead.
+  // Only a live Strudel song can be held, and only for a player alone with it.
+  ...(selectedStrudelId.value === null || isMultiplayer.value ? [] : [learningModeField.value]),
+  // In a band each player is handed a channel instead.
   ...(availableTracks.value.length > 1 && !store.isBand ? [trackField.value] : []),
   // Only a live Strudel song can leave a channel out.
   ...(selectedStrudelId.value === null ? [] : [muteChannelField.value])
@@ -290,15 +260,11 @@ const hostSongLabel = computed(
 )
 
 const guestFields = computed((): LobbyConfigField[] => [
-  {
-    ...readOnlyField(
-      'mode',
-      'Mode',
-      MULTIPLAYER_MODES.find(({ id }) => id === store.multiplayerMode)?.label ?? ''
-    ),
-    multiplayer: true
-  },
-  ...bandFields.value,
+  readOnlyField(
+    'mode',
+    'Mode',
+    MULTIPLAYER_MODES.find(({ id }) => id === store.multiplayerMode)?.label ?? ''
+  ),
   readOnlyField('song', 'Song', hostSongLabel.value),
   readOnlyField(
     'difficulty',
@@ -306,8 +272,7 @@ const guestFields = computed((): LobbyConfigField[] => [
     DIFFICULTIES.find(({ id }) => id === props.difficulty)?.label ?? ''
   ),
   holdNotesField.value,
-  playInstrumentField.value,
-  ...(store.customStrudelCode === null ? [] : [learningModeField.value])
+  playInstrumentField.value
 ])
 
 const configFields = computed(() => (isGuest.value ? guestFields.value : hostFields.value))
@@ -465,7 +430,6 @@ const pickMode = (modeValue: string): void => {
 
 const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
   if (key === 'mode') pickMode(String(value))
-  if (key === 'part') emit('pickPart', String(value))
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
   if (key === 'holdNotes') emit('update:holdNotes', value === true)

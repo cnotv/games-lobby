@@ -31,13 +31,11 @@ const hasChat = computed(() => !!slots.sidebar)
 const chatOpen = ref(false)
 const headerElement = ref<HTMLElement | null>(null)
 const panelElement = ref<HTMLElement | null>(null)
-const joinRequestNames = ref<string[]>([])
 
 provide(LOBBY_PANEL_KEY, {
   element: panelElement,
   header: headerElement,
-  isOpen: chatOpen,
-  joinRequestNames
+  isOpen: chatOpen
 })
 
 const lastReadId = ref<string>()
@@ -55,8 +53,6 @@ watch([chatOpen, () => props.messages.at(-1)?.id], ([open, latestId]) => {
 
 const chatAlert = computed(() => {
   if (chatOpen.value) return ''
-  const requester = joinRequestNames.value.at(-1)
-  if (requester) return `${requester} wants to join`
   const latest = unreadMessages.value.at(-1)
   return latest ? `${latest.senderName}: ${latest.text}` : ''
 })

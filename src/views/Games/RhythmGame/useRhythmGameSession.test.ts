@@ -78,9 +78,9 @@ describe('the multiplayer mode a host shares', () => {
       startAt: 0,
       multiplayerMode: 'band',
       bandParts: [{ name: 'bass', notes: chart }],
-      partPicks: { peer: 'bass' }
+      startedParts: { peer: 'bass' }
     })
 
-    expect(store.partPicks).toEqual({ peer: 'bass' })
+    expect(store.startedParts).toEqual({ peer: 'bass' })
   })
 })

@@ -1,39 +1,22 @@
 <script setup lang="ts">
 import { PLAYER_COLORS } from '@/utils/playerProfile'
-import type {
-  LobbyConfigField,
-  LobbyConfigValue,
-  LobbyPendingRequest,
-  LobbyPlayer
-} from '@/types/lobbyWizard'
+import type { LobbyPlayer } from '@/types/lobbyWizard'
 import LobbyUIRow from './LobbyUIRow.vue'
 import LobbyUINameInput from './LobbyUINameInput.vue'
 import LobbyUIColorSwatches from './LobbyUIColorSwatches.vue'
-import LobbyUIPrivateToggle from './LobbyUIPrivateToggle.vue'
 import LobbyUIButton from './LobbyUIButton.vue'
-import LobbyUIWizardForm from './LobbyUIWizardForm.vue'
-import LobbyUIWizardMatchmaking from './LobbyUIWizardMatchmaking.vue'
 
 defineProps<{
   playerName: string
   playerColor: string
   isHost: boolean
   playerList: LobbyPlayer[]
-  configFields: LobbyConfigField[]
-  isPrivate: boolean
-  isSearching: boolean
-  pendingRequests: LobbyPendingRequest[]
-  displayName: (peerId: string) => string
 }>()
 
 const emit = defineEmits<{
   'update:playerName': [value: string]
   'update:playerColor': [value: string]
-  'update:isPrivate': [value: boolean]
   nameChange: []
-  configChange: [key: string, value: LobbyConfigValue]
-  accept: [entry: LobbyPendingRequest]
-  ignore: [entry: LobbyPendingRequest]
   leaveRoom: []
 }>()
 </script>
@@ -57,27 +40,6 @@ const emit = defineEmits<{
       @update:model-value="emit('update:playerColor', $event)"
     />
   </LobbyUIRow>
-
-  <LobbyUIWizardForm
-    :config-fields="configFields"
-    @config-change="(key, value) => emit('configChange', key, value)"
-  />
-
-  <LobbyUIRow label="Private" inline>
-    <LobbyUIPrivateToggle
-      :model-value="isPrivate"
-      @update:model-value="emit('update:isPrivate', $event)"
-    />
-  </LobbyUIRow>
-
-  <LobbyUIWizardMatchmaking
-    v-if="!isPrivate"
-    :searching="isSearching"
-    :requests="pendingRequests"
-    :display-name="displayName"
-    @accept="emit('accept', $event)"
-    @ignore="emit('ignore', $event)"
-  />
 
   <LobbyUIButton
     v-if="!isHost && playerList.length > 1"

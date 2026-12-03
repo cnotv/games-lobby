@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { saveProfile } from '@/utils/playerProfile'
+import { createRoomId } from '@/composables/useRoomId'
 
 type SessionInterface = {
   updateProfile: (name: string, color: string) => void
@@ -46,7 +47,7 @@ export const useMultiplayerLobbyHandlers = (
   }
 
   const handleLeaveRoom = (): void => {
-    const freshId = crypto.randomUUID()
+    const freshId = createRoomId()
     roomId.value = freshId
     router.replace({ query: { ...route.query, room: freshId } })
     session.reconnect(freshId)

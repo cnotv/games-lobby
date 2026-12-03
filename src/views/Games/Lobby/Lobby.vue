@@ -22,6 +22,7 @@ import {
 } from '@/utils/playerProfile'
 import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import { useLobbySession } from './useLobbySession'
+import { createRoomId } from '@/composables/useRoomId'
 import { useSquaresMultiplayerStore } from '@/stores/squaresMultiplayer'
 import { usePictionaryStore } from '@/stores/pictionary'
 import { useWordleMultiplayerStore } from '@/stores/wordleMultiplayer'
@@ -125,7 +126,7 @@ watch(
 watch(
   () => route.query.room,
   (roomId) => {
-    if (activeGame.value && ownRoom.value && ownRoom.value.id !== roomId) closeRoom()
+    if (activeGame.value && roomId && ownRoom.value && ownRoom.value.id !== roomId) closeRoom()
   }
 )
 
@@ -175,7 +176,7 @@ const handleColorPick = (color: string): void => {
 }
 
 const pickGame = (game: GameType): void => {
-  const roomId = crypto.randomUUID()
+  const roomId = createRoomId()
   const room: LobbyRoom = {
     id: roomId,
     name: `${playerName.value}'s room`,
