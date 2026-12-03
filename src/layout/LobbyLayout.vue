@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, provide, useSlots } from 'vue'
-import { CircleQuestionMark, MessageCircle, X } from 'lucide-vue-next'
+import { CircleQuestionMark, Users, X } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
@@ -53,7 +53,7 @@ watch([chatOpen, () => props.messages.at(-1)?.id], ([open, latestId]) => {
   if (open) lastReadId.value = latestId
 })
 
-const chatTip = computed(() => {
+const chatAlert = computed(() => {
   if (chatOpen.value) return ''
   const requester = joinRequestNames.value.at(-1)
   if (requester) return `${requester} wants to join`
@@ -136,24 +136,18 @@ const layoutStyle = computed(() => ({
         <LobbyUIButton
           variant="ghost"
           icon
-          :title="chatOpen ? 'Close the chat' : 'Open the chat'"
-          :aria-label="chatOpen ? 'Close the chat' : 'Open the chat'"
+          :title="chatOpen ? 'Close multiplayer' : 'Open multiplayer'"
+          :aria-label="chatOpen ? 'Close multiplayer' : 'Open multiplayer'"
           :aria-expanded="chatOpen"
           @click="chatOpen = !chatOpen"
         >
-          <MessageCircle aria-hidden="true" />
+          <Users aria-hidden="true" />
         </LobbyUIButton>
-        <div role="status">
-          <LobbyUIButton
-            v-if="chatTip"
-            variant="ghost"
-            size="sm"
-            class="lobby-layout__chat-tip"
-            @click="chatOpen = true"
+        <span role="status">
+          <span v-if="chatAlert" class="lobby-layout__chat-alert" role="img" :aria-label="chatAlert"
+            >!</span
           >
-            <span class="lobby-layout__chat-tip-text">{{ chatTip }}</span>
-          </LobbyUIButton>
-        </div>
+        </span>
       </div>
       <Transition name="ll-rules">
         <div v-if="rulesOpen" class="lobby-layout__rules-panel">
@@ -255,22 +249,17 @@ const layoutStyle = computed(() => ({
   position: relative;
 }
 
-.lobby-layout__chat-tip {
+.lobby-layout__chat-alert {
   position: absolute;
-  top: calc(100% + var(--spacing-1));
-  left: 0;
-  z-index: var(--z-overlay, 100);
-  background: rgb(0 0 0 / 0.85);
-  border-color: var(--lui-stroke-faint);
-  text-transform: none;
-}
-
-.lobby-layout__chat-tip-text {
-  display: block;
-  max-width: 16rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  top: 0;
+  right: var(--spacing-1);
+  font-family: var(--lui-font);
+  font-weight: 900;
+  font-size: var(--lui-text-medium);
+  line-height: 1;
+  color: var(--lui-focus-color);
+  text-shadow: var(--lui-text-shadow);
+  pointer-events: none;
 }
 
 .lobby-layout__panel {

@@ -42,33 +42,35 @@ const mountChatLayout = () =>
   })
 
 describe('LobbyLayout chat', () => {
-  it('keeps the chat closed until its button is clicked', async () => {
+  it('keeps the multiplayer panel closed until its button is clicked', async () => {
     // Arrange
     const wrapper = mountChatLayout()
     const sidebar = wrapper.get('.lobby-layout__sidebar')
     expect(sidebar.attributes('style')).toContain('display: none')
 
     // Act
-    await wrapper.get('button[aria-label="Open the chat"]').trigger('click')
+    await wrapper.get('button[aria-label="Open multiplayer"]').trigger('click')
 
     // Assert
     expect(sidebar.attributes('style') ?? '').not.toContain('display: none')
   })
 
-  it('tips what someone else wrote until the chat is opened', async () => {
+  it('marks the button when someone else writes, until the chat is opened', async () => {
     // Arrange
     const wrapper = mountChatLayout()
     await wrapper.setProps({ messages: [chatMessage('me', 'mine')] })
-    expect(wrapper.find('.lobby-layout__chat-tip').exists()).toBe(false)
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
 
     // Act
     await wrapper.setProps({ messages: [chatMessage('me', 'mine'), chatMessage('Ann', 'hello')] })
 
     // Assert
-    expect(wrapper.get('.lobby-layout__chat-tip').text()).toBe('Ann: hello')
-    await wrapper.get('.lobby-layout__chat-tip').trigger('click')
-    expect(wrapper.find('.lobby-layout__chat-tip').exists()).toBe(false)
-    await wrapper.get('button[aria-label="Close the chat"]').trigger('click')
-    expect(wrapper.find('.lobby-layout__chat-tip').exists()).toBe(false)
+    const alert = wrapper.get('.lobby-layout__chat-alert')
+    expect(alert.text()).toBe('!')
+    expect(alert.attributes('aria-label')).toBe('Ann: hello')
+    await wrapper.get('button[aria-label="Open multiplayer"]').trigger('click')
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
+    await wrapper.get('button[aria-label="Close multiplayer"]').trigger('click')
+    expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
   })
 })
