@@ -122,6 +122,8 @@ export const useBaseMultiplayerSession = <
   const updateProfile = (name: string, color: string): void => {
     if (!session.value) return
     options.setProfile(name, color)
+    const self = options.getPlayer(localPeerId.value)
+    if (self) options.onUpsertPlayer({ ...self, name, color })
     p2pSendData(session.value, options.channels.avatar, { name, color })
   }
 
