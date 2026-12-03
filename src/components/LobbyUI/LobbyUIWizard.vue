@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
-import { useLobbyPrivacyStore } from '@/stores/lobbyPrivacy'
+import { readStorage, writeStorage } from '@/utils/storage'
 import type {
   LobbyConfigField,
   LobbyConfigValue,
@@ -70,12 +69,10 @@ const setWizardTab = (value: string) => {
   else wizardTab.value = value as WizardTab
 }
 
-const route = useRoute()
-const fromLobby = computed(() => !!route.query.game)
-
-const privacyStore = useLobbyPrivacyStore()
-// A game that can be played alone starts private.
-const isPrivate = ref(privacyStore.choices[props.roomId] ?? !props.needsOthers)
+// The choice is kept per game. Until one is made, a game that can be played alone starts private.
+const privacyKey = `lobby-private:${props.matchmakerRoom}`
+const storedPrivacy = readStorage(privacyKey)
+const isPrivate = ref(storedPrivacy === null ? !props.needsOthers : storedPrivacy === 'true')
 
 const {
   isSearching,
@@ -100,10 +97,10 @@ const handleAccept = (entry: LobbyPendingRequest): void => {
 const setRoomHidden = inject<((hidden: boolean) => void) | undefined>('setRoomHidden', undefined)
 
 watch(isPrivate, (priv) => {
-  privacyStore.remember(props.roomId, priv)
+  writeStorage(privacyKey, String(priv))
   setRoomHidden?.(priv)
   if (priv) stopSearching()
-  else if (!fromLobby.value) startSearching()
+  else startSearching()
 })
 
 watch(
@@ -127,7 +124,7 @@ const { focusedHint, inputSource, jumpToAutofocus } = useLobbyWizardFocus(
 
 onMounted(() => {
   setRoomHidden?.(isPrivate.value)
-  if (!props.showResults && !fromLobby.value && !isPrivate.value) startSearching()
+  if (!props.showResults && !isPrivate.value) startSearching()
   nextTick(() => jumpToAutofocus())
   setTimeout(() => {
     readyForInput.value = true
@@ -169,7 +166,6 @@ onMounted(() => {
         :player-list="playerList"
         :config-fields="configFields"
         :is-private="isPrivate"
-        :can-matchmake="!fromLobby"
         :is-searching="isSearching"
         :pending-requests="pendingRequests"
         :display-name="displayName"

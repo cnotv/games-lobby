@@ -221,6 +221,11 @@ export const MIDI_PIANO_NOTICES: Partial<Record<string, string>> = {
   unsupported: 'This browser cannot read MIDI. Try Chrome, Edge or Firefox.'
 }
 
+export const MULTIPLAYER_MODES = [
+  { id: 'vs', label: 'VS' },
+  { id: 'band', label: 'Band' }
+] as const
+
 export const PLAY_INSTRUMENTS = [
   { id: 'keys', label: 'Keys' },
   { id: 'piano', label: 'Piano' },

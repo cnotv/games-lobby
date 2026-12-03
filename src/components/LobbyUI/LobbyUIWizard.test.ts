@@ -1,15 +1,15 @@
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import LobbyUIWizard from './LobbyUIWizard.vue'
 
-vi.mock('vue-router', () => ({ useRoute: () => ({ query: {} }) }))
+const startSearching = vi.fn()
 vi.mock('@/composables/useGameLobby', () => ({
   useGameLobby: () => ({
     isSearching: ref(false),
     pendingRequests: ref([]),
-    startSearching: vi.fn(),
+    startSearching,
     stopSearching: vi.fn(),
     acceptRequest: vi.fn(),
     ignoreRequest: vi.fn(),
@@ -34,6 +34,30 @@ const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.f
   })
 
 describe('LobbyUIWizard', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    startSearching.mockClear()
+  })
+
+  it('remembers the Private choice for the next visit', async () => {
+    const first = mountWizard()
+    await first.find('input[type="checkbox"]').setValue(false)
+    first.unmount()
+    const setRoomHidden = vi.fn()
+
+    mountWizard({}, setRoomHidden)
+
+    expect(setRoomHidden).toHaveBeenCalledWith(false)
+  })
+
+  it('looks for players as soon as Private is unticked', async () => {
+    const wrapper = mountWizard()
+
+    await wrapper.find('input[type="checkbox"]').setValue(false)
+
+    expect(startSearching).toHaveBeenCalled()
+  })
+
   it('opens the game form on the Game tab', () => {
     // Arrange
     const wrapper = mountWizard()

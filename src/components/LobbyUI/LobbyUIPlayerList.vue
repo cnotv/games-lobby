@@ -19,11 +19,31 @@ defineProps<{
       :style="{ background: player.color }"
       :title="player.name"
     />
+    <ul v-if="players.some((player) => player.detail)" class="lui-players__details">
+      <li v-for="player in players" :key="player.id" class="lui-players__count">
+        <span class="lui-players__dot" :style="{ background: player.color }" />
+        {{ player.name }}: {{ player.detail }}
+      </li>
+    </ul>
   </div>
 </template>
 
 <style scoped>
 .lui-players {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.lui-players__details {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lui-players__details li {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);

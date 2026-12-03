@@ -1,4 +1,4 @@
-import type { RgDifficulty, RgLane } from './config'
+import type { RgDifficulty, RgLane, RhythmNote } from './config'
 
 /** What the player plays the lanes with, besides the keys and touch that always work. */
 export type RgPlayInstrument = 'keys' | 'piano' | 'bass'
@@ -33,6 +33,12 @@ export type RgStartPreferences = {
   playInstrument: RgPlayInstrument
 }
 
+/** VS: everyone charts the host's channel. Band: each player charts their own. */
+export type RgMultiplayerMode = 'vs' | 'band'
+
+/** One channel of a song with its chart, as a band hands it to a player. */
+export type RgBandPart = { name: string; notes: RhythmNote[] }
+
 /** A Strudel song a round plays live, and the track of it the player charts. */
 export type RhythmLiveSong = {
   strudelCode: string
@@ -40,4 +46,5 @@ export type RhythmLiveSong = {
   track: string | null
   /** The lobby muted the charted track. */
   isTrackMuted: boolean
+  bandParts: RgBandPart[]
 }
