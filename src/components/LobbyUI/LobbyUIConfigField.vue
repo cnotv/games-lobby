@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { ChevronUp, ChevronDown } from 'lucide-vue-next'
 import LobbyUIPrivateToggle from './LobbyUIPrivateToggle.vue'
+import LobbyUIOptionSlider from './LobbyUIOptionSlider.vue'
 import type { LobbyConfigField, LobbyConfigValue } from '@/types/lobbyWizard'
 
 const props = withDefaults(defineProps<{ field: LobbyConfigField; size?: 'sm' | 'md' }>(), {
@@ -12,30 +13,21 @@ const emit = defineEmits<{
   change: [key: string, value: LobbyConfigValue]
 }>()
 
-const onChange = (event: Event): void => {
-  const raw = (event.target as HTMLInputElement | HTMLSelectElement).value
-  emit('change', props.field.key, props.field.type === 'number' ? Number(raw) : raw)
+const onInput = (event: Event): void => {
+  emit('change', props.field.key, Number((event.target as HTMLInputElement).value))
 }
 
-const selectedIndex = computed(() =>
-  props.field.type === 'select'
-    ? props.field.options.findIndex((option) => option.value === props.field.value)
-    : -1
+const canGoPrevious = computed(
+  () =>
+    props.field.type === 'number' &&
+    (props.field.min === undefined || props.field.value > props.field.min)
 )
 
-const canGoPrevious = computed(() => {
-  if (props.field.type === 'checkbox') return false
-  if (props.field.type === 'select') return selectedIndex.value > 0
-  return props.field.min === undefined || Number(props.field.value) > props.field.min
-})
-
-const canGoNext = computed(() => {
-  if (props.field.type === 'checkbox') return false
-  if (props.field.type === 'select') {
-    return selectedIndex.value < props.field.options.length - 1
-  }
-  return props.field.max === undefined || Number(props.field.value) < props.field.max
-})
+const canGoNext = computed(
+  () =>
+    props.field.type === 'number' &&
+    (props.field.max === undefined || props.field.value < props.field.max)
+)
 
 const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
 </script>
@@ -47,21 +39,14 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
       :model-value="field.value"
       @update:model-value="emit('change', field.key, $event)"
     />
-    <select
+    <LobbyUIOptionSlider
       v-else-if="field.type === 'select'"
-      class="lui-field__control"
-      :value="field.value"
-      @change="onChange"
-    >
-      <option
-        v-for="opt in field.options"
-        :key="opt.value"
-        :value="opt.value"
-        :selected="opt.value === field.value"
-      >
-        {{ opt.label }}
-      </option>
-    </select>
+      :model-value="field.value"
+      :options="field.options"
+      :label="field.label"
+      :size="size"
+      @update:model-value="emit('change', field.key, $event)"
+    />
     <input
       v-else
       class="lui-field__control lui-field__control--number"
@@ -70,7 +55,7 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
       :min="field.min"
       :max="field.max"
       :step="field.step"
-      @input="onChange"
+      @input="onInput"
     />
 
     <span v-if="showArrows" class="lui-field__arrows" aria-hidden="true">
@@ -142,11 +127,5 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
   outline: none;
   color: var(--lui-focus-color);
   border-color: var(--lui-focus-color);
-}
-
-.lui-field__control option {
-  color: #000;
-  background: #fff;
-  text-shadow: none;
 }
 </style>

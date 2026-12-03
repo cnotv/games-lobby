@@ -1,10 +1,15 @@
 import { onMounted, onUnmounted, ref, type Ref } from 'vue'
-import { useMenuNavigation, type MenuAction, type MenuSource } from './useMenuNavigation'
+import {
+  slideRangeInput,
+  useMenuNavigation,
+  type MenuAction,
+  type MenuSource
+} from './useMenuNavigation'
 import { useHintRefreshTriggers, toHintRect, hintRectsEqual } from './useHintRefreshTriggers'
 
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'email', 'password', 'search', 'tel', 'url'])
 const FOCUSABLE_SELECTOR =
-  'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
+  'button:not(:disabled):not([tabindex="-1"]), input:not(:disabled), textarea:not(:disabled)'
 
 export interface HintRect {
   top: number
@@ -36,9 +41,6 @@ const isTextInput = (element: Element | null): boolean =>
 const isNumberInput = (element: Element | null): element is HTMLInputElement =>
   element instanceof HTMLInputElement && element.type === 'number'
 
-const isSelect = (element: Element | null): element is HTMLSelectElement =>
-  element instanceof HTMLSelectElement
-
 // While editing, the value only changes visually; it is applied on confirm so
 // other state is not disturbed until the choice is committed.
 const bumpNumberInput = (input: HTMLInputElement, direction: 1 | -1): void => {
@@ -46,23 +48,14 @@ const bumpNumberInput = (input: HTMLInputElement, direction: 1 | -1): void => {
   else input.stepDown()
 }
 
-const cycleSelect = (select: HTMLSelectElement, direction: 1 | -1): void => {
-  const next = Math.max(0, Math.min(select.options.length - 1, select.selectedIndex + direction))
-  if (next === select.selectedIndex) return
-  select.value = select.options[next].value
-}
-
-const commitEdit = (element: HTMLInputElement | HTMLSelectElement): void => {
+const commitEdit = (element: HTMLInputElement): void => {
   element.dispatchEvent(new Event('input', { bubbles: true }))
   element.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
 const revertEdit = (state: FocusState): void => {
   const element = state.editing.value
-  if (
-    (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) &&
-    state.original.value !== null
-  ) {
+  if (element instanceof HTMLInputElement && state.original.value !== null) {
     element.value = state.original.value
   }
   state.editing.value = null
@@ -70,7 +63,8 @@ const revertEdit = (state: FocusState): void => {
 }
 
 const describeControl = (element: HTMLElement, editing: boolean): string => {
-  if (isNumberInput(element) || isSelect(element)) return editing ? 'Confirm' : 'Change'
+  if (isNumberInput(element)) return editing ? 'Confirm' : 'Change'
+  if (element instanceof HTMLInputElement && element.type === 'range') return 'Change'
   if (element instanceof HTMLInputElement && element.type === 'checkbox') return 'Toggle'
   if (isTextInput(element)) return 'Edit'
   return 'Select'
@@ -153,21 +147,9 @@ const editNumber = (input: HTMLInputElement, action: MenuAction): boolean => {
   return false
 }
 
-const editSelect = (select: HTMLSelectElement, action: MenuAction): boolean => {
-  if (action === 'up' || action === 'left') {
-    cycleSelect(select, -1)
-    return true
-  }
-  if (action === 'down' || action === 'right') {
-    cycleSelect(select, 1)
-    return true
-  }
-  return false
-}
-
 const handleEditable = (
   state: FocusState,
-  element: HTMLInputElement | HTMLSelectElement,
+  element: HTMLInputElement,
   action: MenuAction,
   rowCount: number
 ): boolean => {
@@ -184,7 +166,7 @@ const handleEditable = (
     return true
   }
   if (state.editing.value !== element) return false
-  return isNumberInput(element) ? editNumber(element, action) : editSelect(element, action)
+  return editNumber(element, action)
 }
 
 const handleControlAction = (
@@ -194,8 +176,8 @@ const handleControlAction = (
   rowCount: number
 ): boolean => {
   if (isTextInput(active) && (action === 'left' || action === 'right')) return true
-  if (isNumberInput(active) || isSelect(active))
-    return handleEditable(state, active, action, rowCount)
+  if (slideRangeInput(active, action)) return true
+  if (isNumberInput(active)) return handleEditable(state, active, action, rowCount)
   return false
 }
 
@@ -235,7 +217,7 @@ const runMenuAction = (
 /**
  * Roving keyboard/gamepad focus over a panel of `[data-lui-row]` rows. Up/down
  * move between rows, left/right between focusable controls in a row, activate
- * clicks buttons and edits number/select inputs, cancel blurs.
+ * clicks buttons and edits number inputs, left/right slide a range input, cancel blurs.
  * @param panel The panel element containing the rows
  * @param [isPaused] When it returns true, navigation is ignored (e.g. while capturing a key
  *   binding)

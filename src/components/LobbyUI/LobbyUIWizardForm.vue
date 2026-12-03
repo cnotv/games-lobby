@@ -62,7 +62,13 @@ const emit = defineEmits<{
 
   <slot name="profile-extra" />
 
-  <LobbyUIRow v-for="field in configFields" :key="field.key" :label="field.label" inline>
+  <!-- A slider needs more room than a checkbox, so on a narrow screen it goes under its label. -->
+  <LobbyUIRow
+    v-for="field in configFields"
+    :key="field.key"
+    :label="field.label"
+    :inline="field.type !== 'select'"
+  >
     <LobbyUIConfigField :field="field" @change="(key, value) => emit('configChange', key, value)" />
   </LobbyUIRow>
 
