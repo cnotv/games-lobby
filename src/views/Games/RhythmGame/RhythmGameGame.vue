@@ -32,6 +32,7 @@ const props = defineProps<{
   backgroundNotes?: ScheduledNote[] | null
   customStrudelCode?: string | null
   customStrudelTrack?: string | null
+  customStrudelMutedTracks?: string[]
   customTempoRate?: number
   songName?: string
   opponentName?: string
@@ -65,6 +66,7 @@ const game = useRhythmGame({
   backgroundNotes: props.backgroundNotes,
   customStrudelCode: props.customStrudelCode,
   customStrudelTrack: props.customStrudelTrack,
+  customStrudelMutedTracks: props.customStrudelMutedTracks,
   isOwnBassHeard: isBassHeard(bassPlayback),
   customTempoRate: props.customTempoRate,
   onScoreUpdate: (data) => emit('scoreUpdate', data),

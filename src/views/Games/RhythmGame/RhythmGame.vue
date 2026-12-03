@@ -41,6 +41,7 @@ const {
   customSongName,
   customStrudelCode,
   customStrudelTrack,
+  customStrudelMutedTracks,
   customTempoRate,
   backgroundNotes,
   solo
@@ -107,15 +108,20 @@ const handleLeaveRoom = (): void => {
   leaveRoom()
 }
 
+// A recording or an uploaded file has no code to play live.
+const NO_LIVE_SONG = { strudelCode: null, track: null, mutedTracks: [], tempoRate: 1 }
+
 const handleMidiParsed = (
   gameNotes: RhythmNote[],
   bgNotes: ScheduledNote[],
   songName: string,
   liveSong: RhythmLiveSong | null = null
 ): void => {
-  store.customStrudelCode = liveSong?.strudelCode ?? null
-  store.customStrudelTrack = liveSong?.track ?? null
-  store.customTempoRate = liveSong?.tempoRate ?? 1
+  const { strudelCode, track, mutedTracks, tempoRate } = liveSong ?? NO_LIVE_SONG
+  store.customStrudelCode = strudelCode
+  store.customStrudelTrack = track
+  store.customStrudelMutedTracks = mutedTracks
+  store.customTempoRate = tempoRate
   store.customNotes = gameNotes.length > 0 ? gameNotes : null
   store.backgroundNotes = bgNotes.length > 0 ? bgNotes : null
   store.customSongName = songName
@@ -128,6 +134,7 @@ const handleSongPicked = (pickedSong: RgSong): void => {
   store.customSongName = ''
   store.customStrudelCode = null
   store.customStrudelTrack = null
+  store.customStrudelMutedTracks = []
   store.customTempoRate = 1
   store.customSongValue = null
   store.song = pickedSong
@@ -257,6 +264,7 @@ onMounted(() => {
       :background-notes="backgroundNotes"
       :custom-strudel-code="customStrudelCode"
       :custom-strudel-track="customStrudelTrack"
+      :custom-strudel-muted-tracks="customStrudelMutedTracks"
       :custom-tempo-rate="customTempoRate"
       :song-name="customSongName || undefined"
       :start-at="gameStartAt"

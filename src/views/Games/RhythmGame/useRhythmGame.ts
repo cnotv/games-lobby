@@ -75,6 +75,8 @@ export type GameDeps = {
   customStrudelCode?: string | null
   /** The live song's track the player charts, named by its sound. */
   customStrudelTrack?: string | null
+  /** The live song's tracks the lobby muted, named by their sound. */
+  customStrudelMutedTracks?: string[]
   /** The player hears their own bass, which replaces the song's and the chart's tones. */
   isOwnBassHeard: boolean
   customTempoRate?: number
@@ -91,9 +93,18 @@ export type GameDeps = {
 export const isLearningRound = (deps: GameDeps): boolean =>
   deps.learningMode && Boolean(deps.customStrudelCode)
 
-// The player's bass, once heard, takes the place of the track they chart.
-const readMutedSounds = (deps: GameDeps): string[] =>
-  deps.isOwnBassHeard && deps.customStrudelTrack ? [deps.customStrudelTrack] : []
+/**
+ * The live song's sounds a round leaves unheard: those muted in the lobby, and the charted one
+ * once the player's own bass takes its place.
+ * @param deps - The round's muted tracks, charted track and bass
+ * @returns Each muted sound once
+ */
+export const readMutedSounds = (deps: GameDeps): string[] => [
+  ...new Set([
+    ...(deps.customStrudelMutedTracks ?? []),
+    ...(deps.isOwnBassHeard && deps.customStrudelTrack ? [deps.customStrudelTrack] : [])
+  ])
+]
 
 const resolveNotes = async (deps: GameDeps): Promise<RhythmNote[]> =>
   deps.song === 'custom' && deps.customNotes?.length
@@ -114,9 +125,13 @@ export const buildSongNotes = (
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
   // The song stops at each note in a learning round, so the chart's own tones would drift away
-  // from it; a player whose bass is heard plays those notes themselves.
-  const gameNotes =
-    isLearningRound(deps) || deps.isOwnBassHeard ? [] : buildScheduledNotes(chart, deps.instrument)
+  // from it; a player whose bass is heard plays those notes themselves, and a muted channel
+  // stays silent.
+  const isChartSilent =
+    isLearningRound(deps) ||
+    deps.isOwnBassHeard ||
+    readMutedSounds(deps).includes(deps.customStrudelTrack ?? '')
+  const gameNotes = isChartSilent ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
     : gameNotes

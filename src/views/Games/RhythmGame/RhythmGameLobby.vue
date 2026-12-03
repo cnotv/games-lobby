@@ -86,6 +86,8 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const library = ref<MidiLibraryEntry[]>([])
 const selectedMidiId = ref<string | null>(null)
 const selectedTrackIndex = ref(0)
+/** Channels of the picked Strudel song the round leaves unheard, by name. */
+const mutedTracks = ref<string[]>([])
 // The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
 const StrudelBassTab = defineAsyncComponent(() =>
   import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
@@ -221,6 +223,20 @@ const trackField = computed(
   })
 )
 
+const MUTE_KEY_PREFIX = 'mute:'
+
+// Only a live Strudel song can leave a channel out.
+const muteFields = computed((): LobbyConfigField[] =>
+  selectedStrudelId.value === null
+    ? []
+    : (strudelSong.value?.tracks ?? []).map((track) => ({
+        type: 'checkbox',
+        key: `${MUTE_KEY_PREFIX}${track.name}`,
+        label: `Mute ${track.name}`,
+        value: mutedTracks.value.includes(track.name)
+      }))
+)
+
 // An uploaded song is always played whole, so only a built-in or Strudel song has a difficulty.
 const configFields = computed((): LobbyConfigField[] => [
   songField.value,
@@ -229,7 +245,8 @@ const configFields = computed((): LobbyConfigField[] => [
   playInstrumentField.value,
   // Only a live Strudel song can be held, so a recording or an uploaded file has no such mode.
   ...(selectedStrudelId.value === null ? [] : [learningModeField.value]),
-  ...(availableTracks.value.length > 1 ? [trackField.value] : [])
+  ...(availableTracks.value.length > 1 ? [trackField.value] : []),
+  ...muteFields.value
 ])
 
 const loadAndEmit = async (midiId: string, trackIndex: number, songName: string): Promise<void> => {
@@ -262,7 +279,8 @@ const emitStrudelSong = (difficulty: RgDifficulty): void => {
     {
       strudelCode: buildLiveSongCode(code, cyclesPerSecond, tempoRate),
       tempoRate,
-      track: tracks.find((track) => track.index === selectedTrackIndex.value)?.name ?? null
+      track: tracks.find((track) => track.index === selectedTrackIndex.value)?.name ?? null,
+      mutedTracks: mutedTracks.value
     }
   )
 }
@@ -295,6 +313,7 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
   selectedStrudelId.value = strudelId
   store.customSongValue = `${STRUDEL_SONG_PREFIX}${strudelId}`
   strudelSong.value = null
+  mutedTracks.value = []
   renderingStrudelId.value = strudelId
   const isStillPicked = (): boolean => selectedStrudelId.value === strudelId
   try {
@@ -392,6 +411,12 @@ const pickTrack = async (trackIndex: number): Promise<void> => {
   )
 }
 
+const toggleMutedTrack = (trackName: string, isMuted: boolean): void => {
+  const otherTracks = mutedTracks.value.filter((name) => name !== trackName)
+  mutedTracks.value = isMuted ? [...otherTracks, trackName] : otherTracks
+  emitStrudelSong(props.difficulty)
+}
+
 const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))
@@ -399,6 +424,8 @@ const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void>
   if (key === 'learningMode') emit('update:learningMode', value === true)
   if (key === 'playInstrument') await pickPlayInstrument(String(value))
   if (key === 'track') await pickTrack(Number(value))
+  if (key.startsWith(MUTE_KEY_PREFIX))
+    toggleMutedTrack(key.slice(MUTE_KEY_PREFIX.length), value === true)
 }
 
 const handleFileChange = async (event: Event): Promise<void> => {
