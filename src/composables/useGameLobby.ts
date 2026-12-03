@@ -44,7 +44,8 @@ export const useGameLobby = ({
         pendingRequests.value = pendingRequests.value.filter((r) => r.fromPeerId !== peerId)
       },
       onRequest: (request, fromPeerId) => {
-        if (!pendingRequests.value.some((r) => r.fromPeerId === fromPeerId)) {
+        const isAlreadyHere = request.gameRoomId === getRoomId()
+        if (!isAlreadyHere && !pendingRequests.value.some((r) => r.fromPeerId === fromPeerId)) {
           pendingRequests.value = [...pendingRequests.value, { request, fromPeerId }]
         }
       },

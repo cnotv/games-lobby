@@ -22,6 +22,7 @@ import RhythmGameLobby from './RhythmGameLobby.vue'
 import RhythmGameGame from './RhythmGameGame.vue'
 import type { RgSong, RgDifficulty, RhythmNote } from './config'
 import type { RgScore } from '@/stores/rhythmGame'
+import { findGameInstrumentName } from './strudelInstruments'
 import type { ScheduledNote } from '@webgamekit/audio'
 
 const store = useRhythmGameStore()
@@ -44,7 +45,12 @@ const {
   isStrudelTrackMuted,
   customTempoRate,
   backgroundNotes,
-  solo
+  solo,
+  multiplayerMode,
+  bandParts,
+  partAssignments,
+  isBand,
+  teamScore
 } = storeToRefs(store)
 
 const storedProfile = loadProfile()
@@ -95,6 +101,27 @@ const sidebarPlayers = computed((): MultiplayerPlayer[] =>
 
 const opponentPlayer = computed(() => playerList.value.find((p) => p.id !== localPeerId.value))
 
+/** The channel this player charts: their own part in a band, otherwise the host's. */
+const playedChart = computed(() => {
+  const partName = partAssignments.value[localPeerId.value]
+  const part = isBand.value
+    ? bandParts.value.find((candidate) => candidate.name === partName)
+    : undefined
+  return part === undefined
+    ? { notes: customNotes.value, track: customStrudelTrack.value, instrument: instrument.value }
+    : {
+        notes: part.notes,
+        track: part.name,
+        instrument: findGameInstrumentName(part.name) ?? instrument.value
+      }
+})
+
+const rival = computed(() =>
+  isBand.value
+    ? { name: 'Team', score: teamScore.value }
+    : { name: opponentPlayer.value?.name, score: opponentPlayer.value?.score }
+)
+
 const {
   handleNameChange,
   handleColorChange,
@@ -109,7 +136,13 @@ const handleLeaveRoom = (): void => {
 }
 
 // A recording or an uploaded file has no code to play live.
-const NO_LIVE_SONG = { strudelCode: null, track: null, isTrackMuted: false, tempoRate: 1 }
+const NO_LIVE_SONG = {
+  strudelCode: null,
+  track: null,
+  isTrackMuted: false,
+  tempoRate: 1,
+  bandParts: []
+}
 
 const handleMidiParsed = (
   gameNotes: RhythmNote[],
@@ -117,7 +150,8 @@ const handleMidiParsed = (
   songName: string,
   liveSong: RhythmLiveSong | null = null
 ): void => {
-  const { strudelCode, track, isTrackMuted, tempoRate } = liveSong ?? NO_LIVE_SONG
+  const { strudelCode, track, isTrackMuted, tempoRate, bandParts } = liveSong ?? NO_LIVE_SONG
+  store.bandParts = bandParts
   store.customStrudelCode = strudelCode
   store.customStrudelTrack = track
   store.isStrudelTrackMuted = isTrackMuted
@@ -137,6 +171,7 @@ const handleSongPicked = (pickedSong: RgSong): void => {
   store.isStrudelTrackMuted = false
   store.customTempoRate = 1
   store.customSongValue = null
+  store.bandParts = []
   store.song = pickedSong
 }
 
@@ -170,7 +205,10 @@ const handleScoreUpdate = (data: RgScore): void => {
 }
 
 const handleSongEnd = (): void => {
-  if (store.solo) {
+  if (store.isBand) {
+    store.winnerId = null
+    store.phase = 'summary'
+  } else if (store.solo) {
     store.phase = 'summary'
   } else {
     session.broadcastGameOver()
@@ -216,7 +254,8 @@ onMounted(() => {
         <li>Perfect ≤ 50 ms · Good ≤ 120 ms · Miss = combo reset</li>
         <li>Combo multiplier stacks at ×2, ×4, ×8 — keep the streak alive</li>
         <li>Keyboard: D F J K · Arrows · Faux-pad: swipe directions</li>
-        <li>In multiplayer — same song, same start time, highest score wins</li>
+        <li>VS: everyone plays the same channel from the same start; highest score wins</li>
+        <li>Band: each player picks a channel of the song and all score as one team</li>
       </ul>
     </template>
 
@@ -236,6 +275,7 @@ onMounted(() => {
       :play-instrument="playInstrument"
       :winner-id="winnerId"
       :local-peer-id="localPeerId || 'solo'"
+      @pick-part="session.pickPart"
       @update:player-name="playerName = $event"
       @update:player-color="handleColorChange"
       @name-change="handleNameChange"
@@ -259,17 +299,17 @@ onMounted(() => {
       :hold-notes="holdNotes"
       :learning-mode="learningMode"
       :play-instrument="playInstrument"
-      :instrument="instrument"
-      :custom-notes="customNotes"
+      :instrument="playedChart.instrument"
+      :custom-notes="playedChart.notes"
       :background-notes="backgroundNotes"
       :custom-strudel-code="customStrudelCode"
-      :custom-strudel-track="customStrudelTrack"
+      :custom-strudel-track="playedChart.track"
       :is-strudel-track-muted="isStrudelTrackMuted"
       :custom-tempo-rate="customTempoRate"
       :song-name="customSongName || undefined"
       :start-at="gameStartAt"
-      :opponent-name="opponentPlayer?.name"
-      :opponent-score="opponentPlayer?.score"
+      :opponent-name="rival.name"
+      :opponent-score="rival.score"
       @score-update="handleScoreUpdate"
       @song-end="handleSongEnd"
     />

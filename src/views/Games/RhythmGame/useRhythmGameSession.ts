@@ -1,7 +1,9 @@
-import { type ComputedRef, type Ref } from 'vue'
+import { watch, type ComputedRef, type Ref } from 'vue'
 import { p2pSendData, p2pOnData, type P2PSession } from '@webgamekit/multiplayer-p2p'
 import { useBaseMultiplayerSession } from '@/composables/useBaseMultiplayerSession'
 import { useRhythmGameStore, type RgPlayer, type RgScore } from '@/stores/rhythmGame'
+import { electHostId } from '@/utils/electHostId'
+import type { RgBandPart, RgMultiplayerMode } from './types'
 import { MATCHMAKER_ROOM } from './config'
 import type { RgSong, RgDifficulty, RgInstrument, RhythmNote } from './config'
 
@@ -12,6 +14,7 @@ const SCORE_CHANNEL = 'rg-score'
 const GAMEOVER_CHANNEL = 'rg-gameover'
 const CHAT_CHANNEL = 'rg-chat'
 const RESTART_CHANNEL = 'rg-restart'
+const PART_CHANNEL = 'rg-part'
 
 type SessionOptions = { name: string; color: string; roomId: string }
 type ConfigPayload = {
@@ -26,6 +29,8 @@ type ConfigPayload = {
   customStrudelCode?: string | null
   customStrudelTrack?: string | null
   isStrudelTrackMuted?: boolean
+  multiplayerMode?: RgMultiplayerMode
+  bandParts?: RgBandPart[]
 }
 type StartPayload = {
   song: RgSong
@@ -37,6 +42,10 @@ type StartPayload = {
   customStrudelCode?: string | null
   customStrudelTrack?: string | null
   isStrudelTrackMuted?: boolean
+  multiplayerMode?: RgMultiplayerMode
+  bandParts?: RgBandPart[]
+  /** Who plays what, as the host has it at the start, so no two players disagree. */
+  partPicks?: Record<string, string>
 }
 type ScorePayload = RgScore
 
@@ -85,6 +94,8 @@ export const applyConfigPayload = (store: RhythmGameStore, data: ConfigPayload):
   store.customStrudelCode = data.customStrudelCode ?? null
   store.customStrudelTrack = data.customStrudelTrack ?? null
   store.isStrudelTrackMuted = data.isStrudelTrackMuted ?? false
+  store.multiplayerMode = data.multiplayerMode ?? 'vs'
+  store.bandParts = data.bandParts ?? []
 }
 
 /**
@@ -99,16 +110,40 @@ export const applyStartPayload = (store: RhythmGameStore, data: StartPayload): v
   store.customStrudelCode = data.customStrudelCode ?? null
   store.customStrudelTrack = data.customStrudelTrack ?? null
   store.isStrudelTrackMuted = data.isStrudelTrackMuted ?? false
+  store.multiplayerMode = data.multiplayerMode ?? 'vs'
+  store.bandParts = data.bandParts ?? []
+  store.partPicks = data.partPicks ?? {}
 }
+
+const buildConfigPayload = (store: RhythmGameStore): ConfigPayload => ({
+  song: store.song,
+  difficulty: store.difficulty,
+  instrument: store.instrument,
+  customNotes: store.customNotes,
+  customSongName: store.customSongName,
+  customTempoRate: store.customTempoRate,
+  customStrudelCode: store.customStrudelCode,
+  customStrudelTrack: store.customStrudelTrack,
+  isStrudelTrackMuted: store.isStrudelTrackMuted,
+  multiplayerMode: store.multiplayerMode,
+  bandParts: store.bandParts
+})
 
 const bindGameData = (
   s: P2PSession,
-  _localPeerId: Ref<string>,
+  localPeerId: Ref<string>,
   isHost: ComputedRef<boolean>,
   store: RhythmGameStore,
   onStartCallback: { current: ((payload: StartPayload) => void) | null }
 ): void => {
-  p2pOnData(s, CONFIG_CHANNEL, (data: ConfigPayload) => applyConfigPayload(store, data))
+  // Two peers that have only just met can both think they host: only the one elected is heard.
+  p2pOnData(s, CONFIG_CHANNEL, (data: ConfigPayload, peerId) => {
+    if (electHostId([localPeerId.value, peerId]) === peerId) applyConfigPayload(store, data)
+  })
+
+  p2pOnData(s, PART_CHANNEL, (data: { part: string }, peerId) => {
+    store.pickPart(peerId, data.part)
+  })
 
   p2pOnData(s, START_CHANNEL, (data: StartPayload) => {
     applyStartPayload(store, data)
@@ -121,6 +156,8 @@ const bindGameData = (
   })
 
   p2pOnData(s, GAMEOVER_CHANNEL, (_data, peerId) => {
+    // In a band each part ends in its own time.
+    if (store.isBand) return
     const others = store.playerList.filter((p) => p.id !== peerId)
     if (others.length > 0) store.winnerId = others[0].id
     store.phase = 'summary'
@@ -153,20 +190,9 @@ export const useRhythmGameSession = (options: SessionOptions) => {
     makeSelfPlayer: (peerId) => makeSelfPlayer(peerId, options),
     makePeerPlayer,
     onPeerJoin: (s, isHost) => {
-      if (isHost.value) {
-        const config: ConfigPayload = {
-          song: store.song,
-          difficulty: store.difficulty,
-          instrument: store.instrument,
-          customNotes: store.customNotes,
-          customSongName: store.customSongName,
-          customTempoRate: store.customTempoRate,
-          customStrudelCode: store.customStrudelCode,
-          customStrudelTrack: store.customStrudelTrack,
-          isStrudelTrackMuted: store.isStrudelTrackMuted
-        }
-        p2pSendData(s, CONFIG_CHANNEL, config)
-      }
+      if (isHost.value) p2pSendData(s, CONFIG_CHANNEL, buildConfigPayload(store))
+      const ownPick = store.partPicks[s.peerId]
+      if (ownPick) p2pSendData(s, PART_CHANNEL, { part: ownPick })
     },
     onData: (s, localPeerId, isHost) =>
       bindGameData(s, localPeerId, isHost, store, onStartCallback),
@@ -176,6 +202,34 @@ export const useRhythmGameSession = (options: SessionOptions) => {
   })
 
   const { session, localPeerId, isHost } = base
+
+  // The lobby follows the host as they change it, not only as it was when a player joined.
+  watch(
+    [
+      () => isHost.value,
+      () => store.playerList.length,
+      () => store.song,
+      () => store.difficulty,
+      () => store.instrument,
+      () => store.customNotes,
+      () => store.customSongName,
+      () => store.customStrudelCode,
+      () => store.customStrudelTrack,
+      () => store.isStrudelTrackMuted,
+      () => store.multiplayerMode,
+      () => store.bandParts
+    ],
+    () => {
+      if (session.value && isHost.value) {
+        p2pSendData(session.value, CONFIG_CHANNEL, buildConfigPayload(store))
+      }
+    }
+  )
+
+  const pickPart = (part: string): void => {
+    store.pickPart(localPeerId.value, part)
+    if (session.value) p2pSendData(session.value, PART_CHANNEL, { part })
+  }
 
   const startGame = (): void => {
     if (!session.value) return
@@ -189,8 +243,12 @@ export const useRhythmGameSession = (options: SessionOptions) => {
       customTempoRate: store.customTempoRate,
       customStrudelCode: store.customStrudelCode,
       customStrudelTrack: store.customStrudelTrack,
-      isStrudelTrackMuted: store.isStrudelTrackMuted
+      isStrudelTrackMuted: store.isStrudelTrackMuted,
+      multiplayerMode: store.multiplayerMode,
+      bandParts: store.bandParts,
+      partPicks: store.partAssignments
     }
+    store.partPicks = store.partAssignments
     p2pSendData(session.value, START_CHANNEL, payload)
     store.phase = 'playing'
     onStartCallback.current?.(payload)
@@ -215,6 +273,7 @@ export const useRhythmGameSession = (options: SessionOptions) => {
     isHost,
     localPeerId,
     startGame,
+    pickPart,
     broadcastScore,
     broadcastGameOver,
     onStart

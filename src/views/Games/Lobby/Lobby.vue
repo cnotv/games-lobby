@@ -121,6 +121,14 @@ watch(
   { deep: true }
 )
 
+// Accepting a match moves the player to another room, so the one they advertised is gone
+watch(
+  () => route.query.room,
+  (roomId) => {
+    if (activeGame.value && ownRoom.value && ownRoom.value.id !== roomId) closeRoom()
+  }
+)
+
 // Auto-close own lobby room when navigating away from a game
 watch(activeGame, (game, previous) => {
   if (previous && !game) {

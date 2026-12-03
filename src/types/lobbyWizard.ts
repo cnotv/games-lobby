@@ -26,6 +26,12 @@ export type LobbyConfigField =
       step?: number
     }
 
-export type LobbyPlayer = { id: string; name: string; color: string }
+export type LobbyPlayer = {
+  id: string
+  name: string
+  color: string
+  /** What the player has taken on in this room, listed beside their name. */
+  detail?: string
+}
 
 export type LobbyPendingRequest = { request: MatchRequest; fromPeerId: string }

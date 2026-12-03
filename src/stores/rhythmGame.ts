@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { electHostId } from '../utils/electHostId'
+import { assignBandParts } from '@/views/Games/RhythmGame/bandParts'
+import type { RgBandPart, RgMultiplayerMode } from '@/views/Games/RhythmGame/types'
 import type { ChatMessage } from '@webgamekit/chat'
 import type { ScheduledNote } from '@webgamekit/audio'
 import {
@@ -62,6 +64,11 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
       playInstrument: playInstrument.value
     })
   )
+  const multiplayerMode = ref<RgMultiplayerMode>('vs')
+  /** The channels of the host's song, each with its chart. */
+  const bandParts = ref<RgBandPart[]>([])
+  /** The channel each player asked for, by peer id. */
+  const partPicks = ref<Record<string, string>>({})
   const instrument = ref<RgInstrument>('piano')
   const customNotes = ref<RhythmNote[] | null>(null)
   const customSongName = ref('')
@@ -77,6 +84,26 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   const playerList = computed(() => Object.values(players.value).sort((a, b) => b.score - a.score))
 
   const hostId = computed(() => electHostId(Object.keys(players.value)))
+
+  /** A band needs company and a song with channels to share out. */
+  const isBand = computed(
+    () =>
+      multiplayerMode.value === 'band' && bandParts.value.length > 1 && playerList.value.length > 1
+  )
+  const partAssignments = computed(() =>
+    assignBandParts(
+      Object.keys(players.value),
+      partPicks.value,
+      bandParts.value.map((part) => part.name)
+    )
+  )
+  const teamScore = computed(() =>
+    playerList.value.reduce((total, player) => total + player.score, 0)
+  )
+
+  const pickPart = (peerId: string, partName: string): void => {
+    partPicks.value = { ...partPicks.value, [peerId]: partName }
+  }
 
   const upsertPlayer = (player: RgPlayer): void => {
     players.value = { ...players.value, [player.id]: { ...players.value[player.id], ...player } }
@@ -102,6 +129,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     phase.value = 'lobby'
     winnerId.value = null
     solo.value = false
+    partPicks.value = {}
   }
 
   const resetForReplay = (): void => {
@@ -126,6 +154,13 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     holdNotes,
     learningMode,
     playInstrument,
+    multiplayerMode,
+    bandParts,
+    partPicks,
+    isBand,
+    partAssignments,
+    teamScore,
+    pickPart,
     instrument,
     customNotes,
     customSongName,

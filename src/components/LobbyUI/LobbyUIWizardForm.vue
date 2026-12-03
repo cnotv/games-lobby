@@ -22,7 +22,6 @@ defineProps<{
   playerList: LobbyPlayer[]
   configFields: LobbyConfigField[]
   isPrivate: boolean
-  canMatchmake: boolean
   isSearching: boolean
   pendingRequests: LobbyPendingRequest[]
   displayName: (peerId: string) => string
@@ -80,7 +79,7 @@ const emit = defineEmits<{
   </LobbyUIRow>
 
   <LobbyUIWizardMatchmaking
-    v-if="canMatchmake && !isPrivate"
+    v-if="!isPrivate"
     :searching="isSearching"
     :requests="pendingRequests"
     :display-name="displayName"
