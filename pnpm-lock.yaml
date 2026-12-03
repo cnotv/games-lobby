@@ -23,8 +23,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@webgamekit/bass-midi':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.4.1
+        version: 0.4.1
       '@webgamekit/canvas-editor':
         specifier: ^0.1.0
         version: 0.1.0
@@ -47,8 +47,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(trystero@0.23.0)
       '@webgamekit/strudel-editor':
-        specifier: ^0.9.0
-        version: 0.9.0(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
+        specifier: ^0.11.0
+        version: 0.11.0(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))
       '@webgamekit/strudel-flow':
         specifier: ^0.4.0
         version: 0.4.0(vue@3.5.25(typescript@5.4.5))
@@ -1686,8 +1686,8 @@ packages:
   '@webgamekit/audio@0.1.0':
     resolution: {integrity: sha512-/1J1KMnjubQJ+YryudlUud6BGv/LKHpCP5y291la6t+S/5WcpLMI6cIwHJX27z8tcQXStoJvHDIGgP2/rLvRdg==}
 
-  '@webgamekit/bass-midi@0.3.0':
-    resolution: {integrity: sha512-Fjm/LTr03g5kj4p4smL4WnH0dwS02iN2hAAZscEqvXeb20lOCCnLAfD9OyrJLjTZ6siBSyQEXCmiT7gv/uhREQ==}
+  '@webgamekit/bass-midi@0.4.1':
+    resolution: {integrity: sha512-HD8BVy80cvf1FuJfiYLiScm8DwMArAp3cxgM+xu06psz4gI2GTRUfiFoqRi3vIp3joLvJQKN7kfAhVnEqWB/8w==}
 
   '@webgamekit/canvas-editor@0.1.0':
     resolution: {integrity: sha512-ScV6DklZb/to1k6dclwuxpWwqotZKKT7KAHbEefvAtX9/ScqW2Gig5cg1WB4+eDXbxUkN5MvHvJ8X1g7FRV+Ew==}
@@ -1712,8 +1712,8 @@ packages:
     peerDependencies:
       trystero: ^0.23.0
 
-  '@webgamekit/strudel-editor@0.9.0':
-    resolution: {integrity: sha512-byrQhRZMevp/Jm3AnFWsbHCJ04RSbxvrd06CZvU8ufeL1YWZf88XE8YIS2AYMkeRoGEbeYjd1goL+XWdpzCiig==}
+  '@webgamekit/strudel-editor@0.11.0':
+    resolution: {integrity: sha512-B5RDKrF50rthSI6YIeKhKxprOc+oqBfqHOSYlrWqlHVUNoVIdefVDTJqj2B1/K0RhsWyDwQ91S7osnONsQGwjw==}
     peerDependencies:
       pinia: ^2.3.0
       vue: ^3.4.21
@@ -6231,7 +6231,7 @@ snapshots:
     dependencies:
       '@tonejs/midi': 2.0.28
 
-  '@webgamekit/bass-midi@0.3.0': {}
+  '@webgamekit/bass-midi@0.4.1': {}
 
   '@webgamekit/canvas-editor@0.1.0':
     dependencies:
@@ -6251,7 +6251,7 @@ snapshots:
     dependencies:
       trystero: 0.23.0
 
-  '@webgamekit/strudel-editor@0.9.0(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))':
+  '@webgamekit/strudel-editor@0.11.0(@codemirror/lint@6.9.7)(pinia@2.3.1(typescript@5.4.5)(vue@3.5.25(typescript@5.4.5)))(vue-router@4.6.3(vue@3.5.25(typescript@5.4.5)))(vue@3.5.25(typescript@5.4.5))':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -6269,7 +6269,7 @@ snapshots:
       '@strudel/webaudio': 1.3.0
       '@tonaljs/tonal': 4.10.0
       '@tonejs/midi': 2.0.28
-      '@webgamekit/bass-midi': 0.3.0
+      '@webgamekit/bass-midi': 0.4.1
       '@webgamekit/strudel-flow': 0.4.0(vue@3.5.25(typescript@5.4.5))
       clsx: 2.1.1
       lucide-vue-next: 0.563.0(vue@3.5.25(typescript@5.4.5))

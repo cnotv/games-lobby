@@ -180,6 +180,7 @@ export const CHART_DIFFICULTY: RgDifficulty = 'hard'
  * Strudel's scheduler reports a stale position until its first tick after starting.
  */
 export const RESUME_SETTLE_MS = 200
+export const SOUND_PRELOAD_LIMIT_MS = 60000
 
 export const DIFFICULTIES: { id: RgDifficulty; label: string }[] = [
   { id: 'very-easy', label: '37.5%' },

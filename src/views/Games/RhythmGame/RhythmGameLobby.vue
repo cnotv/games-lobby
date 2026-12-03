@@ -16,9 +16,11 @@ import {
   RHYTHM_BASS_MONITOR_PERCENT,
   RHYTHM_BASS_SYNTH_PERCENT,
   RHYTHM_BASS_SYNTH_SOUND,
-  SONGS
+  SONGS,
+  SOUND_PRELOAD_LIMIT_MS
 } from './config'
-import type { RgPlayInstrument } from './types'
+import type { RgPlayInstrument, SoundLoadProgress } from './types'
+import { preloadSongSounds, songFieldLabel } from './strudelPreload'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
 import { buildLiveSongCode, buildStrudelChart, listStrudelTracks } from './strudelSong'
 import { strudelSongNotes } from './strudelNotesCache'
@@ -98,6 +100,7 @@ const strudelSong = ref<{
 // The song is not playable until it is rendered, so the round cannot start before. Only the
 // song picked last counts: an earlier pick still rendering is ignored when it finishes.
 const renderingStrudelId = ref<string | null>(null)
+const soundProgress = ref<SoundLoadProgress | null>(null)
 
 const lobbyClosed = { value: false }
 const ACTIVATION_EVENTS = ['pointerdown', 'keydown'] as const
@@ -136,7 +139,7 @@ const songField = computed(
   (): LobbyConfigField => ({
     type: 'select',
     key: 'song',
-    label: 'Song',
+    label: songFieldLabel(renderingStrudelId.value !== null, soundProgress.value),
     value:
       selectedStrudelId.value === null
         ? props.song
@@ -265,6 +268,15 @@ const chooseOpeningTrack = (
     : { trackIndex: playedTrack.index, instrument: findGameInstrumentName(playedTrack.name) }
 }
 
+// A note whose sound is still downloading is dropped, so the round waits for them here.
+const loadSongSounds = (songCode: string, isStillPicked: () => boolean): Promise<void> =>
+  preloadSongSounds(async () => {
+    const { preloadStrudelSong } = await import('@webgamekit/strudel-editor/helpers')
+    await preloadStrudelSong(songCode, (loaded, total) => {
+      if (isStillPicked()) soundProgress.value = { loaded, total }
+    })
+  }, SOUND_PRELOAD_LIMIT_MS)
+
 const pickStrudelSong = async (strudelId: string): Promise<void> => {
   const song = strudelSongs.value.find((candidate) => candidate.id === strudelId)
   if (song === undefined) return
@@ -272,6 +284,7 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
   store.customSongValue = `${STRUDEL_SONG_PREFIX}${strudelId}`
   strudelSong.value = null
   renderingStrudelId.value = strudelId
+  soundProgress.value = null
   const isStillPicked = (): boolean => selectedStrudelId.value === strudelId
   try {
     const { midi, cyclesPerSecond } = await strudelSongNotes.notesFor(song.id, song.code)
@@ -288,6 +301,7 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     selectedTrackIndex.value = trackIndex
     if (gameInstrument !== null) announceInstrument(gameInstrument)
     emitStrudelSong(props.difficulty)
+    await loadSongSounds(song.code, isStillPicked)
   } catch {
     if (!isStillPicked()) return
     fallBackToDefaultSong()
