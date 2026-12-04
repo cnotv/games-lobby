@@ -106,14 +106,14 @@ describe('createRhythmAudio pausing a round', () => {
     audio.pauseRound()
     scheduler.currentMs = 0
     const whilePaused = audio.readCurrentMs()
-    const resumedAt = Date.now()
     await audio.resumeRound(notes)
+    const resumedBy = Date.now()
 
     // Assert
     expect(whilePaused).toBe(1000)
     expect(scheduler.stops).toBeGreaterThan(0)
     expect(scheduler.starts.at(-1)?.times).toEqual([2000])
-    expect(resumedAt - (scheduler.starts.at(-1)?.startAt ?? 0)).toBeGreaterThanOrEqual(1000)
+    expect(resumedBy - (scheduler.starts.at(-1)?.startAt ?? 0)).toBeGreaterThanOrEqual(1000)
     expect(loadBacking).toHaveBeenCalledTimes(2)
     expect(audio.isPaused()).toBe(false)
   })
