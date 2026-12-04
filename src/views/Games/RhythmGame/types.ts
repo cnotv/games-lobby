@@ -33,6 +33,19 @@ export type RgStartPreferences = {
   playInstrument: RgPlayInstrument
 }
 
+/** The start page options a shared link carries, each only when set. */
+export type RgShareSettings = Partial<
+  RgStartPreferences & {
+    /** The Song option's value: a built-in song's id, or a Strudel song's behind `strudel:`. */
+    song: string
+    /** The name of the picked channel of a Strudel song. */
+    channel: string
+    isChannelMuted: boolean
+  }
+>
+
+export type RgShareOption = keyof RgShareSettings
+
 /** VS: everyone charts the host's channel. Band: each player charts their own. */
 export type RgMultiplayerMode = 'vs' | 'band'
 

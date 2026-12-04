@@ -4,7 +4,9 @@ import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
 import { useRhythmGameSession } from './useRhythmGameSession'
+import { useRoute } from 'vue-router'
 import { useRoomId } from '@/composables/useRoomId'
+import { readShareQuery } from './shareLink'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import {
   loadProfile,
@@ -25,6 +27,13 @@ import { findGameInstrumentName } from './strudelInstruments'
 import type { ScheduledNote } from '@webgamekit/audio'
 
 const store = useRhythmGameStore()
+// A shared link outranks what this player picked last time; the lobby then picks its song.
+const { song: linkedSong, ...linkedOptions } = readShareQuery(useRoute().query)
+if (linkedOptions.difficulty) store.difficulty = linkedOptions.difficulty
+if (linkedOptions.playInstrument) store.playInstrument = linkedOptions.playInstrument
+store.holdNotes = linkedOptions.holdNotes ?? store.holdNotes
+store.learningMode = linkedOptions.learningMode ?? store.learningMode
+if (linkedSong) store.customSongValue = linkedSong
 const {
   phase,
   playerList,

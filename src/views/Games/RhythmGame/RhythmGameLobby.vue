@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import RhythmGameSummary from './RhythmGameSummary.vue'
@@ -21,8 +22,10 @@ import {
   SONGS,
   SOUND_PRELOAD_LIMIT_MS
 } from './config'
-import type { RgPlayInstrument, SoundLoadProgress } from './types'
+import type { RgPlayInstrument, RgShareOption, SoundLoadProgress } from './types'
 import { preloadSongSounds, songFieldLabel } from './strudelPreload'
+import { readShareQuery } from './shareLink'
+import { useShareLink } from './useShareLink'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
 import { buildLiveSongCode, buildStrudelChart, listStrudelTracks } from './strudelSong'
 import { strudelSongNotes } from './strudelNotesCache'
@@ -78,9 +81,12 @@ const emit = defineEmits<{
 }>()
 
 const store = useRhythmGameStore()
+const linked = readShareQuery(useRoute().query)
 const selectedTrackIndex = ref(0)
 /** Leaves the picked channel of a Strudel song unheard in the round. */
-const isChannelMuted = ref(false)
+const isChannelMuted = ref(linked.isChannelMuted ?? false)
+/** The channel a shared link asks for, until its song has opened. */
+let linkedChannel = linked.channel
 // The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
 const StrudelBassTab = defineAsyncComponent(() =>
   import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
@@ -285,6 +291,17 @@ const guestFields = computed((): LobbyConfigField[] => [
 
 const configFields = computed(() => (isGuest.value ? guestFields.value : hostFields.value))
 
+const { markPicked, forgetPicked } = useShareLink(() => ({
+  // A guest's song is the host's, and may be one only the host has.
+  song: isGuest.value ? undefined : String(songField.value.value),
+  difficulty: props.difficulty,
+  playInstrument: props.playInstrument,
+  holdNotes: props.holdNotes,
+  learningMode: props.learningMode,
+  channel: availableTracks.value.find((track) => track.index === selectedTrackIndex.value)?.name,
+  isChannelMuted: isChannelMuted.value
+}))
+
 const emitStrudelSong = (difficulty: RgDifficulty): void => {
   const song = strudelSongs.value.find((candidate) => candidate.id === selectedStrudelId.value)
   // A guest's own song, picked before joining, must not replace the host's.
@@ -319,9 +336,11 @@ const findPlayedTrack = <Track extends { name: string }>(
 const chooseOpeningTrack = (
   tracks: MidiTrackInfo[],
   instrumentFlag: string | null,
-  playInstrument: RgPlayInstrument
+  playInstrument: RgPlayInstrument,
+  channel: string | undefined
 ): { trackIndex: number; instrument: RgInstrument | null } => {
-  const playedTrack = findPlayedTrack(tracks, playInstrument)
+  const playedTrack =
+    tracks.find((track) => track.name === channel) ?? findPlayedTrack(tracks, playInstrument)
   return playedTrack === undefined
     ? {
         trackIndex: findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index,
@@ -358,10 +377,14 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     const { trackIndex, instrument: gameInstrument } = chooseOpeningTrack(
       tracks,
       instrumentFlag,
-      props.playInstrument
+      props.playInstrument,
+      linkedChannel
     )
     selectedTrackIndex.value = trackIndex
-    if (gameInstrument !== null) announceInstrument(gameInstrument)
+    // A link that names the instrument keeps it, whatever the channel it opens on.
+    const keepsInstrument = linkedChannel !== undefined && linked.playInstrument !== undefined
+    linkedChannel = undefined
+    if (gameInstrument !== null) announceInstrument(gameInstrument, keepsInstrument)
     emitStrudelSong(props.difficulty)
     await loadSongSounds(song.code, isStillPicked)
   } catch {
@@ -394,9 +417,9 @@ const pickDifficulty = (difficultyValue: string): void => {
 }
 
 // A bass channel means the player has a bass in hand, unless they already said what they play.
-const announceInstrument = (instrument: RgInstrument): void => {
+const announceInstrument = (instrument: RgInstrument, keepsInstrument = false): void => {
   emit('instrumentPicked', instrument)
-  if (instrument === 'bass' && props.playInstrument === 'keys') {
+  if (!keepsInstrument && instrument === 'bass' && props.playInstrument === 'keys') {
     emit('update:playInstrument', 'bass')
   }
 }
@@ -436,7 +459,27 @@ const pickMode = (modeValue: string): void => {
   if (picked !== undefined) store.multiplayerMode = picked.id
 }
 
+const SHARE_OPTIONS: Partial<Record<string, RgShareOption>> = {
+  song: 'song',
+  difficulty: 'difficulty',
+  holdNotes: 'holdNotes',
+  learningMode: 'learningMode',
+  playInstrument: 'playInstrument',
+  track: 'channel',
+  muteChannel: 'isChannelMuted'
+}
+
+const shareChoice = (key: string): void => {
+  const option = SHARE_OPTIONS[key]
+  if (option !== undefined) markPicked(option)
+  // Another song has its own channels.
+  if (option !== 'song') return
+  linkedChannel = undefined
+  forgetPicked('channel')
+}
+
 const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
+  shareChoice(key)
   if (key === 'mode') pickMode(String(value))
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))

@@ -244,6 +244,17 @@ export const PLAY_INSTRUMENTS = [
   { id: 'guitar', label: 'Guitar' }
 ] as const
 
+/** The address query key of each start page option a shared link can carry. */
+export const SHARE_QUERY_KEYS = {
+  song: 'song',
+  difficulty: 'speed',
+  playInstrument: 'instrument',
+  holdNotes: 'hold',
+  learningMode: 'learning',
+  channel: 'channel',
+  isChannelMuted: 'mute'
+} as const
+
 export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
 
 /** Where songs pasted with the old Songs tab were kept, before the Strudel editor held them. */
