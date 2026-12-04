@@ -8,6 +8,7 @@ import {
   COMBO_THRESHOLDS,
   COMBO_MULTIPLIERS,
   INSTRUMENT_PRESETS,
+  CHORD_WINDOW_MS,
   type HitResult,
   type RgInstrument,
   type RgLane,
@@ -154,14 +155,25 @@ export const findExpiredNotes = (notes: RhythmNote[], currentMs: number): number
     return accumulator
   }, [])
 
+// The input hears one pitch at a time, so a chord could never be scored: its lowest note stands
+// for it.
+const keepLowestOfChords = (notes: RhythmNote[]): RhythmNote[] =>
+  notes.reduce<RhythmNote[]>((kept, note) => {
+    const previous = kept.at(-1)
+    if (previous === undefined || note.time - previous.time > CHORD_WINDOW_MS)
+      return [...kept, note]
+    return note.midiNote < previous.midiNote ? [...kept.slice(0, -1), note] : kept
+  }, [])
+
 /**
- * Turns a chart into a string chart: a lane per string, each note with the fret it is played at.
+ * Turns a chart into a string chart: a lane per string, one note at a time, each with the fret it
+ * is played at.
  * @param notes - The chart, with lanes from its pitch range
  * @param instrument - The strings the chart is laid out on. Default `bass`
- * @returns The same notes on their strings
+ * @returns The playable notes on their strings
  */
 export const assignStrings = (notes: RhythmNote[], instrument: Instrument = 'bass'): RhythmNote[] =>
-  notes.map((note) => {
+  keepLowestOfChords(notes).map((note) => {
     const { stringIndex, fret } = stringPositionForNote(note.midiNote, instrument)
     return { ...note, lane: stringIndex as RgLane, fret }
   })

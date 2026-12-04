@@ -13,6 +13,8 @@ import type {
 export const LANES = 4
 export const HIT_WINDOW_PERFECT_MS = 50
 export const HIT_WINDOW_GOOD_MS = 120
+/** Notes of a string chart this close together count as one chord, of which one is charted. */
+export const CHORD_WINDOW_MS = 30
 export const NOTE_SPEED_PX_PER_MS = 0.35
 export const HIT_ZONE_RATIO = 0.82
 export const NOTE_HEIGHT = 28

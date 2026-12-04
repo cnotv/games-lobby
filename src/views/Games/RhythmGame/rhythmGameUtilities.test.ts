@@ -302,3 +302,17 @@ describe('guitar chart', () => {
     expect(found).toBe(index)
   })
 })
+
+describe('one note at a time on strings', () => {
+  it.each(['bass', 'guitar'] as const)('keeps only the lowest note of a %s chord', (instrument) => {
+    const notes = [
+      { lane: 0 as const, midiNote: 50, time: 1000 },
+      { lane: 0 as const, midiNote: 43, time: 1010 },
+      { lane: 0 as const, midiNote: 45, time: 1500 }
+    ]
+
+    const strings = assignStrings(notes, instrument)
+
+    expect(strings.map(({ midiNote }) => midiNote)).toEqual([43, 45])
+  })
+})
