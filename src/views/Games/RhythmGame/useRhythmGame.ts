@@ -68,6 +68,8 @@ export type GameDeps = {
   instrument: RgInstrument
   /** Draws a piano keyboard, each note falling onto its own key, instead of the four lanes. */
   isPianoView?: boolean
+  /** Leaves the notes and lane keys blank, where there is no keyboard to name. */
+  areLettersHidden?: boolean
   startAt: number
   customNotes?: RhythmNote[] | null
   backgroundNotes?: ScheduledNote[] | null
@@ -409,6 +411,16 @@ type RoundMoment = DrawContext & {
   heldKeys: Set<number>
 }
 
+/**
+ * What each of the four lane keys is called.
+ * @param deps - The round's instrument and letter choice
+ * @returns One label per lane, empty when letters are hidden
+ */
+export const readLaneLabels = (deps: GameDeps): readonly string[] => {
+  if (deps.areLettersHidden) return Array.from({ length: LANES }, () => '')
+  return deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS
+}
+
 // Draws one frame in the round's view and returns the particles still alive.
 const drawRound = (
   canvas: HTMLCanvasElement,
@@ -417,7 +429,7 @@ const drawRound = (
 ): Particle[] => {
   const { currentMs, dt, particles, range, heldKeys, ...context } = moment
   if (!deps.isPianoView) {
-    const laneLabels = deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS
+    const laneLabels = readLaneLabels(deps)
     return drawFrame(canvas, currentMs, dt, { ...context, laneLabels }, particles)
   }
   const { notes, combo, laneFlashes } = context
@@ -428,9 +440,17 @@ const drawRound = (
   return particles
 }
 
-const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] => {
+/**
+ * The chart laid out for the round's view; a bass chart's frets are dropped with the letters.
+ * @param notes - The song's chart
+ * @param deps - The round's view, instrument and letter choice
+ * @returns The notes in their lanes
+ */
+export const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] => {
   if (deps.isPianoView) return assignPianoKeys(notes)
-  return deps.instrument === 'bass' ? assignBassStrings(notes) : notes
+  if (deps.instrument !== 'bass') return notes
+  const strung = assignBassStrings(notes)
+  return deps.areLettersHidden ? strung.map(({ fret: _fret, ...note }) => note) : strung
 }
 
 const applyMissFeedback = (

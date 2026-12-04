@@ -1,7 +1,13 @@
 import { ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { midiNoteToFreq } from '@webgamekit/audio'
-import { buildSongNotes, readMutedSounds, isLearningRound } from './useRhythmGame'
+import {
+  buildSongNotes,
+  readMutedSounds,
+  isLearningRound,
+  arrangeChart,
+  readLaneLabels
+} from './useRhythmGame'
 import type { GameDeps } from './useRhythmGame'
 
 const chart = [
@@ -156,5 +162,25 @@ describe('buildSongNotes', () => {
       midiNoteToFreq(60) * 0.5 * 0.5,
       midiNoteToFreq(64) * 0.5 * 0.5
     ])
+  })
+})
+
+describe('lane letters', () => {
+  it.each([
+    { instrument: 'piano' as const, areLettersHidden: false, expected: ['D', 'F', 'J', 'K'] },
+    { instrument: 'bass' as const, areLettersHidden: false, expected: ['E', 'A', 'D', 'G'] },
+    { instrument: 'piano' as const, areLettersHidden: true, expected: ['', '', '', ''] },
+    { instrument: 'bass' as const, areLettersHidden: true, expected: ['', '', '', ''] }
+  ])('labels $instrument lanes, hidden $areLettersHidden', ({ expected, ...overrides }) => {
+    expect(readLaneLabels(makeDeps(overrides))).toEqual(expected)
+  })
+
+  it('puts fret numbers on bass notes only while letters show', () => {
+    const shown = arrangeChart(chart, makeDeps())
+    const hidden = arrangeChart(chart, makeDeps({ areLettersHidden: true }))
+
+    expect(shown.every((note) => note.fret !== undefined)).toBe(true)
+    expect(hidden.every((note) => note.fret === undefined)).toBe(true)
+    expect(hidden.map((note) => note.lane)).toEqual(shown.map((note) => note.lane))
   })
 })
