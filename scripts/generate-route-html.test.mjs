@@ -14,6 +14,7 @@ const INDEX_HTML = `<!doctype html><html><head>
 <title>cnotv games</title>
 <meta property="og:title" content="cnotv games" />
 <meta property="og:image" content="" />
+<link rel="canonical" href="https://games.cnotv.xyz/" />
 </head><body></body></html>`
 
 const dist = mkdtempSync(join(tmpdir(), 'route-html-'))
@@ -32,13 +33,13 @@ afterAll(() => {
 describe('generate-route-html', () => {
   it('writes the route page as a folder index, served for /route/', () => {
     const html = readFileSync(join(dist, 'games/Pictionary/index.html'), 'utf8')
-    expect(html).toContain('<meta property="og:title" content="Pictionary"')
+    expect(html).toContain('<meta property="og:title" content="Pictionary | cnotv games"')
   })
 
   // vite preview (production) only resolves /route to route.html, never route/index.html
   it('writes the route page as a sibling .html, served for /route without a trailing slash', () => {
     const html = readFileSync(join(dist, 'games/Pictionary.html'), 'utf8')
-    expect(html).toContain('<meta property="og:title" content="Pictionary"')
+    expect(html).toContain('<meta property="og:title" content="Pictionary | cnotv games"')
   })
 
   it("points og:image at the route's own capture when it exists", () => {
@@ -46,6 +47,14 @@ describe('generate-route-html', () => {
     expect(html).toContain(
       '<meta property="og:image" content="https://games.cnotv.xyz/og/games/Pictionary.jpg"'
     )
+  })
+
+  it.each([
+    ['games/Pictionary.html', 'https://games.cnotv.xyz/games/Pictionary'],
+    ['games/Lobby.html', 'https://games.cnotv.xyz/']
+  ])('names its own canonical address in %s', (file, address) => {
+    const html = readFileSync(join(dist, file), 'utf8')
+    expect(html).toContain(`<link rel="canonical" href="${address}" />`)
   })
 
   it('falls back to the lobby capture when the route has none', () => {

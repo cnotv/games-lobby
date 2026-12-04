@@ -7,7 +7,7 @@ import { createRoomId, useRoomIdInUrl } from './useRoomId'
 const openRoom = async (address: string, roomId: string, isPrivate: boolean) => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/', component: { render: () => null } }]
+    routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }]
   })
   await router.push(address)
   const privacy = ref(isPrivate)
@@ -26,12 +26,16 @@ describe('useRoomIdInUrl', () => {
   it('drops an ID made up here while the room is private, and shows it once it opens', async () => {
     const roomId = createRoomId()
 
-    const { router, privacy } = await openRoom(`/?game=Squares&room=${roomId}`, roomId, true)
-    expect(router.currentRoute.value.query).toEqual({ game: 'Squares' })
+    const { router, privacy } = await openRoom(
+      `/games/SquaresMultiplayer?room=${roomId}`,
+      roomId,
+      true
+    )
+    expect(router.currentRoute.value.query).toEqual({})
 
     privacy.value = false
     await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ game: 'Squares', room: roomId })
+    expect(router.currentRoute.value.query).toEqual({ room: roomId })
   })
 
   it('keeps an ID that came from a link, private or not', async () => {

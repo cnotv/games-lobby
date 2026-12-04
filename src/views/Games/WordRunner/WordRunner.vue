@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import '@/assets/styles/lobby-ui.scss'
-import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import {
   loadProfile,
   randomPick,
@@ -36,9 +35,6 @@ import WordRunnerLobby from './wizard/WordRunnerLobby.vue'
 import WordRunnerRules from './wizard/WordRunnerRules.vue'
 import WordRunnerRace from './game/WordRunnerRace.vue'
 import type { RemoteRival, SteeringMode } from './types'
-
-const FONT_KEY = 'word-runner-font'
-const LOBBY_UI_FONT = 'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap'
 
 const store = useWordRunnerStore()
 useGameAudio('wordRunner', () => store.phase, { race: 'start' })
@@ -207,12 +203,10 @@ const sidebarPlayers = computed((): MultiplayerPlayer[] =>
 onMounted(() => {
   store.reset()
   session.init()
-  loadGoogleFont(LOBBY_UI_FONT, FONT_KEY)
 })
 
 onUnmounted(() => {
   clearTimeout(readyTimer)
-  removeGoogleFont(FONT_KEY)
 })
 </script>
 

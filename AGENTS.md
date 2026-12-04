@@ -101,7 +101,7 @@ in the matching `.claude/rules/` file. A PR body links to those homes.
 ## Project facts
 
 - **Dev server:** `pnpm dev --port 5317 --strictPort`, served at `http://localhost:5317`
-- **Routes:** `/` is the lobby (`?game=<Game>&room=<id>` opens a game); each game also has `/games/<Game>`
+- **Routes:** `/` is the lobby; each game opens inside it at `/games/<Game>`, with `?room=<id>` to join a room
 - **Checks:** `pnpm lint`, `pnpm lint:css`, `pnpm test:unit`, `pnpm build`; **Security:** `pnpm audit --prod`, no threat model
 - **Dead code:** `npx knip` (entry points in `knip.json`, including each game's route view); tests are outside its project, so check a file or dependency against the tests before removing it
 - **Deploy:** a push to `main` builds `ghcr.io/cnotv/games-lobby` and runs it on the Hetzner host, port 3003

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { ChevronLeft } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
@@ -17,16 +17,12 @@ const emit = defineEmits<{
   backToWizard: []
 }>()
 
-const route = useRoute()
 const router = useRouter()
-const fromLobby = computed(() => !!route.query.game)
 const confirmOpen = ref(false)
 const backLabel = computed(() =>
   props.phase && props.phase !== 'lobby' ? 'Back to the game start' : 'Back to the lobby'
 )
 
-// Embedded in the Lobby view: clearing the query returns to it. Standalone
-// route: navigate to the Lobby view, so every game always has a way back.
 const navigateBack = (): void => {
   confirmOpen.value = false
   // Inside a game the button steps back to the game's own start screen; only
@@ -35,11 +31,7 @@ const navigateBack = (): void => {
     emit('backToWizard')
     return
   }
-  if (fromLobby.value) {
-    router.replace({ query: {} })
-    return
-  }
-  router.push('/games/Lobby')
+  router.replace('/')
 }
 
 // Mid-game (any phase but the lobby wizard) leaving is destructive, so the
@@ -53,7 +45,7 @@ const handleBack = (): void => {
 }
 
 useMenuNavigation((action) => {
-  if (action === 'cancel' && fromLobby.value) handleBack()
+  if (action === 'cancel') handleBack()
 })
 </script>
 
@@ -69,7 +61,7 @@ useMenuNavigation((action) => {
       <ChevronLeft aria-hidden="true" />
     </LobbyUIButton>
     <GameSoundToggles />
-    <div v-if="!fromLobby && roomId" class="game-header__room">
+    <div v-if="roomId" class="game-header__room">
       <span class="game-header__room-label">Room:</span>
       <code class="game-header__room-id">{{ roomId.slice(0, 8) }}</code>
       <LobbyUIButton variant="primary" @click="emit('copyLink')">Copy link</LobbyUIButton>

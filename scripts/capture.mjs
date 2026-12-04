@@ -91,7 +91,7 @@ const main = async () => {
   }
 
   // WebGL in headless Chromium runs on SwiftShader, which recent versions only allow when asked
-  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--mute-audio'] })
   // One route at a time: parallel WebGL pages starve each other and capture half-loaded scenes
   await routes.reduce(async (previous, route) => {
     await previous

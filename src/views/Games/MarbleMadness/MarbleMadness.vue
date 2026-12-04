@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import '@/assets/styles/game-ui.scss'
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
-import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import * as THREE from 'three'
 import { storeToRefs } from 'pinia'
 import { useMarbleMadnessStore } from '@/stores/marbleMadness'
@@ -235,19 +234,9 @@ const handleRestart = (): void => {
   }
 }
 
-const MM_FONT_KEY = 'mm-font'
-
 onMounted(() => {
   store.reset()
   session.init()
-  loadGoogleFont(
-    'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap',
-    MM_FONT_KEY
-  )
-})
-
-onUnmounted(() => {
-  removeGoogleFont(MM_FONT_KEY)
 })
 </script>
 

@@ -37,6 +37,7 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
     <LobbyUIPrivateToggle
       v-if="field.type === 'checkbox'"
       :model-value="field.value"
+      :label="field.label"
       @update:model-value="emit('change', field.key, $event)"
     />
     <LobbyUIOptionSlider
@@ -52,6 +53,7 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
       v-else
       class="lui-field__control lui-field__control--number"
       type="number"
+      :aria-label="field.label"
       :value="field.value"
       :min="field.min"
       :max="field.max"

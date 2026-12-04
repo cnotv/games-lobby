@@ -209,7 +209,7 @@ onMounted(() => {
         </LobbyUIWizardForm>
 
         <LobbyUIRow label="Private" inline>
-          <LobbyUIPrivateToggle v-model="isPrivate" />
+          <LobbyUIPrivateToggle v-model="isPrivate" label="Private" />
         </LobbyUIRow>
 
         <LobbyUIWizardMatchmaking

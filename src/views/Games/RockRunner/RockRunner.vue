@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import * as THREE from 'three'
-import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useRockRunnerStore } from '@/stores/rockRunner'
@@ -279,8 +278,6 @@ watch(phase, async (newPhase, oldPhase) => {
   }
 })
 
-const RR_FONT_KEY = 'rr-font'
-
 const soundPanel = useSoundPanelStore()
 const soundRouteName = String(useRoute().name ?? 'RockRunner')
 soundPanel.register(soundRouteName, ROCK_RUNNER_SOUND_SLOTS, audio.replaceSound)
@@ -302,14 +299,6 @@ onUnmounted(() => {
 onMounted(() => {
   store.reset()
   session.init()
-  loadGoogleFont(
-    'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap',
-    RR_FONT_KEY
-  )
-})
-
-onUnmounted(() => {
-  removeGoogleFont(RR_FONT_KEY)
 })
 </script>
 

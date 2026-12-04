@@ -4,6 +4,7 @@ import { ROOT, discoverRoutes, ogImage, DEFAULT_OG_IMAGE } from './routes.mjs'
 
 const DIST = process.env.DIST_DIR || join(ROOT, 'dist')
 const SITE_URL = process.env.SITE_URL || 'https://games.cnotv.xyz'
+const SITE_NAME = 'cnotv games'
 const DEFAULT_DESCRIPTION =
   'Multiplayer browser games: drawing, word, puzzle, marble and rhythm games you play with friends, no sign-up.'
 
@@ -12,6 +13,7 @@ const viewsMeta = JSON.parse(readFileSync(join(ROOT, 'src/config/viewsMeta.json'
 const injectMeta = (html, { title, description, url, image }) => {
   return html
     .replace(/(<title>)[^<]*(<\/title>)/, `$1${title}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${url}"`)
     .replace(/(<meta name="description" content=")[^"]*"/, `$1${description}"`)
     .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${title}"`)
     .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${description}"`)
@@ -35,8 +37,10 @@ const run = () => {
     const description = meta?.description || DEFAULT_DESCRIPTION
     const capture = existsSync(join(DIST, ogImage(path))) ? ogImage(path) : DEFAULT_OG_IMAGE
     const image = `${SITE_URL}${meta?.image || capture}`
-    const url = `${SITE_URL}${path}`
-    const html = injectMeta(indexHtml, { title: name, description, url, image })
+    // The lobby lives at the root; /games/Lobby only redirects there
+    const url = `${SITE_URL}${name === 'Lobby' ? '/' : path}`
+    const title = `${name} | ${SITE_NAME}`
+    const html = injectMeta(indexHtml, { title, description, url, image })
     const outDirectory = join(DIST, path)
     mkdirSync(outDirectory, { recursive: true })
     writeFileSync(join(outDirectory, 'index.html'), html)

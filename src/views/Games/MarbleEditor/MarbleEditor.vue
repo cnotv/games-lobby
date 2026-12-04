@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import * as THREE from 'three'
-import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import { storeToRefs } from 'pinia'
 import { useMarbleEditorStore } from '@/stores/marbleEditor'
 import { useRoomId } from '@/composables/useRoomId'
@@ -416,15 +415,9 @@ watch(phase, async (newPhase, oldPhase) => {
   }
 })
 
-const ME_FONT_KEY = 'me-font'
-
 onMounted(async () => {
   store.reset()
   session.init()
-  loadGoogleFont(
-    'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap',
-    ME_FONT_KEY
-  )
   registerViewConfig(
     route.name as string,
     testConfig,
@@ -437,7 +430,6 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  removeGoogleFont(ME_FONT_KEY)
   unregisterViewConfig(route.name as string)
 })
 </script>
