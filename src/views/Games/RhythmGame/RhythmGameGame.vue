@@ -6,6 +6,7 @@ import { useMidiPianoController } from './useMidiPianoController'
 import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
+import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
 import '@/assets/styles/lobby-ui.scss'
 import {
   LANES,
@@ -55,6 +56,7 @@ const bassPlayback = readRhythmBassPlayback(props.playInstrument === 'bass')
 
 const game = useRhythmGame({
   isPianoView,
+  areLettersHidden: props.playInstrument === 'keys' && isTouchScreen(),
   canvas,
   song: props.song,
   difficulty: props.difficulty,
