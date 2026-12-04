@@ -1,0 +1,15 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 345c62f69fe8f3089565d18ad96d33623dc458bb..7adfec68779c97216aea87afb7ad59c3f151b3a6 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -2970,7 +2970,9 @@ function ff(t, e, n = 0.05, s = 0.1, r = 0.1, o = globalThis.setInterval, i = gl
+   };
+   return { setDuration: g, start: O, stop: () => {
+     u = 0, p = 0, A();
+-  }, pause: () => A(), duration: n, interval: s, getPhase: () => p, minLatency: y };
++  }, pause: () => {
++    p = 0, A();
++  }, duration: n, interval: s, getPhase: () => p, minLatency: y };
+ }
+ class hf {
+   constructor({

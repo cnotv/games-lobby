@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
@@ -8,6 +8,8 @@ import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { readLaneCount } from './stringInstrument'
 import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
+import { Pause, Play } from 'lucide-vue-next'
+import { LobbyUIIconButton } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import {
   type RgLane,
@@ -38,11 +40,13 @@ const props = defineProps<{
   songName?: string
   opponentName?: string
   opponentScore?: number
+  isPaused: boolean
 }>()
 
 const emit = defineEmits<{
   scoreUpdate: [data: RgScore]
   songEnd: []
+  togglePause: []
 }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -120,6 +124,14 @@ const playedNotePosition = computed(() => {
   const key = buildPianoKeys(game.pianoRange.value, 1).find(({ midi }) => midi === shownKey)
   return key ? key.x + key.width / 2 : 0
 })
+
+watch(
+  () => props.isPaused,
+  (isPaused) => (isPaused ? game.pause() : void game.resume())
+)
+
+// Nothing to pause until the countdown is over and the song is loaded.
+const canPause = computed(() => countdownValue.value === null && game.songDurationMs.value > 0)
 
 const midiPianoNotice = computed(() => MIDI_PIANO_NOTICES[midiPiano.status.value] ?? null)
 
@@ -226,6 +238,14 @@ onUnmounted(() => {
         <span class="rg-game__label">{{ opponentName }}</span>
         <span class="rg-game__value">{{ (opponentScore ?? 0).toLocaleString() }}</span>
       </div>
+      <LobbyUIIconButton
+        size="sm"
+        :disabled="!canPause"
+        :aria-label="isPaused ? 'Resume' : 'Pause'"
+        @click="emit('togglePause')"
+      >
+        <component :is="isPaused ? Play : Pause" aria-hidden="true" />
+      </LobbyUIIconButton>
     </div>
 
     <div v-if="game.songDurationMs.value > 0" class="rg-game__progress">
@@ -250,6 +270,7 @@ onUnmounted(() => {
           {{ countdownValue === 0 ? 'GO!' : countdownValue }}
         </div>
       </Transition>
+      <div v-if="isPaused" class="rg-game__paused" role="status">Paused</div>
       <div
         v-if="playedNote"
         :key="`note-${playedNote.key}`"
@@ -383,6 +404,20 @@ onUnmounted(() => {
   text-shadow: 0 0 40px var(--game-accent, #00e5ff);
   pointer-events: none;
   z-index: 10;
+}
+
+.rg-game__paused {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 60%);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-medium);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  z-index: 11;
 }
 
 .rg-countdown-enter-active,
