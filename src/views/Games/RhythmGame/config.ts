@@ -126,6 +126,12 @@ export const RHYTHM_GUITAR_SYNTH_SOUND = 'gm_electric_guitar_clean'
 export const RHYTHM_BASS_SYNTH_PERCENT = 100
 export const RHYTHM_BASS_MONITOR_PERCENT = 0
 
+/** Monitor's volume once the played channel is muted, leaving it to the player to be heard. */
+export const RHYTHM_BASS_MUTED_CHANNEL_MONITOR_PERCENT = 100
+
+/** Where the Strudel editor's Bass tab keeps Monitor's volume; the package does not export the key. */
+export const BASS_MONITOR_VOLUME_STORAGE_KEY = 'strudel-editor-bass-monitor-volume'
+
 export const INSTRUMENT_PRESETS: Record<RgInstrument, InstrumentPreset> = {
   piano: {
     waveType: 'triangle',
