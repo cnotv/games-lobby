@@ -7,6 +7,7 @@ import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { readLaneCount } from './stringInstrument'
+import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
 import '@/assets/styles/lobby-ui.scss'
 import {
   type RgLane,
@@ -60,6 +61,7 @@ const laneCount = readLaneCount({ instrument: props.instrument, isGuitarPlayed }
 const game = useRhythmGame({
   isPianoView,
   isGuitarPlayed,
+  areLettersHidden: props.playInstrument === 'keys' && isTouchScreen(),
   canvas,
   song: props.song,
   difficulty: props.difficulty,

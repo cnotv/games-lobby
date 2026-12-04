@@ -1,17 +1,14 @@
 import type { SoundLoadProgress } from './types'
 
 /**
- * The Song row's label, which says what a pick is still waiting for.
+ * The Song row's label, which counts the sounds a pick is still waiting for. It stays as short as
+ * "Song", so the label column keeps its width and the slider beside it does not move.
  * @param isLoading - Whether the picked song is not ready yet
  * @param sounds - How many of its sounds are in, once its notes are read
  * @returns The label
  */
-export const songFieldLabel = (isLoading: boolean, sounds: SoundLoadProgress | null): string => {
-  if (!isLoading) return 'Song'
-  return sounds === null
-    ? 'Song (reading notes)'
-    : `Song (loading sounds ${sounds.loaded}/${sounds.total})`
-}
+export const songFieldLabel = (isLoading: boolean, sounds: SoundLoadProgress | null): string =>
+  isLoading && sounds !== null ? `${sounds.loaded}/${sounds.total}` : 'Song'
 
 /**
  * Waits for a song's sounds, but never for good: a slow or broken download must not lock the

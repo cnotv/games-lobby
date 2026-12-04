@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LoaderCircle } from 'lucide-vue-next'
+import { Music } from 'lucide-vue-next'
 
 defineProps<{
   label?: string
   /** Keeps the label and a short control side by side on a narrow screen instead of stacking. */
   inline?: boolean
-  /** Spins an icon beside the label. */
+  /** Blinks a note beside the label. */
   busy?: boolean
 }>()
 </script>
@@ -15,7 +15,7 @@ defineProps<{
     <slot name="label">
       <span v-if="label" class="lui-row__label">
         {{ label }}
-        <LoaderCircle v-if="busy" class="lui-row__spinner" aria-hidden="true" />
+        <Music v-if="busy" class="lui-row__loader" aria-hidden="true" />
       </span>
     </slot>
     <div class="lui-row__control">
@@ -53,18 +53,21 @@ defineProps<{
   min-width: 0;
 }
 
-.lui-row__spinner {
+.lui-row__loader {
   display: inline-block;
   width: 1.2em;
   height: 1.2em;
   vertical-align: text-bottom;
   filter: var(--lui-icon-shadow);
-  animation: lui-row-spin 1s linear infinite;
+  opacity: 0;
+
+  /* A quick load is over before the delay, so the note does not flash. */
+  animation: lui-row-blink 1s ease-in-out 0.8s infinite;
 }
 
-@keyframes lui-row-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes lui-row-blink {
+  50% {
+    opacity: 1;
   }
 }
 
