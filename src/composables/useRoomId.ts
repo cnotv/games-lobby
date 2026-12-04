@@ -38,13 +38,12 @@ export const useRoomIdInUrl = (isPrivate: Ref<boolean>, getRoomId: () => string)
   const route = useRoute()
   const router = useRouter()
   const { path } = route
-  const { game } = route.query
 
   watch(
     [isPrivate, () => route.query.room],
     ([isHidden, urlRoomId]) => {
       // The player is on the way elsewhere, whose address is not ours to write.
-      if (route.path !== path || route.query.game !== game) return
+      if (route.path !== path) return
       const { room, ...otherQuery } = route.query
       if (!isHidden && !urlRoomId) router.replace({ query: { ...otherQuery, room: getRoomId() } })
       if (isHidden && readOwnRoomIds().includes(String(room))) router.replace({ query: otherQuery })

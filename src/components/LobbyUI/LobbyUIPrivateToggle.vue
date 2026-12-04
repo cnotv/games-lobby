@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ modelValue: boolean }>()
+defineProps<{ modelValue: boolean; label?: string }>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -15,6 +15,7 @@ const handleChange = (event: Event): void => {
     <input
       type="checkbox"
       class="lui-private__native"
+      :aria-label="label"
       :checked="modelValue"
       @change="handleChange"
     />

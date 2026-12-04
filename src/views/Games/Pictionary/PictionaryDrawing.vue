@@ -80,13 +80,14 @@ defineExpose({
   align-items: stretch;
   min-width: 0;
   min-height: 0;
-  max-width: 100%;
+
+  /* Without a width the guesser, who has no tools row, gets a canvas as narrow as the banner */
+  width: min(100%, 600px);
   overflow: hidden;
 
   --canvas-editor-flex: 1;
   --canvas-editor-min-height: 0;
   --canvas-editor-overflow: hidden;
-  --canvas-flex-grow: 0;
   --canvas-border: 3px solid var(--game-border);
   --canvas-radius: 1.25rem;
   --canvas-shadow: 3px 3px 0 var(--game-border);

@@ -33,6 +33,8 @@ export const updatePageMeta = (meta: PageMeta): void => {
     url = window.location.href
   } = meta
 
+  document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
+
   setMeta('meta[name="description"]', 'content', description)
 
   setMeta('meta[property="og:title"]', 'content', title)

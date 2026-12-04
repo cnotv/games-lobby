@@ -20,25 +20,10 @@ backgrounds or borders around groups, `--lui-font` with white fills and the laye
 icon buttons with tiny key hints rather than labelled button rows. Straight borders use the
 hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` images.
 
-- **Bring the stylesheet and the font**: any view or component rendering a `LobbyUI*` component
-  needs **both**, and neither comes for free:
-
-  ```ts
-  import '@/assets/styles/lobby-ui.scss'
-  import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
-
-  const LOBBY_UI_FONT = 'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap'
-  const FONT_KEY = '<view-name>-font'
-
-  onMounted(() => loadGoogleFont(LOBBY_UI_FONT, FONT_KEY))
-  onUnmounted(() => removeGoogleFont(FONT_KEY))
-  ```
-
-  The kit components carry no stylesheet of their own, and the stylesheet only _names_
-  `Darumadrop One` — nothing fetches it. Miss either half and the overlay silently falls back to
-  `Arial Black`, which looks merely plain rather than broken, so it survives review. An empty
-  `document.fonts` while `--lui-font` reads correctly is the signature of the missing
-  `loadGoogleFont`.
+- **Bring the stylesheet**: any view or component rendering a `LobbyUI*` component imports
+  `@/assets/styles/lobby-ui.scss`; the kit components carry no stylesheet of their own. The font,
+  `Darumadrop One`, is bundled from Fontsource in `src/main.ts`. Never load a font from Google or
+  any other third party host.
 
 - **Yes or no options are checkboxes**: a lobby option that is on or off is a `LobbyConfigField`
   of `type: 'checkbox'`, drawn like the Private toggle. Never a select with On and Off options.
@@ -103,8 +88,8 @@ Every one is a transparent overlay, never a solid panel. Reference: `MarbleMadne
 ## Game structure
 
 Every game works in both solo and multiplayer unless the issue says otherwise, and auto-starts
-in solo when only one player is present. Every game works both as a direct route
-(`/games/<name>`) and embedded in the Lobby — never assume a parent context.
+in solo when only one player is present. Every game opens at `/games/<name>`, rendered inside
+the Lobby.
 
 Use the shared pieces rather than a per-game copy:
 

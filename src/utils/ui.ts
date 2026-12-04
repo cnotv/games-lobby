@@ -55,33 +55,4 @@ const disableZoomPrevention = (
   }
 }
 
-/**
- * Load Google Fonts for this route only
- * @param url The stylesheet URL.
- * @param id The id to give the link, to remove it later.
- * @returns Resolves once the stylesheet has loaded or failed, not once the font file arrived.
- */
-const loadGoogleFont = (url: string, id: string): Promise<void> =>
-  new Promise((resolve) => {
-    const link = document.createElement('link')
-    link.href = url
-    link.rel = 'stylesheet'
-    link.id = id
-    link.onload = () => resolve()
-    // A blocked or offline font must not leave the page waiting: the fallback font shows.
-    link.onerror = () => resolve()
-    document.head.appendChild(link)
-  })
-
-/**
- * Remove Google Font from the document
- * @param id The id the link was given.
- */
-const removeGoogleFont = (id: string) => {
-  const existingLink = document.getElementById(id)
-  if (existingLink) {
-    document.head.removeChild(existingLink)
-  }
-}
-
-export { enableZoomPrevention, disableZoomPrevention, loadGoogleFont, removeGoogleFont }
+export { enableZoomPrevention, disableZoomPrevention }

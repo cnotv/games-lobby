@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch, provide, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, provide, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -20,7 +20,6 @@ import {
   NAME_ADJECTIVES,
   NAME_ANIMALS
 } from '@/utils/playerProfile'
-import { loadGoogleFont, removeGoogleFont } from '@/utils/ui'
 import { useLobbySession } from './useLobbySession'
 import { createRoomId } from '@/composables/useRoomId'
 import { useSquaresMultiplayerStore } from '@/stores/squaresMultiplayer'
@@ -39,22 +38,15 @@ import { useLobbyStore } from '@/stores/lobby'
 import type { GameType, LobbyRoom } from '@/types/lobby'
 import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS, EXPERIMENTAL_GAMES } from './constants'
 
-const FONT_KEY = 'lobby-font'
-const FONT_URL = 'https://fonts.googleapis.com/css2?family=Darumadrop+One&display=swap'
 const FONT_FACE = '1em "Darumadrop One"'
 const FONT_TIMEOUT_MS = 3000
 
 const fontReady = ref(false)
 
-const loadFontFace = async (): Promise<void> => {
-  await loadGoogleFont(FONT_URL, FONT_KEY)
-  await document.fonts.load(FONT_FACE).catch(() => [])
-}
-
-// The timeout covers the stylesheet request too: a stalled font host must not keep the page blank.
+// The timeout keeps a stalled font request from leaving the page blank.
 const loadLobbyFont = async (): Promise<void> => {
   await Promise.race([
-    loadFontFace(),
+    document.fonts.load(FONT_FACE).catch(() => []),
     new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT_MS))
   ])
   fontReady.value = true
@@ -105,7 +97,7 @@ const pickableGames = computed(() =>
   GAME_TYPES.filter((game) => showExperimental.value || !EXPERIMENTAL_GAMES.includes(game))
 )
 const screenshotUrl = (game: GameType): string => `${import.meta.env.BASE_URL}og/games/${game}.jpg`
-const activeGame = computed(() => route.query.game as GameType | undefined)
+const activeGame = computed(() => GAME_TYPES.find((game) => game === route.meta.game))
 const activeComponent = computed(() =>
   activeGame.value ? GAME_COMPONENTS[activeGame.value] : null
 )
@@ -149,10 +141,6 @@ onMounted(() => {
   loadLobbyFont()
 })
 
-onUnmounted(() => {
-  removeGoogleFont(FONT_KEY)
-})
-
 const openSettings = async (): Promise<void> => {
   profileOpen.value = true
   await nextTick()
@@ -188,12 +176,12 @@ const pickGame = (game: GameType): void => {
     createdAt: Date.now()
   }
   createRoom(room)
-  router.replace({ query: { game, room: roomId } })
+  router.replace({ path: `/games/${game}`, query: { room: roomId } })
 }
 
 const handleJoin = (room: LobbyRoom): void => {
   if (ownRoom.value) closeRoom()
-  router.replace({ query: { game: room.game, room: room.id } })
+  router.replace({ path: `/games/${room.game}`, query: { room: room.id } })
 }
 
 const lobbyStore = useLobbyStore()
@@ -343,12 +331,13 @@ onMounted(async () => {
   >
     <!-- Main content area -->
     <main class="lobby__main">
-      <div v-if="activeComponent" class="lobby__game-embed">
+      <div v-if="activeGame && activeComponent" class="lobby__game-embed">
+        <h1 class="lobby__title">{{ GAME_LABELS[activeGame] }}</h1>
         <component :is="activeComponent" />
       </div>
 
       <div v-else class="lobby__picker">
-        <p class="lobby__picker-label">Pick a game to create a room</p>
+        <h1 class="lobby__picker-label">Pick a game to create a room</h1>
         <div class="lobby__picker-games" data-nav-row>
           <button
             v-for="game in pickableGames"
@@ -505,6 +494,16 @@ onMounted(async () => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* Read by screen readers and search engines; each game draws its own header */
+.lobby__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Game picker */
