@@ -70,7 +70,9 @@ const hasRules = computed(() => !!slots.rules)
 const rulesOpen = ref(false)
 const confirmOpen = ref(false)
 
-const emit = defineEmits<{ leaveRoom: [] }>()
+const emit = defineEmits<{ leaveRoom: []; leaveDialog: [isOpen: boolean] }>()
+// Sync, so a game hears the dialog close before it hears the player leave.
+watch(confirmOpen, (isOpen) => emit('leaveDialog', isOpen), { flush: 'sync' })
 
 const requestLeave = (): void => {
   if (props.phase === 'lobby') {

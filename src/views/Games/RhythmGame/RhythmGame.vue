@@ -9,6 +9,7 @@ import { useRoomId } from '@/composables/useRoomId'
 import { useShareParameters } from '@/composables/useShareParameters'
 import { buildShareQuery, readShareQuery } from './shareLink'
 import { raiseBassMonitor } from './rhythmBassPlayback'
+import { useLeaveDialogPause } from './useLeaveDialogPause'
 import { SHARE_QUERY_KEYS } from './config'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import {
@@ -229,6 +230,12 @@ const handleTogglePause = (): void => {
   if (!store.solo) session.broadcastPause(store.isPaused)
 }
 
+const handleLeaveDialog = useLeaveDialogPause(
+  () => store.phase === 'playing',
+  () => store.isPaused,
+  handleTogglePause
+)
+
 const handleSongEnd = (): void => {
   if (store.isBand) {
     store.winnerId = null
@@ -268,9 +275,14 @@ onMounted(() => {
     :main-placement="phase === 'playing' ? 'fill' : 'center'"
     :style="backgroundStyle"
     @leave-room="handleLeaveRoom"
+    @leave-dialog="handleLeaveDialog"
   >
     <template #header>
-      <GameHeader :phase="phase" @back-to-wizard="handleLeaveRoom" />
+      <GameHeader
+        :phase="phase"
+        @back-to-wizard="handleLeaveRoom"
+        @leave-dialog="handleLeaveDialog"
+      />
     </template>
 
     <template #rules>

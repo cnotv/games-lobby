@@ -260,8 +260,8 @@ const hostFields = computed((): LobbyConfigField[] => [
   difficultyField.value,
   holdNotesField.value,
   playInstrumentField.value,
-  // Only a live Strudel song can be held, and only for a player alone with it.
-  ...(selectedStrudelId.value === null || isMultiplayer.value ? [] : [learningModeField.value]),
+  // A song cannot wait for one player while others play it.
+  ...(isMultiplayer.value ? [] : [learningModeField.value]),
   // In a band each player is handed a channel instead.
   ...(availableTracks.value.length > 1 && !store.isBand ? [trackField.value] : []),
   // Only a live Strudel song can leave a channel out.

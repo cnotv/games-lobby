@@ -45,35 +45,23 @@ vi.mock('@webgamekit/strudel-editor/helpers', () => ({
 import { createRhythmAudio } from './rhythmAudio'
 
 describe('createRhythmAudio holding a live song', () => {
-  it('keeps the clock where the song was held, then carries on from there', async () => {
+  it('keeps the clock at the note the round stopped for, then carries on from there', async () => {
     // Arrange
+    liveSong.calls.length = 0
+    liveSong.position = { cycle: 2, cyclesPerSecond: 1 }
     const audio = createRhythmAudio(1, 's("bd")')
     audio.startSong(Date.now(), async () => null)
     await vi.waitFor(() => expect(audio.readCurrentMs()).toBe(2000))
 
     // Act
-    audio.pauseSong()
+    audio.pauseRound(1900)
     const whileHeld = audio.readCurrentMs()
-    await audio.resumeSong()
+    await audio.resumeRound([])
 
     // Assert
-    expect(whileHeld).toBe(2000)
-    expect(audio.isHeld()).toBe(false)
-    expect(audio.readCurrentMs()).toBeGreaterThanOrEqual(2000)
+    expect(whileHeld).toBe(1900)
+    expect(audio.readCurrentMs()).toBeGreaterThanOrEqual(1900)
     expect(liveSong.calls).toEqual(['pause', 'resume'])
-  })
-
-  it('can hold the clock at the note the song stopped for, not where the clock had run on to', async () => {
-    // Arrange
-    const audio = createRhythmAudio(1, 's("bd")')
-    audio.startSong(Date.now(), async () => null)
-    await vi.waitFor(() => expect(audio.readCurrentMs()).toBe(2000))
-
-    // Act
-    audio.pauseSong(1900)
-
-    // Assert
-    expect(audio.readCurrentMs()).toBe(1900)
   })
 })
 
@@ -114,7 +102,8 @@ describe('createRhythmAudio pausing a round', () => {
     expect(scheduler.stops).toBeGreaterThan(0)
     expect(scheduler.starts.at(-1)?.times).toEqual([2000])
     expect(resumedBy - (scheduler.starts.at(-1)?.startAt ?? 0)).toBeGreaterThanOrEqual(1000)
-    expect(loadBacking).toHaveBeenCalledTimes(2)
+    // Fetched once: a learning round resumes at every note.
+    expect(loadBacking).toHaveBeenCalledTimes(1)
     expect(audio.isPaused()).toBe(false)
   })
 
@@ -134,23 +123,5 @@ describe('createRhythmAudio pausing a round', () => {
     // Assert
     expect(whilePaused).toBe(2000)
     expect(liveSong.calls).toEqual(['pause', 'resume'])
-  })
-
-  it('leaves a song held for a note still held after a pause', async () => {
-    // Arrange
-    liveSong.calls.length = 0
-    liveSong.position = { cycle: 2, cyclesPerSecond: 1 }
-    const audio = createRhythmAudio(1, 's("bd")')
-    audio.startSong(Date.now(), async () => null)
-    await vi.waitFor(() => expect(audio.readCurrentMs()).toBe(2000))
-    audio.pauseSong(1900)
-
-    // Act
-    audio.pauseRound()
-    await audio.resumeRound([])
-
-    // Assert
-    expect(audio.isHeld()).toBe(true)
-    expect(liveSong.calls).toEqual(['pause'])
   })
 })

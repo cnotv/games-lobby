@@ -1,13 +1,7 @@
 import { ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { midiNoteToFreq } from '@webgamekit/audio'
-import {
-  buildSongNotes,
-  readMutedSounds,
-  isLearningRound,
-  arrangeChart,
-  readLaneLabels
-} from './useRhythmGame'
+import { buildSongNotes, readMutedSounds, arrangeChart, readLaneLabels } from './useRhythmGame'
 import type { GameDeps } from './useRhythmGame'
 
 const chart = [
@@ -31,15 +25,7 @@ const makeDeps = (overrides: Partial<GameDeps> = {}): GameDeps => ({
 })
 
 describe('Learning mode', () => {
-  it('holds only a live Strudel song, since a recording cannot be paused', () => {
-    expect(isLearningRound(makeDeps({ learningMode: true, customStrudelCode: 's("bd")' }))).toBe(
-      true
-    )
-    expect(isLearningRound(makeDeps({ learningMode: true }))).toBe(false)
-    expect(isLearningRound(makeDeps({ customStrudelCode: 's("bd")' }))).toBe(false)
-  })
-
-  it('leaves the chart tones to the held song instead of scheduling them', () => {
+  it('schedules the chart tones, which the round pause now holds with everything else', () => {
     // Arrange
     const deps = makeDeps({ learningMode: true, customStrudelCode: 's("bd")' })
 
@@ -47,7 +33,7 @@ describe('Learning mode', () => {
     const song = buildSongNotes(chart, deps, 1)
 
     // Assert
-    expect(song.scheduled).toHaveLength(0)
+    expect(song.scheduled).toHaveLength(chart.length)
     expect(song.chart).toHaveLength(chart.length)
   })
 })
