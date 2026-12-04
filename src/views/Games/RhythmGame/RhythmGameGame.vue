@@ -8,7 +8,8 @@ import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { readLaneCount } from './stringInstrument'
 import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
-import { LobbyUIButton } from '@/components/LobbyUI'
+import { Pause, Play } from 'lucide-vue-next'
+import { LobbyUIIconButton } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import {
   type RgLane,
@@ -233,13 +234,18 @@ onUnmounted(() => {
       <div class="rg-game__hud-center">
         <span class="rg-game__song-label">{{ (songName || song).toUpperCase() }}</span>
       </div>
-      <LobbyUIButton variant="ghost" size="sm" :disabled="!canPause" @click="emit('togglePause')">
-        {{ isPaused ? 'Resume' : 'Pause' }}
-      </LobbyUIButton>
       <div v-if="opponentName" class="rg-game__hud-right">
         <span class="rg-game__label">{{ opponentName }}</span>
         <span class="rg-game__value">{{ (opponentScore ?? 0).toLocaleString() }}</span>
       </div>
+      <LobbyUIIconButton
+        size="sm"
+        :disabled="!canPause"
+        :aria-label="isPaused ? 'Resume' : 'Pause'"
+        @click="emit('togglePause')"
+      >
+        <component :is="isPaused ? Play : Pause" aria-hidden="true" />
+      </LobbyUIIconButton>
     </div>
 
     <div v-if="game.songDurationMs.value > 0" class="rg-game__progress">
@@ -264,10 +270,7 @@ onUnmounted(() => {
           {{ countdownValue === 0 ? 'GO!' : countdownValue }}
         </div>
       </Transition>
-      <div v-if="isPaused" class="rg-game__paused" role="status">
-        <span>Paused</span>
-        <LobbyUIButton @click="emit('togglePause')">Resume</LobbyUIButton>
-      </div>
+      <div v-if="isPaused" class="rg-game__paused" role="status">Paused</div>
       <div
         v-if="playedNote"
         :key="`note-${playedNote.key}`"
@@ -407,10 +410,8 @@ onUnmounted(() => {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-3);
   background: rgb(0 0 0 / 60%);
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
