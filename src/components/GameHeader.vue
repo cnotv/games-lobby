@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft, Share2 } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
@@ -61,11 +61,16 @@ useMenuNavigation((action) => {
       <ChevronLeft aria-hidden="true" />
     </LobbyUIButton>
     <GameSoundToggles />
-    <div v-if="roomId" class="game-header__room">
-      <span class="game-header__room-label">Room:</span>
-      <code class="game-header__room-id">{{ roomId.slice(0, 8) }}</code>
-      <LobbyUIButton variant="primary" @click="emit('copyLink')">Copy link</LobbyUIButton>
-    </div>
+    <LobbyUIButton
+      v-if="roomId"
+      variant="ghost"
+      icon
+      title="Share link"
+      aria-label="Share link"
+      @click="emit('copyLink')"
+    >
+      <Share2 aria-hidden="true" />
+    </LobbyUIButton>
     <LobbyUIConfirm
       v-if="confirmOpen"
       message="Leave the game?"
@@ -80,36 +85,5 @@ useMenuNavigation((action) => {
 <style scoped>
 .game-header {
   display: contents;
-}
-
-.game-header__room {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-}
-
-/* On a phone the room takes a row of its own, after the icon buttons */
-@media (width <= 720px) {
-  .game-header__room {
-    order: 1;
-  }
-}
-
-.game-header__room-label {
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-small);
-  font-weight: 700;
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
-}
-
-.game-header__room-id {
-  font-family: var(--font-mono);
-  font-size: var(--lui-text-tiny);
-  padding: var(--spacing-1) var(--spacing-2);
-  border: 1px solid var(--lui-stroke-faint);
-  border-radius: var(--radius-sm);
-  color: var(--lui-text-color);
-  opacity: 0.8;
 }
 </style>
