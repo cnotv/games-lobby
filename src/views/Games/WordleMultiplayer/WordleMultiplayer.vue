@@ -125,16 +125,6 @@ watch(phase, (newPhase) => {
   }
 })
 
-const shareableLink = computed(() => {
-  const url = new URL(window.location.href)
-  url.searchParams.set('room', roomId.value)
-  return url.toString()
-})
-
-const copyLink = async (): Promise<void> => {
-  await navigator.clipboard.writeText(shareableLink.value)
-}
-
 const handleMatchFound = (gameRoomId: string): void => {
   roomId.value = gameRoomId
   router.replace({ query: { ...route.query, room: gameRoomId } })
@@ -179,12 +169,7 @@ onMounted(() => {
     @leave-room="handleLeaveRoom"
   >
     <template #header>
-      <GameHeader
-        :room-id="roomId"
-        :phase="phase"
-        @copy-link="copyLink"
-        @back-to-wizard="handleLeaveRoom"
-      />
+      <GameHeader :phase="phase" @back-to-wizard="handleLeaveRoom" />
     </template>
 
     <template #rules>

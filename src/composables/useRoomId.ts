@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from 'vue'
+import { provide, ref, watch, type InjectionKey, type Ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 // Kept for the tab's lifetime, so an id made up here is still known as one after a reload.
@@ -17,15 +17,22 @@ export const createRoomId = (): string => {
   return roomId
 }
 
+/** The room the surrounding game is in, for what shares it, such as the game header. */
+export const ROOM_ID_KEY: InjectionKey<Ref<string>> = Symbol('room-id')
+
 /**
- * Resolve the room ID from the current route query, or make one up.
+ * Resolve the room ID from the current route query, or make one up, and offer it to
+ * the components below.
  * @returns Reactive `roomId` ref and the resolved string value.
  */
 export const useRoomId = () => {
   const route = useRoute()
   const resolved = (route.query.room as string | undefined) ?? createRoomId()
 
-  return { roomId: ref(resolved), resolvedRoomId: resolved }
+  const roomId = ref(resolved)
+  provide(ROOM_ID_KEY, roomId)
+
+  return { roomId, resolvedRoomId: resolved }
 }
 
 /**

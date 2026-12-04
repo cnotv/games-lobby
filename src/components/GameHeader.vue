@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronLeft, Share2 } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
+import { ROOM_ID_KEY } from '@/composables/useRoomId'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import '@/assets/styles/lobby-ui.scss'
 
 const props = defineProps<{
-  roomId?: string
   phase?: string
 }>()
 
 const emit = defineEmits<{
-  copyLink: []
   backToWizard: []
 }>()
 
 const router = useRouter()
+const roomId = inject(ROOM_ID_KEY, undefined)
+
+// The address carries the game and its picked options; the room is added even while private.
+const copyShareLink = async (): Promise<void> => {
+  const url = new URL(window.location.href)
+  url.searchParams.set('room', roomId?.value ?? '')
+  await navigator.clipboard.writeText(url.toString())
+}
 const confirmOpen = ref(false)
 const backLabel = computed(() =>
   props.phase && props.phase !== 'lobby' ? 'Back to the game start' : 'Back to the lobby'
@@ -67,7 +74,7 @@ useMenuNavigation((action) => {
       icon
       title="Share link"
       aria-label="Share link"
-      @click="emit('copyLink')"
+      @click="copyShareLink"
     >
       <Share2 aria-hidden="true" />
     </LobbyUIButton>
