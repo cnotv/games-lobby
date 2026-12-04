@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { RotateCcw } from 'lucide-vue-next'
 import type { PictionaryPlayer } from '@/stores/pictionary'
+import { LobbyUIButton } from '@/components/LobbyUI'
+import '@/assets/styles/lobby-ui.scss'
 
 const props = defineProps<{
   playerList: PictionaryPlayer[]
@@ -48,16 +50,16 @@ const winnerLabel = computed(() => {
     <p v-else-if="winnerId" class="pictionary-summary__winner">
       Winner: <strong>{{ winnerLabel }}</strong> with {{ topPlayers[0].score }} points.
     </p>
-    <button
+    <LobbyUIButton
       v-if="isHost"
-      class="pictionary-summary__restart-btn"
-      type="button"
+      variant="cta"
+      size="sm"
       :disabled="playerList.length < 2"
       @click="emit('restart')"
     >
-      <RotateCcw class="pictionary-summary__btn-icon" />
+      <RotateCcw class="pictionary-summary__btn-icon" aria-hidden="true" />
       Restart game
-    </button>
+    </LobbyUIButton>
   </section>
 </template>
 
@@ -83,44 +85,21 @@ const winnerLabel = computed(() => {
 
 .pictionary-summary__title {
   margin: 0;
-  font-size: 2.5rem;
-  font-weight: 900;
-  color: #111;
+  font-size: var(--lui-text-important);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   text-align: center;
+  text-transform: uppercase;
 }
 
 .pictionary-summary__winner {
-  font-size: 1.25rem;
-  color: #111;
+  font-size: var(--lui-text-small);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   margin: 0;
   text-align: center;
-}
-
-.pictionary-summary__restart-btn {
-  padding: var(--spacing-2) var(--spacing-5, 1.5rem);
-  border: 3px solid #111;
-  border-radius: 999px;
-  background: var(--pic-pink);
-  color: #fff;
-  font-size: var(--font-size-md, 1rem);
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 3px 3px 0 #111;
-  transition: transform 0.1s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
-}
-
-.pictionary-summary__restart-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 #111;
-}
-
-.pictionary-summary__restart-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: 2px 2px 0 #111;
 }
 
 .pictionary-summary__btn-icon {

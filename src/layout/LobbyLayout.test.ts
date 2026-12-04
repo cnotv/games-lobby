@@ -89,3 +89,22 @@ describe('LobbyLayout leave dialog', () => {
     expect(wrapper.emitted('leaveDialog')).toEqual([[true], [false]])
   })
 })
+
+describe('LobbyLayout chat in play', () => {
+  it('opens the chat under the game once play begins, on any screen', async () => {
+    // Arrange
+    const wrapper = mount(LobbyLayout, {
+      props: { phase: 'lobby', openChatInPlay: true },
+      slots: { sidebar: '<p class="chat-slot">Chat</p>' }
+    })
+
+    // Act
+    await wrapper.setProps({ phase: 'drawing' })
+
+    // Assert
+    expect(wrapper.get('.lobby-layout__sidebar').attributes('style') ?? '').not.toContain(
+      'display: none'
+    )
+    expect(wrapper.classes()).toContain('lobby-layout--chat-under')
+  })
+})
