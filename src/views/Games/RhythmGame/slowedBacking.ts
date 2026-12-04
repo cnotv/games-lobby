@@ -5,28 +5,27 @@ const MILLISECONDS_PER_SECOND = 1000
  * slower also lowers it, the way a slowed record sounds, so the notes scheduled beside it are
  * lowered by the same rate to stay in tune.
  * @param context - The audio context the scheduler plays on
- * @param audioData - The encoded recording, which decoding takes ownership of
+ * @param recording - The decoded recording
  * @param volume - Playback volume, 1 for as recorded
- * @param readElapsedMs - The scheduler's clock in milliseconds; negative before the song starts
- * @param tempoRate - Share of full speed, below 1 for slower
+ * @param elapsedMs - The scheduler's clock in milliseconds; negative before the song starts
+ * @param tempoRate - Share of full speed, 1 for as recorded
  * @returns The playing source, to stop it
  */
-export const startSlowedBacking = async (
+export const startSlowedBacking = (
   context: AudioContext,
-  audioData: ArrayBuffer,
+  recording: AudioBuffer,
   volume: number,
-  readElapsedMs: () => number,
+  elapsedMs: number,
   tempoRate: number
-): Promise<AudioBufferSourceNode> => {
-  const buffer = await context.decodeAudioData(audioData)
+): AudioBufferSourceNode => {
   const source = context.createBufferSource()
   const gain = context.createGain()
-  source.buffer = buffer
+  source.buffer = recording
   source.playbackRate.value = tempoRate
   gain.gain.value = volume
   source.connect(gain)
   gain.connect(context.destination)
-  const elapsedSeconds = readElapsedMs() / MILLISECONDS_PER_SECOND
+  const elapsedSeconds = elapsedMs / MILLISECONDS_PER_SECOND
   // Before the song starts the track waits; once it has started it joins at the matching point.
   if (elapsedSeconds >= 0) source.start(context.currentTime, elapsedSeconds * tempoRate)
   else source.start(context.currentTime - elapsedSeconds)

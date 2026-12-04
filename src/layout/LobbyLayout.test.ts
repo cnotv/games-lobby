@@ -74,3 +74,18 @@ describe('LobbyLayout chat', () => {
     expect(wrapper.find('.lobby-layout__chat-alert').exists()).toBe(false)
   })
 })
+
+describe('LobbyLayout leave dialog', () => {
+  it('tells the game while it asks whether to leave', async () => {
+    // Arrange
+    const wrapper = mount(LobbyLayout, { props: { phase: 'playing' } })
+
+    // Act
+    wrapper.vm.requestLeave()
+    await wrapper.vm.$nextTick()
+    wrapper.findComponent({ name: 'LobbyUIConfirm' }).vm.$emit('cancel')
+
+    // Assert
+    expect(wrapper.emitted('leaveDialog')).toEqual([[true], [false]])
+  })
+})

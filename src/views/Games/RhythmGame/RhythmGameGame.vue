@@ -125,13 +125,14 @@ const playedNotePosition = computed(() => {
   return key ? key.x + key.width / 2 : 0
 })
 
-watch(
-  () => props.isPaused,
-  (isPaused) => (isPaused ? game.pause() : void game.resume())
-)
-
 // Nothing to pause until the countdown is over and the song is loaded.
 const canPause = computed(() => countdownValue.value === null && game.songDurationMs.value > 0)
+
+// A pause asked for during the countdown, by the leave dialog, lands once there is a round to hold.
+watch(
+  () => props.isPaused && canPause.value,
+  (isPaused) => (isPaused ? game.pause() : void game.resume())
+)
 
 const midiPianoNotice = computed(() => MIDI_PIANO_NOTICES[midiPiano.status.value] ?? null)
 

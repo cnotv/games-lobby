@@ -46,3 +46,20 @@ describe('GameHeader', () => {
     expect(mountInside(GameHeader).find('[aria-label="Share link"]').exists()).toBe(false)
   })
 })
+
+describe('GameHeader leave dialog', () => {
+  it('tells the game while it asks whether to leave', async () => {
+    // Arrange
+    const wrapper = mount(GameHeader, {
+      props: { phase: 'playing' },
+      global: { plugins: [createPinia()] }
+    })
+
+    // Act
+    await wrapper.find('[aria-label="Back to the game start"]').trigger('click')
+    wrapper.findComponent({ name: 'LobbyUIConfirm' }).vm.$emit('cancel')
+
+    // Assert
+    expect(wrapper.emitted('leaveDialog')).toEqual([[true], [false]])
+  })
+})

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronLeft, Share2 } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
@@ -15,6 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   backToWizard: []
+  leaveDialog: [isOpen: boolean]
 }>()
 
 const router = useRouter()
@@ -31,6 +32,8 @@ const copyShareLink = async (): Promise<void> => {
   await navigator.clipboard.writeText(url.toString())
 }
 const confirmOpen = ref(false)
+// Sync, so a game hears the dialog close before it hears the player leave.
+watch(confirmOpen, (isOpen) => emit('leaveDialog', isOpen), { flush: 'sync' })
 const backLabel = computed(() =>
   props.phase && props.phase !== 'lobby' ? 'Back to the game start' : 'Back to the lobby'
 )

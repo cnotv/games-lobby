@@ -25,6 +25,7 @@ import { slowChartNotes, slowLiveSongNotes, slowScheduledNotes } from './tempo'
 import { useRoundScore } from './useRoundScore'
 import { useHoldNotes } from './useHoldNotes'
 import { createRhythmAudio } from './rhythmAudio'
+import { useRoundPause } from './useRoundPause'
 import { drawPianoFrame } from './drawPianoFrame'
 import { assignPianoKeys, getPianoRange } from './pianoKeyboard'
 import { usePianoKeys } from './usePianoKeys'
@@ -89,15 +90,6 @@ export type GameDeps = {
 }
 
 /**
- * Whether the round holds the song for the player. A recording cannot be held mid-song, so only a
- * live Strudel song can be learned.
- * @param deps - The round's song and options
- * @returns True when the song waits at each note
- */
-export const isLearningRound = (deps: GameDeps): boolean =>
-  deps.learningMode && Boolean(deps.customStrudelCode)
-
-/**
  * The live song's sounds a round leaves unheard: the charted one, when the lobby muted it or the
  * player's own bass takes its place.
  * @param deps - The round's charted track, mute choice and bass
@@ -126,10 +118,8 @@ export const buildSongNotes = (
   deps: GameDeps,
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
-  // The song stops at each note in a learning round, so the chart's own tones would drift away
-  // from it; a player whose bass is heard plays those notes themselves, and a muted channel
-  // stays silent.
-  const isChartSilent = isLearningRound(deps) || deps.isOwnBassHeard || deps.isStrudelTrackMuted
+  // A player whose bass is heard plays those notes themselves, and a muted channel stays silent.
+  const isChartSilent = deps.isOwnBassHeard || deps.isStrudelTrackMuted
   const gameNotes = isChartSilent ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
@@ -412,7 +402,7 @@ type LanePress = {
   lane: RgLane
   currentMs: number
   playedMidi?: number
-  /** The learning song is stopped, waiting for a note. */
+  /** The round is stopped, waiting for a note. */
   isHolding: boolean
 }
 
@@ -540,12 +530,12 @@ export const useRhythmGame = (deps: GameDeps) => {
   )
   const laneActive = ref<boolean[]>(Array.from({ length: readLaneCount(deps) }, () => false))
   const pianoRange = ref(getPianoRange([]))
-  const isLearning = isLearningRound(deps)
 
   const tempoRate = resolveTempoRate(deps)
   const audio = createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
-  const { scheduler, readCurrentMs, startSong, stopSong, pauseSong, resumeSong, isHeld } = audio
+  const { scheduler, readCurrentMs, startSong, stopSong } = audio
   let scheduledNotes: ScheduledNote[] = []
+  const roundPause = useRoundPause(audio, () => scheduledNotes)
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
@@ -560,18 +550,18 @@ export const useRhythmGame = (deps: GameDeps) => {
   const progressPct = ref(0)
   const songDurationMs = ref(0)
   const pressLane = (lane: RgLane, playedMidi?: number): void => {
-    if (audio.isPaused()) return
+    if (roundPause.isStopped()) return
     const currentMs = readCurrentMs()
 
-    const press = { notes, lane, currentMs, playedMidi, isHolding: isLearning && isHeld() }
+    const press = { notes, lane, currentMs, playedMidi, isHolding: roundPause.isWaiting() }
     const { index, isWaiting } = findPressedNote(press, deps)
     if (index === -1) return
 
     const result = isWaiting ? 'perfect' : evaluateHit(Math.abs(notes[index].time - currentMs))
     notes[index].hit = result
     notes[index].holding = notes[index].durationMs !== undefined && result !== 'miss'
-    if (isLearning && isHeld() && findWaitingNotes(notes, readCurrentMs()).length === 0) {
-      void resumeSong()
+    if (roundPause.isWaiting() && findWaitingNotes(notes, readCurrentMs()).length === 0) {
+      roundPause.endWait()
     }
 
     registerHit(result)
@@ -590,7 +580,7 @@ export const useRhythmGame = (deps: GameDeps) => {
 
   // A key let go during a pause costs nothing: the hold carries on when the round does.
   const releaseLane = (lane: number): void => {
-    if (!audio.isPaused()) releaseHeldLane(lane)
+    if (!roundPause.isStopped()) releaseHeldLane(lane)
   }
 
   const pianoKeys = usePianoKeys({ onPress: (lane) => pressLane(lane), onRelease: releaseLane })
@@ -598,7 +588,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   const gameLoop = (timestamp: number): void => {
     const dt = timestamp - lastFrameTime
     lastFrameTime = timestamp
-    if (audio.isPaused()) {
+    if (roundPause.isStopped()) {
       rafId = requestAnimationFrame(gameLoop)
       return
     }
@@ -610,10 +600,10 @@ export const useRhythmGame = (deps: GameDeps) => {
     }
 
     findFinishedHolds(notes, currentMs).forEach((i) => finishHold(i, 'complete'))
-    const waitingNotes = isLearning ? findWaitingNotes(notes, currentMs) : []
-    if (waitingNotes.length > 0) pauseSong(notes[waitingNotes[0]].time)
-    // A held song never runs a note past its window, so nothing expires while learning.
-    const expired = isLearning ? [] : findExpiredNotes(notes, currentMs)
+    const waitingNotes = deps.learningMode ? findWaitingNotes(notes, currentMs) : []
+    if (waitingNotes.length > 0) roundPause.waitAt(notes[waitingNotes[0]].time)
+    // A waiting round never runs a note past its window, so nothing expires while learning.
+    const expired = deps.learningMode ? [] : findExpiredNotes(notes, currentMs)
     expired.forEach((i) => {
       registerHit('miss')
       applyMissFeedback(notes[i], laneFlashes, effectsCanvas(), particles)
@@ -689,8 +679,8 @@ export const useRhythmGame = (deps: GameDeps) => {
     hitKey,
     init,
     destroy,
-    pause: audio.pauseRound,
-    resume: () => audio.resumeRound(scheduledNotes),
+    pause: roundPause.pause,
+    resume: roundPause.resume,
     pressLane,
     releaseLane,
     pianoRange,
