@@ -20,8 +20,8 @@ const props = withDefaults(
     gameId?: string
     actions?: MapperActionConfig[]
     fauxPad?: boolean
-    /** Adds a Bass device before the others, whose page is the `bass` slot. */
-    bassDevice?: boolean
+    /** Adds a stringed instrument, by this name, before the other devices; its page is the `bass` slot. */
+    stringDeviceLabel?: string
   }>(),
   { actions: () => MAPPER_ACTIONS, fauxPad: true }
 )
@@ -49,7 +49,9 @@ const isDeviceAvailable = (device: ControlDevice): boolean => {
 const BASS_DEVICE = 'bass'
 
 const deviceOptions = computed(() => [
-  ...(props.bassDevice ? [{ value: BASS_DEVICE, label: 'Bass', icon: Guitar }] : []),
+  ...(props.stringDeviceLabel
+    ? [{ value: BASS_DEVICE, label: props.stringDeviceLabel, icon: Guitar }]
+    : []),
   ...MAPPER_DEVICES.filter((device) => isDeviceAvailable(device.id)).map((device) => ({
     value: device.id,
     label: device.label,
@@ -61,10 +63,10 @@ const deviceOptions = computed(() => [
 const activeDevice = computed(() =>
   isDeviceAvailable(store.activeDevice) ? store.activeDevice : 'keyboard'
 )
-// A bass, when there is one, is the device the page opens on until another is picked.
+// A stringed instrument, when there is one, is the device the page opens on until another is picked.
 const pickedDevice = ref<string | null>(null)
 const isBassShown = computed(
-  () => props.bassDevice === true && (pickedDevice.value ?? BASS_DEVICE) === BASS_DEVICE
+  () => Boolean(props.stringDeviceLabel) && (pickedDevice.value ?? BASS_DEVICE) === BASS_DEVICE
 )
 const shownDevice = computed(() => (isBassShown.value ? BASS_DEVICE : activeDevice.value))
 const setDevice = (device: string) => {

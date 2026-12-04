@@ -4,6 +4,7 @@ import {
   formatFretPosition,
   guessStringPosition,
   type FretPosition,
+  type Instrument,
   type StringModel
 } from '@webgamekit/bass-midi'
 import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './config'
@@ -11,44 +12,59 @@ import { INSTRUMENT_NOTE_MAP, LANES, type RgInstrument, type RgLane } from './co
 const SEMITONES_PER_OCTAVE = 12
 const SEMITONES_PER_LANE = SEMITONES_PER_OCTAVE / LANES
 
-const BASS_STRINGS = INSTRUMENTS.bass.openStringMidi
-const LOWEST_BASS_NOTE = BASS_STRINGS[0]
-const HIGHEST_BASS_NOTE = BASS_STRINGS[BASS_STRINGS.length - 1] + FRET_COUNT
+const readOpenStrings = (instrument: Instrument): number[] => INSTRUMENTS[instrument].openStringMidi
+
+const findStringInstrumentFor = (instrument: RgInstrument): Instrument | null =>
+  instrument === 'bass' ? 'bass' : null
 
 /**
- * Brings a note an octave at a time into what a four string bass can play, so a chart note below
- * the open E string is still playable.
+ * Brings a note an octave at a time into what a string instrument can play, so a chart note below
+ * the lowest open string is still playable.
  * @param midiNote - The note number
- * @returns The same note in the bass's range
+ * @param instrument - The strings played. Default `bass`
+ * @returns The same note in the instrument's range
  */
-export const foldIntoBassRange = (midiNote: number): number =>
-  midiNote < LOWEST_BASS_NOTE
-    ? foldIntoBassRange(midiNote + SEMITONES_PER_OCTAVE)
-    : midiNote > HIGHEST_BASS_NOTE
-      ? foldIntoBassRange(midiNote - SEMITONES_PER_OCTAVE)
-      : midiNote
-
-/**
- * Where a bass note is played: the highest string that is not above it, so the hand stays near
- * the nut. The same note always lands on the same string, whichever string was really plucked,
- * because pitch cannot tell them apart.
- * @param midiNote - The note number
- * @returns The string, counted from the low E at 0, and the fret
- */
-export const bassPositionForNote = (midiNote: number): FretPosition => {
-  const note = foldIntoBassRange(midiNote)
-  const stringIndex = BASS_STRINGS.findLastIndex((openNote) => openNote <= note)
-  return { stringIndex, fret: note - BASS_STRINGS[stringIndex] }
+export const foldIntoStringRange = (midiNote: number, instrument: Instrument = 'bass'): number => {
+  const openStrings = readOpenStrings(instrument)
+  if (midiNote < openStrings[0])
+    return foldIntoStringRange(midiNote + SEMITONES_PER_OCTAVE, instrument)
+  return midiNote > openStrings[openStrings.length - 1] + FRET_COUNT
+    ? foldIntoStringRange(midiNote - SEMITONES_PER_OCTAVE, instrument)
+    : midiNote
 }
 
 /**
- * The lane a played MIDI note presses for an instrument. A bass has a lane per string.
+ * Where a note is played on strings: the highest string that is not above it, so the hand stays
+ * near the nut. The same note always lands on the same string, whichever string was really
+ * plucked, because pitch cannot tell them apart.
+ * @param midiNote - The note number
+ * @param instrument - The strings played. Default `bass`
+ * @returns The string, counted from the low E at 0, and the fret
+ */
+export const stringPositionForNote = (
+  midiNote: number,
+  instrument: Instrument = 'bass'
+): FretPosition => {
+  const note = foldIntoStringRange(midiNote, instrument)
+  const openStrings = readOpenStrings(instrument)
+  const stringIndex = openStrings.findLastIndex((openNote) => openNote <= note)
+  return { stringIndex, fret: note - openStrings[stringIndex] }
+}
+
+/**
+ * The lane a played MIDI note presses. A string chart has a lane per string.
  * @param midiNote - The note number the controller sent
- * @param instrument - The instrument the player picked, which sets the pitch class lane one starts on
+ * @param instrument - The song's instrument, which sets the pitch class lane one starts on
+ * @param stringInstrument - The strings the chart is laid out on, or null for four pitch lanes
  * @returns The lane
  */
-export const mapMidiNoteToLane = (midiNote: number, instrument: RgInstrument): RgLane => {
-  if (instrument === 'bass') return bassPositionForNote(midiNote).stringIndex as RgLane
+export const mapMidiNoteToLane = (
+  midiNote: number,
+  instrument: RgInstrument,
+  stringInstrument: Instrument | null = findStringInstrumentFor(instrument)
+): RgLane => {
+  if (stringInstrument !== null)
+    return stringPositionForNote(midiNote, stringInstrument).stringIndex as RgLane
   const pitchClass = midiNote % SEMITONES_PER_OCTAVE
   const offset =
     (pitchClass - INSTRUMENT_NOTE_MAP[instrument].rootPitchClass + SEMITONES_PER_OCTAVE) %
@@ -69,33 +85,43 @@ export const formatMidiNoteName = (midiNote: number, instrument: RgInstrument): 
 }
 
 /**
- * What the game shows when a note is played: its name for the instrument and, for a bass, the
- * string and fret the chart plays it at.
- * @param midiNote - The note number the bass or controller sent
- * @param instrument - The instrument the player picked
+ * What the game shows when a note is played: its name and, on a string chart, the string and fret
+ * the chart plays it at.
+ * @param midiNote - The note number the instrument or controller sent
+ * @param instrument - The song's instrument
+ * @param stringInstrument - The strings the chart is laid out on, or null for none
  * @returns For example `A1 · E5` for a bass, or `C4` for a piano
  */
-export const formatPlayedNote = (midiNote: number, instrument: RgInstrument): string => {
-  if (instrument !== 'bass') return formatMidiNoteName(midiNote, instrument)
-  const note = foldIntoBassRange(midiNote)
-  return `${formatMidiNoteName(note, instrument)} · ${formatFretPosition(bassPositionForNote(note))}`
+export const formatPlayedNote = (
+  midiNote: number,
+  instrument: RgInstrument,
+  stringInstrument: Instrument | null = findStringInstrumentFor(instrument)
+): string => {
+  if (stringInstrument === null) return formatMidiNoteName(midiNote, instrument)
+  const note = foldIntoStringRange(midiNote, stringInstrument)
+  const position = stringPositionForNote(note, stringInstrument)
+  return `${formatMidiNoteName(note, stringInstrument)} · ${formatFretPosition(position, stringInstrument)}`
 }
 
 /**
- * What the game shows once a played bass note has been listened to for a moment: its name and the
+ * What the game shows once a played note has been listened to for a moment: its name and the
  * string and fret the calibration says it was plucked on, which may differ from where the chart
  * puts it.
- * @param midiNote - The note number the bass sent
+ * @param midiNote - The note number the instrument sent
  * @param inharmonicity - How stiff the string rang, measured shortly after the pluck; 0 when unclear
  * @param model - The calibrated string curves
+ * @param instrument - The strings played. Default `bass`
  * @returns For example `A2 · E17`, or just the name when no string reaches the note
  */
 export const formatGuessedNote = (
   midiNote: number,
   inharmonicity: number,
-  model: StringModel
+  model: StringModel,
+  instrument: Instrument = 'bass'
 ): string => {
-  const noteName = formatMidiNoteName(midiNote, 'bass')
-  const guess = guessStringPosition(midiNote, inharmonicity, model)
-  return guess === null ? noteName : `${noteName} · ${formatFretPosition(guess.position)}`
+  const noteName = formatMidiNoteName(midiNote, instrument)
+  const guess = guessStringPosition(midiNote, inharmonicity, model, instrument)
+  return guess === null
+    ? noteName
+    : `${noteName} · ${formatFretPosition(guess.position, instrument)}`
 }

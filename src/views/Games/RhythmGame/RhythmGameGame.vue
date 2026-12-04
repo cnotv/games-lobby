@@ -6,9 +6,9 @@ import { useMidiPianoController } from './useMidiPianoController'
 import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
+import { readLaneCount } from './stringInstrument'
 import '@/assets/styles/lobby-ui.scss'
 import {
-  LANES,
   type RgLane,
   type RgSong,
   type RgDifficulty,
@@ -51,10 +51,15 @@ let controls: { destroyControls: () => void } | null = null
 
 const isPianoView = props.playInstrument === 'piano'
 // Read once as the round starts: the lobby, where it is set, is closed from here on.
-const bassPlayback = readRhythmBassPlayback(props.playInstrument === 'bass')
+const bassPlayback = readRhythmBassPlayback(
+  props.playInstrument === 'bass' || props.playInstrument === 'guitar'
+)
+const isGuitarPlayed = props.playInstrument === 'guitar'
+const laneCount = readLaneCount({ instrument: props.instrument, isGuitarPlayed })
 
 const game = useRhythmGame({
   isPianoView,
+  isGuitarPlayed,
   canvas,
   song: props.song,
   difficulty: props.difficulty,
@@ -87,6 +92,7 @@ const releaseLaneFromInstrument = (lane: RgLane): void => {
 
 const bass = useBassMidiController({
   instrument: props.instrument,
+  plugged: isGuitarPlayed ? 'guitar' : 'bass',
   playback: bassPlayback,
   onPress: pressLaneFromInstrument,
   onRelease: releaseLaneFromInstrument
@@ -107,7 +113,7 @@ const playedNote = computed(() => bass.lastPlayedNote.value ?? midiPiano.lastPla
 const playedNotePosition = computed(() => {
   const note = playedNote.value
   if (note === null) return 0
-  if (!isPianoView) return (note.lane + 0.5) / LANES
+  if (!isPianoView) return (note.lane + 0.5) / laneCount
   const shownKey = findShownKey(game.pianoRange.value, note.midi)
   const key = buildPianoKeys(game.pianoRange.value, 1).find(({ midi }) => midi === shownKey)
   return key ? key.x + key.width / 2 : 0
@@ -126,7 +132,10 @@ const laneAt = (clientX: number): RgLane | null => {
   const element = canvas.value
   if (!element) return null
   const { left, width } = element.getBoundingClientRect()
-  return Math.min(LANES - 1, Math.max(0, Math.floor(((clientX - left) / width) * LANES))) as RgLane
+  return Math.min(
+    laneCount - 1,
+    Math.max(0, Math.floor(((clientX - left) / width) * laneCount))
+  ) as RgLane
 }
 
 const pressLaneAt = (clientX: number): void => {
@@ -172,7 +181,7 @@ onMounted(async () => {
   // Four lane keys cannot play a keyboard.
   if (!isPianoView) controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
-  if (props.playInstrument === 'bass') void bass.start()
+  if (props.playInstrument === 'bass' || isGuitarPlayed) void bass.start()
   if (props.playInstrument === 'piano') void midiPiano.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()

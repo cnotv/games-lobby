@@ -13,7 +13,7 @@ const props = defineProps<{
   actions: MapperActionConfig[]
   defaultMapping?: ControlMapping
   fauxPad?: boolean
-  bassDevice?: boolean
+  stringDeviceLabel?: string
 }>()
 
 // Created here with the game's defaults, so the parts below find the store already set up.
@@ -28,7 +28,7 @@ const showFauxPad = props.fauxPad !== false && isTouchScreen()
       :game-id="gameId"
       :actions="actions"
       :faux-pad="showFauxPad"
-      :bass-device="bassDevice"
+      :string-device-label="stringDeviceLabel"
     >
       <template #bass>
         <slot name="bass" />

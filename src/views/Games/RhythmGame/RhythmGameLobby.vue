@@ -17,6 +17,7 @@ import {
   RHYTHM_BASS_MONITOR_PERCENT,
   RHYTHM_BASS_SYNTH_PERCENT,
   RHYTHM_BASS_SYNTH_SOUND,
+  RHYTHM_GUITAR_SYNTH_SOUND,
   SONGS,
   SOUND_PRELOAD_LIMIT_MS
 } from './config'
@@ -183,6 +184,13 @@ const playInstrumentField = computed(
     value: props.playInstrument,
     options: PLAY_INSTRUMENTS.map(({ id, label }) => ({ value: id, label }))
   })
+)
+
+const stringDeviceLabel = computed(
+  () =>
+    PLAY_INSTRUMENTS.find(
+      ({ id }) => id === props.playInstrument && (id === 'bass' || id === 'guitar')
+    )?.label
 )
 
 const learningModeField = computed(
@@ -492,7 +500,7 @@ const closeEditor = (): void => {
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
     :controls="CONTROLS_CONFIG"
-    :bass-device="playInstrument === 'bass'"
+    :string-device-label="stringDeviceLabel"
     :action-tab-label="isHost ? 'Songs' : undefined"
     :show-results="showResults"
     :can-start="renderingStrudelId === null"
@@ -511,7 +519,11 @@ const closeEditor = (): void => {
       <div class="rgl-bass" data-theme="dark">
         <StrudelBassTab
           :ui="BASS_TAB_UI"
-          :synth-sound="RHYTHM_BASS_SYNTH_SOUND"
+          :instrument="playInstrument === 'guitar' ? 'guitar' : 'bass'"
+          :instrument-picker="false"
+          :synth-sound="
+            playInstrument === 'guitar' ? RHYTHM_GUITAR_SYNTH_SOUND : RHYTHM_BASS_SYNTH_SOUND
+          "
           :sound-picker="false"
           :default-synth-percent="RHYTHM_BASS_SYNTH_PERCENT"
           :default-monitor-percent="RHYTHM_BASS_MONITOR_PERCENT"

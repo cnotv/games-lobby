@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  bassPositionForNote,
+  stringPositionForNote,
   formatGuessedNote,
   formatMidiNoteName,
   formatPlayedNote,
@@ -54,7 +54,7 @@ describe('formatPlayedNote', () => {
   })
 })
 
-describe('bassPositionForNote', () => {
+describe('stringPositionForNote', () => {
   it.each<[number, number, number]>([
     [28, 0, 0],
     [40, 2, 2],
@@ -62,7 +62,7 @@ describe('bassPositionForNote', () => {
     [26, 2, 0],
     [76, 3, 21]
   ])('note %i is played on string %i at fret %i', (midiNote, stringIndex, fret) => {
-    expect(bassPositionForNote(midiNote)).toEqual({ stringIndex, fret })
+    expect(stringPositionForNote(midiNote)).toEqual({ stringIndex, fret })
   })
 })
 
@@ -78,5 +78,24 @@ describe('formatGuessedNote', () => {
 
   it('falls back to the lowest string when the note was too short to measure', () => {
     expect(formatGuessedNote(45, 0, model)).toBe('A2 · E17')
+  })
+})
+
+describe('guitar strings', () => {
+  it.each([
+    { midiNote: 40, stringIndex: 0, fret: 0 },
+    { midiNote: 59, stringIndex: 4, fret: 0 },
+    { midiNote: 76, stringIndex: 5, fret: 12 },
+    { midiNote: 28, stringIndex: 0, fret: 0 }
+  ])('plays $midiNote on string $stringIndex at fret $fret', ({ midiNote, stringIndex, fret }) => {
+    const position = stringPositionForNote(midiNote, 'guitar')
+
+    expect(position).toEqual({ stringIndex, fret })
+  })
+
+  it('names a played note with its guitar string and fret', () => {
+    const label = formatPlayedNote(64, 'piano', 'guitar')
+
+    expect(label).toBe('E4 · e0')
   })
 })
