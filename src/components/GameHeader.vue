@@ -5,6 +5,7 @@ import { ChevronLeft, Share2 } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import { ROOM_ID_KEY } from '@/composables/useRoomId'
+import { SHARE_PARAMETERS_KEY } from '@/composables/useShareParameters'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import '@/assets/styles/lobby-ui.scss'
 
@@ -19,10 +20,14 @@ const emit = defineEmits<{
 const router = useRouter()
 const roomId = inject(ROOM_ID_KEY, undefined)
 
-// The address carries the game and its picked options; the room is added even while private.
+const shareParameters = inject(SHARE_PARAMETERS_KEY, undefined)
+
+// The link is made only here: the game's options and the room, even a private one.
 const copyShareLink = async (): Promise<void> => {
   const url = new URL(window.location.href)
-  url.searchParams.set('room', roomId?.value ?? '')
+  Object.entries({ ...shareParameters?.(), room: roomId?.value ?? '' }).forEach(([key, value]) =>
+    url.searchParams.set(key, value)
+  )
   await navigator.clipboard.writeText(url.toString())
 }
 const confirmOpen = ref(false)

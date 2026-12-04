@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { defineComponent, h } from 'vue'
 import { useRoomId } from '@/composables/useRoomId'
+import { useShareParameters } from '@/composables/useShareParameters'
 import GameHeader from './GameHeader.vue'
 
 vi.mock('vue-router', () => ({
@@ -14,6 +15,7 @@ vi.mock('vue-router', () => ({
 const Game = defineComponent({
   setup: () => {
     useRoomId()
+    useShareParameters(() => ({ speed: '100' }), ['speed'])
     return () => h(GameHeader)
   }
 })
@@ -22,11 +24,11 @@ const mountInside = (component: typeof Game | typeof GameHeader) =>
   mount(component, { global: { plugins: [createPinia()] } })
 
 describe('GameHeader', () => {
-  it('copies the address with the room from an icon button, without showing its id', async () => {
+  it('copies the address with the game options and room from an icon button, without showing its id', async () => {
     // Arrange
     const writeText = vi.fn()
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
-    window.history.replaceState(null, '', '/games/RhythmGame?speed=100')
+    window.history.replaceState(null, '', '/games/RhythmGame')
     const wrapper = mountInside(Game)
 
     // Act

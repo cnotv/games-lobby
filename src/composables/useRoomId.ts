@@ -36,24 +36,23 @@ export const useRoomId = () => {
 }
 
 /**
- * Keep the address in step with Private: a room open to others carries its ID there, ready to be
- * shared, and a private one drops an ID this tab made up. An ID from a link or a match stays.
- * @param isPrivate - Whether the room is private.
- * @param getRoomId - The room the player is in.
+ * Keeps an ID this tab made up out of the address; the share button is what hands it out. An ID
+ * from a link or a match stays, so a reload goes back to that room.
  */
-export const useRoomIdInUrl = (isPrivate: Ref<boolean>, getRoomId: () => string): void => {
+export const useOwnRoomIdOutOfUrl = (): void => {
   const route = useRoute()
   const router = useRouter()
   const { path } = route
 
   watch(
-    [isPrivate, () => route.query.room],
-    ([isHidden, urlRoomId]) => {
+    () => route.query.room,
+    (urlRoomId) => {
       // The player is on the way elsewhere, whose address is not ours to write.
-      if (route.path !== path) return
-      const { room, ...otherQuery } = route.query
-      if (!isHidden && !urlRoomId) router.replace({ query: { ...otherQuery, room: getRoomId() } })
-      if (isHidden && readOwnRoomIds().includes(String(room))) router.replace({ query: otherQuery })
+      if (route.path !== path || !readOwnRoomIds().includes(String(urlRoomId))) return
+      const otherQuery = Object.fromEntries(
+        Object.entries(route.query).filter(([key]) => key !== 'room')
+      )
+      void router.replace({ query: otherQuery })
     },
     { immediate: true }
   )

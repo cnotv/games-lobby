@@ -44,23 +44,14 @@ const writeValue = (settings: RgShareSettings, option: RgShareOption): string | 
 }
 
 /**
- * Puts the options the player picked into an address query, keeping everything else in it.
- * @param query - The address query as it is
- * @param settings - The options as they are now
- * @param picked - The options the player has picked, or that came with the link
- * @returns The new query
+ * Writes the options as the query of a share link.
+ * @param settings - The options as they are now; one left undefined stays out
+ * @returns The query keys and values
  */
-export const buildShareQuery = (
-  query: LocationQuery,
-  settings: RgShareSettings,
-  picked: readonly RgShareOption[]
-): LocationQuery => {
-  const shareKeys: string[] = Object.values(SHARE_QUERY_KEYS)
-  return Object.fromEntries([
-    ...Object.entries(query).filter(([key]) => !shareKeys.includes(key)),
-    ...picked.flatMap((option) => {
+export const buildShareQuery = (settings: RgShareSettings): Record<string, string> =>
+  Object.fromEntries(
+    (Object.keys(SHARE_QUERY_KEYS) as RgShareOption[]).flatMap((option) => {
       const value = writeValue(settings, option)
       return value === undefined ? [] : [[SHARE_QUERY_KEYS[option], value]]
     })
-  ])
-}
+  )

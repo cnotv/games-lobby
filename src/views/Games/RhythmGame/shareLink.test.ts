@@ -44,40 +44,24 @@ describe('buildShareQuery', () => {
     difficulty: 'very-easy',
     playInstrument: 'guitar',
     holdNotes: true,
-    learningMode: false,
-    isChannelMuted: false
+    learningMode: false
   } as const
 
-  it('adds only what the player picked and keeps the rest of the address', () => {
+  it('writes every option that has a value, and no other', () => {
     // Act
-    const query = buildShareQuery({ room: 'abc' }, settings, ['difficulty', 'holdNotes'])
+    const query = buildShareQuery({ ...settings, channel: undefined })
 
     // Assert
-    expect(query).toEqual({ room: 'abc', speed: '37.5', hold: '1' })
-  })
-
-  it('drops an option no longer picked or without a value', () => {
-    // Act
-    const query = buildShareQuery({ channel: 'Lead', mute: '1' }, settings, ['song', 'channel'])
-
-    // Assert
-    expect(query).toEqual({ song: 'strudel:some-song' })
+    expect(query).toEqual({
+      song: 'strudel:some-song',
+      speed: '37.5',
+      instrument: 'guitar',
+      hold: '1',
+      learning: '0'
+    })
   })
 
   it('reads back what it wrote', () => {
-    // Arrange
-    const picked = ['song', 'difficulty', 'playInstrument', 'holdNotes', 'learningMode'] as const
-
-    // Act
-    const read = readShareQuery(buildShareQuery({}, settings, picked))
-
-    // Assert
-    expect(read).toEqual({
-      song: 'strudel:some-song',
-      difficulty: 'very-easy',
-      playInstrument: 'guitar',
-      holdNotes: true,
-      learningMode: false
-    })
+    expect(readShareQuery(buildShareQuery(settings))).toEqual(settings)
   })
 })

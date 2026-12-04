@@ -6,7 +6,9 @@ import { useRhythmGameStore } from '@/stores/rhythmGame'
 import { useRhythmGameSession } from './useRhythmGameSession'
 import { useRoute } from 'vue-router'
 import { useRoomId } from '@/composables/useRoomId'
-import { readShareQuery } from './shareLink'
+import { useShareParameters } from '@/composables/useShareParameters'
+import { buildShareQuery, readShareQuery } from './shareLink'
+import { SHARE_QUERY_KEYS } from './config'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import {
   loadProfile,
@@ -33,7 +35,24 @@ if (linkedOptions.difficulty) store.difficulty = linkedOptions.difficulty
 if (linkedOptions.playInstrument) store.playInstrument = linkedOptions.playInstrument
 store.holdNotes = linkedOptions.holdNotes ?? store.holdNotes
 store.learningMode = linkedOptions.learningMode ?? store.learningMode
-if (linkedSong) store.customSongValue = linkedSong
+if (linkedSong) {
+  store.customSongValue = linkedSong
+  store.customStrudelTrack = linkedOptions.channel ?? null
+  store.isStrudelTrackMuted = linkedOptions.isChannelMuted ?? false
+}
+useShareParameters(() => {
+  const isStrudelSong = store.customSongValue !== null
+  return buildShareQuery({
+    // An uploaded song, or a host's, has no value anyone else could open.
+    song: store.customSongValue ?? (store.song === 'custom' ? undefined : store.song),
+    difficulty: store.difficulty,
+    playInstrument: store.playInstrument,
+    holdNotes: store.holdNotes,
+    learningMode: store.learningMode,
+    channel: isStrudelSong ? (store.customStrudelTrack ?? undefined) : undefined,
+    isChannelMuted: isStrudelSong ? store.isStrudelTrackMuted : undefined
+  })
+}, Object.values(SHARE_QUERY_KEYS))
 const {
   phase,
   playerList,
