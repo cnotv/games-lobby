@@ -88,6 +88,13 @@ useMenuNavigation((action) => {
   gap: var(--spacing-2);
 }
 
+/* On a phone the room takes a row of its own, after the icon buttons */
+@media (width <= 720px) {
+  .game-header__room {
+    order: 1;
+  }
+}
+
 .game-header__room-label {
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);

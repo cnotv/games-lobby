@@ -232,6 +232,7 @@ const layoutStyle = computed(() => ({
 
 .lobby-layout__main {
   grid-area: main;
+  min-width: 0;
   min-height: 0;
   animation: slide-up 0.28s ease both;
 }
@@ -292,7 +293,7 @@ const layoutStyle = computed(() => ({
 
 @media (width <= 720px) {
   .lobby-layout {
-    grid-template: 'header' auto 'main' 1fr / 1fr;
+    grid-template: 'header' auto 'main' 1fr / minmax(0, 1fr);
     height: 100dvh;
     padding: 0 var(--spacing-2);
     padding-top: var(--nav-height);
@@ -304,6 +305,10 @@ const layoutStyle = computed(() => ({
     height: auto;
     min-height: 100dvh;
     overflow: auto;
+  }
+
+  .lobby-layout__header {
+    flex-wrap: wrap;
   }
 
   .lobby-layout__sidebar {

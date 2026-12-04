@@ -127,52 +127,67 @@ defineExpose({
 </script>
 
 <template>
-  <div class="canvas-editor-canvas">
-    <img
-      v-if="backgroundImage"
-      :src="backgroundImage"
-      class="canvas-editor-canvas__background"
-      aria-hidden="true"
-    />
-
-    <svg v-if="showCircleCursor" class="canvas-editor-canvas__cursor-overlay">
-      <circle
-        :cx="cursorX"
-        :cy="cursorY"
-        :r="cursorRadius"
-        class="canvas-editor-canvas__cursor-circle"
+  <!-- Measures the room left, so the canvas keeps its proportions in both directions -->
+  <div class="canvas-editor-canvas-frame">
+    <div class="canvas-editor-canvas">
+      <img
+        v-if="backgroundImage"
+        :src="backgroundImage"
+        class="canvas-editor-canvas__background"
+        aria-hidden="true"
       />
-    </svg>
 
-    <canvas
-      ref="canvasReference"
-      class="canvas-editor-canvas__canvas"
-      :class="{ 'canvas-editor-canvas__canvas--hide-cursor': showCircleCursor }"
-      :width="width"
-      :height="height"
-      @mouseenter="onMouseEnter"
-      @mousemove="onMouseMove"
-      @mouseleave="onMouseLeave"
-      @mousedown="onMouseDown"
-      @mouseup="editor.onPointerUp"
-      @touchstart.prevent="onTouchStart"
-      @touchmove.prevent="onTouchMove"
-      @touchend="editor.onTouchEnd"
-    />
+      <svg v-if="showCircleCursor" class="canvas-editor-canvas__cursor-overlay">
+        <circle
+          :cx="cursorX"
+          :cy="cursorY"
+          :r="cursorRadius"
+          class="canvas-editor-canvas__cursor-circle"
+        />
+      </svg>
+
+      <canvas
+        ref="canvasReference"
+        class="canvas-editor-canvas__canvas"
+        :class="{ 'canvas-editor-canvas__canvas--hide-cursor': showCircleCursor }"
+        :width="width"
+        :height="height"
+        @mouseenter="onMouseEnter"
+        @mousemove="onMouseMove"
+        @mouseleave="onMouseLeave"
+        @mousedown="onMouseDown"
+        @mouseup="editor.onPointerUp"
+        @touchstart.prevent="onTouchStart"
+        @touchmove.prevent="onTouchMove"
+        @touchend="editor.onTouchEnd"
+      />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.canvas-editor-canvas-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
 .canvas-editor-canvas {
   position: relative;
+  box-sizing: border-box;
   border: var(--canvas-border, 1px solid var(--color-border));
   border-radius: var(--canvas-radius, var(--radius-md));
   box-shadow: var(--canvas-shadow, none);
   overflow: hidden;
   background: #fff;
-  width: 100%;
-  flex-grow: var(--canvas-flex-grow, 1);
-  height: var(--canvas-height, auto);
+
+  /* The 3px keeps the drop shadow inside the editor, which clips what overflows it */
+  width: min(100cqw - 3px, (100cqh - 3px) * v-bind('width / height'));
+  flex: none;
   aspect-ratio: v-bind('`${width} / ${height}`');
 }
 
