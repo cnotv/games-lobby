@@ -4,7 +4,11 @@ import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
 import { useRhythmGameSession } from './useRhythmGameSession'
+import { useRoute } from 'vue-router'
 import { useRoomId } from '@/composables/useRoomId'
+import { useShareParameters } from '@/composables/useShareParameters'
+import { buildShareQuery, readShareQuery } from './shareLink'
+import { SHARE_QUERY_KEYS } from './config'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import {
   loadProfile,
@@ -25,6 +29,30 @@ import { findGameInstrumentName } from './strudelInstruments'
 import type { ScheduledNote } from '@webgamekit/audio'
 
 const store = useRhythmGameStore()
+// A shared link outranks what this player picked last time; the lobby then picks its song.
+const { song: linkedSong, ...linkedOptions } = readShareQuery(useRoute().query)
+if (linkedOptions.difficulty) store.difficulty = linkedOptions.difficulty
+if (linkedOptions.playInstrument) store.playInstrument = linkedOptions.playInstrument
+store.holdNotes = linkedOptions.holdNotes ?? store.holdNotes
+store.learningMode = linkedOptions.learningMode ?? store.learningMode
+if (linkedSong) {
+  store.customSongValue = linkedSong
+  store.customStrudelTrack = linkedOptions.channel ?? null
+  store.isStrudelTrackMuted = linkedOptions.isChannelMuted ?? false
+}
+useShareParameters(() => {
+  const isStrudelSong = store.customSongValue !== null
+  return buildShareQuery({
+    // An uploaded song, or a host's, has no value anyone else could open.
+    song: store.customSongValue ?? (store.song === 'custom' ? undefined : store.song),
+    difficulty: store.difficulty,
+    playInstrument: store.playInstrument,
+    holdNotes: store.holdNotes,
+    learningMode: store.learningMode,
+    channel: isStrudelSong ? (store.customStrudelTrack ?? undefined) : undefined,
+    isChannelMuted: isStrudelSong ? store.isStrudelTrackMuted : undefined
+  })
+}, Object.values(SHARE_QUERY_KEYS))
 const {
   phase,
   playerList,

@@ -80,7 +80,9 @@ const emit = defineEmits<{
 const store = useRhythmGameStore()
 const selectedTrackIndex = ref(0)
 /** Leaves the picked channel of a Strudel song unheard in the round. */
-const isChannelMuted = ref(false)
+const isChannelMuted = ref(store.isStrudelTrackMuted)
+/** The channel to open the restored song on: the last round's, or a shared link's. */
+let restoredChannel = store.customStrudelTrack ?? undefined
 // The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
 const StrudelBassTab = defineAsyncComponent(() =>
   import('@webgamekit/strudel-editor').then((editor) => editor.StrudelBassTab)
@@ -319,9 +321,11 @@ const findPlayedTrack = <Track extends { name: string }>(
 const chooseOpeningTrack = (
   tracks: MidiTrackInfo[],
   instrumentFlag: string | null,
-  playInstrument: RgPlayInstrument
+  playInstrument: RgPlayInstrument,
+  channel: string | undefined
 ): { trackIndex: number; instrument: RgInstrument | null } => {
-  const playedTrack = findPlayedTrack(tracks, playInstrument)
+  const playedTrack =
+    tracks.find((track) => track.name === channel) ?? findPlayedTrack(tracks, playInstrument)
   return playedTrack === undefined
     ? {
         trackIndex: findStrudelTrackIndex(tracks, instrumentFlag) ?? tracks[0].index,
@@ -358,10 +362,14 @@ const pickStrudelSong = async (strudelId: string): Promise<void> => {
     const { trackIndex, instrument: gameInstrument } = chooseOpeningTrack(
       tracks,
       instrumentFlag,
-      props.playInstrument
+      props.playInstrument,
+      restoredChannel
     )
     selectedTrackIndex.value = trackIndex
-    if (gameInstrument !== null) announceInstrument(gameInstrument)
+    // A restored channel comes with its instrument, which stays as it is.
+    const keepsInstrument = restoredChannel !== undefined
+    restoredChannel = undefined
+    if (gameInstrument !== null) announceInstrument(gameInstrument, keepsInstrument)
     emitStrudelSong(props.difficulty)
     await loadSongSounds(song.code, isStillPicked)
   } catch {
@@ -394,9 +402,9 @@ const pickDifficulty = (difficultyValue: string): void => {
 }
 
 // A bass channel means the player has a bass in hand, unless they already said what they play.
-const announceInstrument = (instrument: RgInstrument): void => {
+const announceInstrument = (instrument: RgInstrument, keepsInstrument = false): void => {
   emit('instrumentPicked', instrument)
-  if (instrument === 'bass' && props.playInstrument === 'keys') {
+  if (!keepsInstrument && instrument === 'bass' && props.playInstrument === 'keys') {
     emit('update:playInstrument', 'bass')
   }
 }
@@ -437,6 +445,8 @@ const pickMode = (modeValue: string): void => {
 }
 
 const handleConfig = async (key: string, value: LobbyConfigValue): Promise<void> => {
+  // Another song has its own channels.
+  if (key === 'song') restoredChannel = undefined
   if (key === 'mode') pickMode(String(value))
   if (key === 'song') await pickSong(String(value))
   if (key === 'difficulty') pickDifficulty(String(value))

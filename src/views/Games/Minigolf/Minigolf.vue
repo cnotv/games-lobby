@@ -164,12 +164,6 @@ const handlePlayAgain = (): void => {
   session.broadcastStart()
 }
 
-const copyLink = async (): Promise<void> => {
-  const url = new URL(window.location.href)
-  url.searchParams.set('room', roomId.value)
-  await navigator.clipboard.writeText(url.toString())
-}
-
 onMounted(() => {
   store.reset()
   session.init()
@@ -190,12 +184,7 @@ onUnmounted(() => {
     @leave-room="handleLeaveRoom"
   >
     <template #header>
-      <GameHeader
-        :room-id="roomId"
-        :phase="phase"
-        @copy-link="copyLink"
-        @back-to-wizard="handleLeaveRoom"
-      />
+      <GameHeader :phase="phase" @back-to-wizard="handleLeaveRoom" />
     </template>
 
     <template #rules>

@@ -121,18 +121,6 @@ watch(timeLeft, (seconds) => {
   if (phase.value === 'drawing' && seconds > 0 && seconds <= COUNTDOWN_TICK_SECONDS) play('tick')
 })
 
-const shareableLink = computed(() => {
-  if (!roomId.value) return ''
-  const url = new URL(window.location.href)
-  url.searchParams.set('room', roomId.value)
-  return url.toString()
-})
-
-const copyLink = async (): Promise<void> => {
-  if (!shareableLink.value) return
-  await navigator.clipboard.writeText(shareableLink.value)
-}
-
 const handleMatchFound = (gameRoomId: string): void => {
   roomId.value = gameRoomId
   router.replace({ query: { ...route.query, room: gameRoomId } })
@@ -199,12 +187,7 @@ onMounted(() => {
     @leave-room="handleLeaveRoom"
   >
     <template #header>
-      <GameHeader
-        :room-id="roomId"
-        :phase="phase"
-        @copy-link="copyLink"
-        @back-to-wizard="handleLeaveRoom"
-      />
+      <GameHeader :phase="phase" @back-to-wizard="handleLeaveRoom" />
     </template>
 
     <template #rules>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useGameLobby } from '@/composables/useGameLobby'
-import { useRoomIdInUrl } from '@/composables/useRoomId'
+import { useOwnRoomIdOutOfUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
 import { pickFreshProfile } from '@/utils/playerProfile'
@@ -142,7 +142,7 @@ watch(
 
 const panel = inject(LOBBY_PANEL_KEY, undefined)
 
-useRoomIdInUrl(isPrivate, () => props.roomId)
+useOwnRoomIdOutOfUrl()
 
 const wizardRoot = ref<HTMLElement | null>(null)
 const multiplayerRoot = ref<HTMLElement | null>(null)
