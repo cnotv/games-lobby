@@ -11,7 +11,7 @@ import {
   findExpiredNotes,
   findWaitingNotes,
   findWaitingNoteInLane,
-  assignBassStrings,
+  assignStrings,
   evaluateRelease,
   findHeldNoteIndex,
   findFinishedHolds,
@@ -244,7 +244,7 @@ describe('findWaitingNoteInLane', () => {
   })
 })
 
-describe('assignBassStrings', () => {
+describe('assignStrings', () => {
   it('puts each note on its string and gives it the fret, keeping its time', () => {
     // Arrange
     const notes: RhythmNote[] = [
@@ -253,7 +253,7 @@ describe('assignBassStrings', () => {
     ]
 
     // Act
-    const strings = assignBassStrings(notes)
+    const strings = assignStrings(notes)
 
     // Assert
     expect(strings.map((note) => [note.lane, note.fret, note.time])).toEqual([
@@ -279,5 +279,40 @@ describe('playing the falling note exactly', () => {
   it('finds a waiting note only for its own pitch', () => {
     expect(findWaitingNoteInLane(notes, 3, 5000, 45)).toBe(0)
     expect(findWaitingNoteInLane(notes, 3, 5000, 46)).toBe(-1)
+  })
+})
+
+describe('guitar chart', () => {
+  it('puts each note on one of six strings', () => {
+    const notes = [{ lane: 0 as const, midiNote: 64, time: 0 }]
+
+    const [note] = assignStrings(notes, 'guitar')
+
+    expect(note).toMatchObject({ lane: 5, fret: 0 })
+  })
+
+  it.each([
+    { playedMidi: 76, index: 0 },
+    { playedMidi: 64, index: -1 }
+  ])('matches a high guitar note only in its own octave ($playedMidi)', ({ playedMidi, index }) => {
+    const notes = [{ lane: 5 as const, fret: 12, midiNote: 76, time: 0 }]
+
+    const found = findHittableNote(notes, 5, 0, playedMidi, 'guitar')
+
+    expect(found).toBe(index)
+  })
+})
+
+describe('one note at a time on strings', () => {
+  it.each(['bass', 'guitar'] as const)('keeps only the lowest note of a %s chord', (instrument) => {
+    const notes = [
+      { lane: 0 as const, midiNote: 50, time: 1000 },
+      { lane: 0 as const, midiNote: 43, time: 1010 },
+      { lane: 0 as const, midiNote: 45, time: 1500 }
+    ]
+
+    const strings = assignStrings(notes, instrument)
+
+    expect(strings.map(({ midiNote }) => midiNote)).toEqual([43, 45])
   })
 })

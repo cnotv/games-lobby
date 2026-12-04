@@ -35,8 +35,8 @@ const props = withDefaults(
     matchmakerRoom: string
     configFields: LobbyConfigField[]
     controls?: ControlsMapperGameConfig
-    /** Adds a Bass device to the Controls bindings, whose page is the `bass` slot. */
-    bassDevice?: boolean
+    /** Adds a stringed instrument to the Controls bindings, by this name, whose page is the `bass` slot. */
+    stringDeviceLabel?: string
     /** Adds a tab that runs an action, `actionTab`, instead of showing a page of its own. */
     actionTabLabel?: string
     showResults?: boolean
@@ -191,7 +191,7 @@ onMounted(() => {
         :actions="controls.actions"
         :default-mapping="controls.defaultMapping"
         :faux-pad="controls.fauxPad"
-        :bass-device="bassDevice"
+        :string-device-label="stringDeviceLabel"
       >
         <template #bass>
           <slot name="bass" />

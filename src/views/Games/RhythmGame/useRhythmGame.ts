@@ -1,7 +1,7 @@
 import { ref, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
+import { INSTRUMENTS } from '@webgamekit/bass-midi'
 import {
-  LANES,
   PIANO_NOTE_NAME_COUNT,
   NOTE_SPEED_PX_PER_MS,
   HIT_ZONE_RATIO,
@@ -10,7 +10,6 @@ import {
   NOTE_RADIUS,
   LANE_COLORS,
   LANE_KEYS,
-  BASS_STRING_NAMES,
   CONTROLS_GAME_ID,
   CONTROLS_DEFAULT_MAPPING,
   DIFFICULTY_TEMPO,
@@ -42,8 +41,9 @@ import {
   findExpiredNotes,
   findWaitingNotes,
   findWaitingNoteInLane,
-  assignBassStrings
+  assignStrings
 } from './rhythmGameUtilities'
+import { findStringInstrument, readLaneCount } from './stringInstrument'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
 
@@ -66,6 +66,8 @@ export type GameDeps = {
   /** Holds a live Strudel song at each note until the player plays it; other songs ignore it. */
   learningMode: boolean
   instrument: RgInstrument
+  /** The player plays a guitar, which lays the chart out on its six strings. */
+  isGuitarPlayed?: boolean
   /** Draws a piano keyboard, each note falling onto its own key, instead of the four lanes. */
   isPianoView?: boolean
   /** Leaves the notes and lane keys blank, where there is no keyboard to name. */
@@ -79,7 +81,7 @@ export type GameDeps = {
   customStrudelTrack?: string | null
   /** The lobby muted the charted track. */
   isStrudelTrackMuted?: boolean
-  /** The player hears their own bass, which replaces the song's and the chart's tones. */
+  /** The player hears their own bass or guitar, which replaces the song's and the chart's tones. */
   isOwnBassHeard: boolean
   customTempoRate?: number
   onScoreUpdate: (data: RgScore) => void
@@ -185,13 +187,14 @@ const spawnParticles = (
   canvas: HTMLCanvasElement,
   particles: Particle[],
   lane: RgLane,
-  result: 'perfect' | 'good' | 'miss'
+  result: 'perfect' | 'good' | 'miss',
+  laneCount: number
 ): void => {
-  const laneW = canvas.width / LANES
+  const laneW = canvas.width / laneCount
   const cx = laneW * lane + laneW / 2
   const cy = canvas.height * HIT_ZONE_RATIO
   const count = result === 'perfect' ? 8 : result === 'good' ? 5 : 3
-  const color = result === 'miss' ? '#ff4040' : LANE_COLORS[lane % LANES]
+  const color = result === 'miss' ? '#ff4040' : LANE_COLORS[lane]
   Array.from({ length: count }, () => {
     particles.push({ x: cx, y: cy, r: 4 + Math.random() * 6, alpha: 1, color, lane })
   })
@@ -204,7 +207,7 @@ const drawLaneIndicators = (
   laneActive: boolean[],
   laneLabels: readonly string[]
 ): void => {
-  Array.from({ length: LANES }, (_, lane) => lane).forEach((lane) => {
+  laneLabels.forEach((label, lane) => {
     const cx = laneW * lane + laneW / 2
     const isActive = laneActive[lane]
     const color = LANE_COLORS[lane]
@@ -222,7 +225,7 @@ const drawLaneIndicators = (
     ctx.font = `bold 13px monospace`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(laneLabels[lane], cx, h - 40)
+    ctx.fillText(label, cx, h - 40)
   })
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
@@ -253,13 +256,14 @@ const drawFrame = (
   const ctx = canvas.getContext('2d')
   if (!ctx) return particles
   const { width: w, height: h } = canvas
-  const laneW = w / LANES
+  const laneCount = context.laneLabels.length
+  const laneW = w / laneCount
   const hitZoneY = h * HIT_ZONE_RATIO
 
   ctx.clearRect(0, 0, w, h)
   ctx.fillStyle = '#07070f'
   ctx.fillRect(0, 0, w, h)
-  Array.from({ length: LANES - 1 }, (_, i) => i + 1).forEach((i) => {
+  Array.from({ length: laneCount - 1 }, (_, i) => i + 1).forEach((i) => {
     ctx.strokeStyle = 'rgba(255,255,255,0.06)'
     ctx.lineWidth = 1
     ctx.beginPath()
@@ -286,7 +290,7 @@ const drawFrame = (
   ctx.lineTo(w, hitZoneY)
   ctx.stroke()
 
-  Array.from({ length: LANES }, (_, lane) => lane).forEach((lane) => {
+  Array.from({ length: laneCount }, (_, lane) => lane).forEach((lane) => {
     ctx.strokeStyle = `${LANE_COLORS[lane]}80`
     ctx.lineWidth = 3
     ctx.beginPath()
@@ -399,8 +403,35 @@ const applyHitFeedback = (
 ): void => {
   if (result !== 'miss') {
     laneFlashes[lane] = { alpha: 1, result, midi: midiNote }
-    if (canvas) spawnParticles(canvas, particles, lane, result)
+    if (canvas) spawnParticles(canvas, particles, lane, result, laneFlashes.length)
   }
+}
+
+type LanePress = {
+  notes: RhythmNote[]
+  lane: RgLane
+  currentMs: number
+  playedMidi?: number
+  /** The learning song is stopped, waiting for a note. */
+  isHolding: boolean
+}
+
+// A held song has stopped for its note, so playing it is right however far the clock ran on.
+const findPressedNote = (
+  press: LanePress,
+  deps: GameDeps
+): { index: number; isWaiting: boolean } => {
+  const { notes, lane, currentMs, playedMidi, isHolding } = press
+  const stringInstrument = findStringInstrument(deps) ?? undefined
+  const waitingIndex = isHolding
+    ? findWaitingNoteInLane(notes, lane, currentMs, playedMidi, stringInstrument)
+    : -1
+  return waitingIndex === -1
+    ? {
+        index: findHittableNote(notes, lane, currentMs, playedMidi, stringInstrument),
+        isWaiting: false
+      }
+    : { index: waitingIndex, isWaiting: true }
 }
 
 type RoundMoment = DrawContext & {
@@ -412,13 +443,14 @@ type RoundMoment = DrawContext & {
 }
 
 /**
- * What each of the four lane keys is called.
+ * What each lane is called: its key, or its string.
  * @param deps - The round's instrument and letter choice
  * @returns One label per lane, empty when letters are hidden
  */
 export const readLaneLabels = (deps: GameDeps): readonly string[] => {
-  if (deps.areLettersHidden) return Array.from({ length: LANES }, () => '')
-  return deps.instrument === 'bass' ? BASS_STRING_NAMES : LANE_KEYS
+  if (deps.areLettersHidden) return Array.from({ length: readLaneCount(deps) }, () => '')
+  const stringInstrument = findStringInstrument(deps)
+  return stringInstrument ? INSTRUMENTS[stringInstrument].stringNames : LANE_KEYS
 }
 
 // Draws one frame in the round's view and returns the particles still alive.
@@ -441,15 +473,16 @@ const drawRound = (
 }
 
 /**
- * The chart laid out for the round's view; a bass chart's frets are dropped with the letters.
+ * The chart laid out for the round's view; a string chart's frets are dropped with the letters.
  * @param notes - The song's chart
  * @param deps - The round's view, instrument and letter choice
  * @returns The notes in their lanes
  */
 export const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] => {
   if (deps.isPianoView) return assignPianoKeys(notes)
-  if (deps.instrument !== 'bass') return notes
-  const strung = assignBassStrings(notes)
+  const stringInstrument = findStringInstrument(deps)
+  if (!stringInstrument) return notes
+  const strung = assignStrings(notes, stringInstrument)
   return deps.areLettersHidden ? strung.map(({ fret: _fret, ...note }) => note) : strung
 }
 
@@ -461,7 +494,7 @@ const applyMissFeedback = (
 ): void => {
   note.hit = 'miss'
   laneFlashes[note.lane] = { alpha: 0.6, result: 'miss', midi: note.midiNote }
-  if (canvas) spawnParticles(canvas, particles, note.lane, 'miss')
+  if (canvas) spawnParticles(canvas, particles, note.lane, 'miss', laneFlashes.length)
 }
 
 const isSongOver = (notes: RhythmNote[], currentMs: number): boolean => {
@@ -488,7 +521,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   const { score, combo, maxCombo, perfect, good, miss, emitScore, registerHit } = useRoundScore(
     deps.onScoreUpdate
   )
-  const laneActive = ref<boolean[]>([false, false, false, false])
+  const laneActive = ref<boolean[]>(Array.from({ length: readLaneCount(deps) }, () => false))
   const pianoRange = ref(getPianoRange([]))
   const isLearning = isLearningRound(deps)
 
@@ -498,8 +531,8 @@ export const useRhythmGame = (deps: GameDeps) => {
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
-  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : LANES
-  // Particles are placed by the four lanes; the keyboard lights its keys instead.
+  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : readLaneCount(deps)
+  // Particles are placed by the lanes; the keyboard lights its keys instead.
   const effectsCanvas = (): HTMLCanvasElement | null =>
     deps.isPianoView ? null : deps.canvas.value
   const laneFlashes: LaneFlash[] = Array.from({ length: laneCount }, () => ({
@@ -515,15 +548,11 @@ export const useRhythmGame = (deps: GameDeps) => {
   const pressLane = (lane: RgLane, playedMidi?: number): void => {
     const currentMs = readCurrentMs()
 
-    // A held song has stopped for this note, so playing it is right however far the clock ran on.
-    const waitingIndex =
-      isLearning && isHeld() ? findWaitingNoteInLane(notes, lane, currentMs, playedMidi) : -1
-    const index =
-      waitingIndex === -1 ? findHittableNote(notes, lane, currentMs, playedMidi) : waitingIndex
+    const press = { notes, lane, currentMs, playedMidi, isHolding: isLearning && isHeld() }
+    const { index, isWaiting } = findPressedNote(press, deps)
     if (index === -1) return
 
-    const result =
-      waitingIndex === -1 ? evaluateHit(Math.abs(notes[index].time - currentMs)) : 'perfect'
+    const result = isWaiting ? 'perfect' : evaluateHit(Math.abs(notes[index].time - currentMs))
     notes[index].hit = result
     notes[index].holding = notes[index].durationMs !== undefined && result !== 'miss'
     if (isLearning && isHeld() && findWaitingNotes(notes, readCurrentMs()).length === 0) {

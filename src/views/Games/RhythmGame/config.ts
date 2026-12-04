@@ -13,6 +13,8 @@ import type {
 export const LANES = 4
 export const HIT_WINDOW_PERFECT_MS = 50
 export const HIT_WINDOW_GOOD_MS = 120
+/** Notes of a string chart this close together count as one chord, of which one is charted. */
+export const CHORD_WINDOW_MS = 30
 export const NOTE_SPEED_PX_PER_MS = 0.35
 export const HIT_ZONE_RATIO = 0.82
 export const NOTE_HEIGHT = 28
@@ -52,10 +54,16 @@ export const HOLD_END_GAP_PX = 30
 export const SCORE_HOLD_BONUS = 200
 export const MATCHMAKER_ROOM = 'rhythm-game-matchmaker'
 
-export const LANE_COLORS = ['#00e5ff', '#ff4081', '#ffd740', '#69ff47'] as const
+/** One per lane; the last two are only used by a guitar's fifth and sixth strings. */
+export const LANE_COLORS: readonly string[] = [
+  '#00e5ff',
+  '#ff4081',
+  '#ffd740',
+  '#69ff47',
+  '#c3b1e1',
+  '#ffc9a9'
+]
 export const LANE_KEYS = ['D', 'F', 'J', 'K'] as const
-/** The lanes of a bass chart are its strings, lowest first. */
-export const BASS_STRING_NAMES = ['E', 'A', 'D', 'G'] as const
 export const LANE_DIRECTIONS = ['left', 'down', 'up', 'right'] as const
 
 export const CONTROLS_GAME_ID = 'rhythm-game'
@@ -111,6 +119,9 @@ type InstrumentPreset = {
 /** The Strudel sound the Bass section's synth plays each note on: a real bass, whatever instrument the round uses. */
 export const RHYTHM_BASS_SYNTH_SOUND = 'gm_electric_bass_finger'
 
+/** The Strudel sound the Guitar section's synth plays each note on. */
+export const RHYTHM_GUITAR_SYNTH_SOUND = 'gm_electric_guitar_clean'
+
 /** The Bass section plays the bass through the synth rather than the raw input, until the player changes it. */
 export const RHYTHM_BASS_SYNTH_PERCENT = 100
 export const RHYTHM_BASS_MONITOR_PERCENT = 0
@@ -142,7 +153,7 @@ export type HitResult = 'perfect' | 'good' | 'miss'
 
 export type RhythmNote = {
   lane: RgLane
-  /** Set on a bass chart, where the lane is a string: the fret the note is played at. */
+  /** Set on a string chart, where the lane is a string: the fret the note is played at. */
   fret?: number
   midiNote: number
   time: number
@@ -229,7 +240,8 @@ export const MULTIPLAYER_MODES = [
 export const PLAY_INSTRUMENTS = [
   { id: 'keys', label: 'Keys' },
   { id: 'piano', label: 'Piano' },
-  { id: 'bass', label: 'Bass' }
+  { id: 'bass', label: 'Bass' },
+  { id: 'guitar', label: 'Guitar' }
 ] as const
 
 export const START_PREFERENCES_STORAGE_KEY = 'rhythm-game-start-preferences'
