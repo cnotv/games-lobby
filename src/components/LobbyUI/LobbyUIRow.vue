@@ -59,12 +59,15 @@ defineProps<{
   height: 1.2em;
   vertical-align: text-bottom;
   filter: var(--lui-icon-shadow);
-  animation: lui-row-blink 1s ease-in-out infinite;
+  opacity: 0;
+
+  /* A quick load is over before the delay, so the note does not flash. */
+  animation: lui-row-blink 1s ease-in-out 0.8s infinite;
 }
 
 @keyframes lui-row-blink {
   50% {
-    opacity: 0.15;
+    opacity: 1;
   }
 }
 
