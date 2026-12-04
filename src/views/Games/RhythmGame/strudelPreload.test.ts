@@ -4,9 +4,9 @@ import { preloadSongSounds, songFieldLabel } from './strudelPreload'
 describe('songFieldLabel', () => {
   it.each([
     { loading: false, sounds: null, label: 'Song' },
-    { loading: true, sounds: null, label: 'Song (reading notes)' },
-    { loading: true, sounds: { loaded: 3, total: 14 }, label: 'Song (loading sounds 3/14)' }
-  ])('reads $label', ({ loading, sounds, label }) => {
+    { loading: true, sounds: null, label: 'Song' },
+    { loading: true, sounds: { loaded: 3, total: 14 }, label: '3/14' }
+  ])('reads $label when loading is $loading', ({ loading, sounds, label }) => {
     expect(songFieldLabel(loading, sounds)).toBe(label)
   })
 })

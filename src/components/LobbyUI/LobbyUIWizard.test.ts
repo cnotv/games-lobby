@@ -103,11 +103,11 @@ describe('LobbyUIWizard', () => {
   })
 
   it.each([
-    { isLoading: true, spinners: 1 },
-    { isLoading: false, spinners: 0 }
+    { isLoading: true, loaders: 1 },
+    { isLoading: false, loaders: 0 }
   ])(
-    'shows $spinners spinner beside a field loading: $isLoading',
-    async ({ isLoading, spinners }) => {
+    'shows $loaders loaders beside a field loading: $isLoading',
+    async ({ isLoading, loaders }) => {
       // Arrange
       const wrapper = mountWizard()
 
@@ -119,7 +119,7 @@ describe('LobbyUIWizard', () => {
       })
 
       // Assert
-      expect(wrapper.findAll('.lui-row__spinner')).toHaveLength(spinners)
+      expect(wrapper.findAll('.lui-row__loader')).toHaveLength(loaders)
     }
   )
 })
