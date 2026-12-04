@@ -512,6 +512,23 @@ const clearCanvas = (canvas: HTMLCanvasElement | null): void => {
   if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
 }
 
+// The verdict on screen; the key replays its animation when the same verdict comes twice.
+const useHitDisplay = () => {
+  const lastHit = ref<'perfect' | 'good' | 'miss' | null>(null)
+  const hitKey = ref(0)
+  const showResult = (result: 'perfect' | 'good' | 'miss'): void => {
+    lastHit.value = result
+    hitKey.value++
+  }
+  return { lastHit, hitKey, showResult }
+}
+
+const createLaneFlashes = (laneCount: number): LaneFlash[] =>
+  Array.from({ length: laneCount }, () => ({ alpha: 0, result: 'perfect' as const }))
+
+const readProgress = (currentMs: number, durationMs: number): number =>
+  durationMs > 0 ? Math.min(1, Math.max(0, currentMs) / durationMs) : 0
+
 /**
  * Manage a rhythm game round: scoring, combo, lane input and the song's progress.
  * @param deps The scene, audio and chart the round plays against
@@ -526,8 +543,9 @@ export const useRhythmGame = (deps: GameDeps) => {
   const isLearning = isLearningRound(deps)
 
   const tempoRate = resolveTempoRate(deps)
-  const { scheduler, readCurrentMs, startSong, stopSong, pauseSong, resumeSong, isHeld } =
-    createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
+  const audio = createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
+  const { scheduler, readCurrentMs, startSong, stopSong, pauseSong, resumeSong, isHeld } = audio
+  let scheduledNotes: ScheduledNote[] = []
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
@@ -535,17 +553,14 @@ export const useRhythmGame = (deps: GameDeps) => {
   // Particles are placed by the lanes; the keyboard lights its keys instead.
   const effectsCanvas = (): HTMLCanvasElement | null =>
     deps.isPianoView ? null : deps.canvas.value
-  const laneFlashes: LaneFlash[] = Array.from({ length: laneCount }, () => ({
-    alpha: 0,
-    result: 'perfect' as const
-  }))
+  const laneFlashes = createLaneFlashes(laneCount)
   let lastFrameTime = 0
   let isDestroyed = false
-  const lastHit = ref<'perfect' | 'good' | 'miss' | null>(null)
-  const hitKey = ref(0)
+  const { lastHit, hitKey, showResult } = useHitDisplay()
   const progressPct = ref(0)
   const songDurationMs = ref(0)
   const pressLane = (lane: RgLane, playedMidi?: number): void => {
+    if (audio.isPaused()) return
     const currentMs = readCurrentMs()
 
     const press = { notes, lane, currentMs, playedMidi, isHolding: isLearning && isHeld() }
@@ -561,27 +576,32 @@ export const useRhythmGame = (deps: GameDeps) => {
 
     registerHit(result)
     applyHitFeedback(result, notes[index], laneFlashes, effectsCanvas(), particles)
-    lastHit.value = result
-    hitKey.value++
+    showResult(result)
     emitScore()
   }
 
-  const { finishHold, releaseLane } = useHoldNotes({
+  const { finishHold, releaseLane: releaseHeldLane } = useHoldNotes({
     getNotes: () => notes,
     readCurrentMs,
     round: { score, combo, registerHit, emitScore },
     laneFlashes,
-    showResult: (result) => {
-      lastHit.value = result
-      hitKey.value++
-    }
+    showResult
   })
+
+  // A key let go during a pause costs nothing: the hold carries on when the round does.
+  const releaseLane = (lane: number): void => {
+    if (!audio.isPaused()) releaseHeldLane(lane)
+  }
 
   const pianoKeys = usePianoKeys({ onPress: (lane) => pressLane(lane), onRelease: releaseLane })
 
   const gameLoop = (timestamp: number): void => {
     const dt = timestamp - lastFrameTime
     lastFrameTime = timestamp
+    if (audio.isPaused()) {
+      rafId = requestAnimationFrame(gameLoop)
+      return
+    }
     const currentMs = readCurrentMs()
     const canvas = deps.canvas.value
     if (!canvas) {
@@ -611,9 +631,7 @@ export const useRhythmGame = (deps: GameDeps) => {
       range: pianoRange.value,
       heldKeys: pianoKeys.heldKeys
     })
-    if (songDurationMs.value > 0) {
-      progressPct.value = Math.min(1, Math.max(0, currentMs) / songDurationMs.value)
-    }
+    progressPct.value = readProgress(currentMs, songDurationMs.value)
 
     if (isSongOver(notes, currentMs)) {
       scheduler.stop()
@@ -640,7 +658,8 @@ export const useRhythmGame = (deps: GameDeps) => {
       deps.backgroundNotes?.at(-1)?.time ?? 0,
       notes.at(-1)?.time ?? 0
     )
-    scheduler.start(song.scheduled, deps.startAt)
+    scheduledNotes = song.scheduled
+    scheduler.start(scheduledNotes, deps.startAt)
     startSong(deps.startAt, () => fetchSongBacking(deps.song).catch(() => null))
     lastFrameTime = performance.now()
     rafId = requestAnimationFrame(gameLoop)
@@ -670,6 +689,8 @@ export const useRhythmGame = (deps: GameDeps) => {
     hitKey,
     init,
     destroy,
+    pause: audio.pauseRound,
+    resume: () => audio.resumeRound(scheduledNotes),
     pressLane,
     releaseLane,
     pianoRange,

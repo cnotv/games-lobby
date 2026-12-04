@@ -222,6 +222,11 @@ const handleScoreUpdate = (data: RgScore): void => {
   }
 }
 
+const handleTogglePause = (): void => {
+  store.isPaused = !store.isPaused
+  if (!store.solo) session.broadcastPause(store.isPaused)
+}
+
 const handleSongEnd = (): void => {
   if (store.isBand) {
     store.winnerId = null
@@ -327,6 +332,8 @@ onMounted(() => {
       :start-at="gameStartAt"
       :opponent-name="rival.name"
       :opponent-score="rival.score"
+      :is-paused="store.isPaused"
+      @toggle-pause="handleTogglePause"
       @score-update="handleScoreUpdate"
       @song-end="handleSongEnd"
     />

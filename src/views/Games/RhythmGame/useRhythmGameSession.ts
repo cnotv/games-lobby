@@ -14,6 +14,7 @@ const SCORE_CHANNEL = 'rg-score'
 const GAMEOVER_CHANNEL = 'rg-gameover'
 const CHAT_CHANNEL = 'rg-chat'
 const RESTART_CHANNEL = 'rg-restart'
+const PAUSE_CHANNEL = 'rg-pause'
 
 type SessionOptions = { name: string; color: string; roomId: string }
 type ConfigPayload = {
@@ -47,6 +48,7 @@ type StartPayload = {
   startedParts?: Record<string, string>
 }
 type ScorePayload = RgScore
+type PausePayload = { isPaused: boolean }
 
 const makeSelfPlayer = (peerId: string, options: SessionOptions): RgPlayer => ({
   id: peerId,
@@ -114,6 +116,15 @@ export const applyStartPayload = (store: RhythmGameStore, data: StartPayload): v
   store.startedParts = data.startedParts ?? {}
 }
 
+/**
+ * Takes on a pause or resume another player pressed.
+ * @param store - The peer's game store
+ * @param data - The player's pause message
+ */
+export const applyPausePayload = (store: RhythmGameStore, data: PausePayload): void => {
+  store.isPaused = data.isPaused === true
+}
+
 const buildConfigPayload = (store: RhythmGameStore): ConfigPayload => ({
   song: store.song,
   difficulty: store.difficulty,
@@ -149,6 +160,9 @@ const bindGameData = (
   p2pOnData(s, SCORE_CHANNEL, (data: ScorePayload, peerId) => {
     store.updateScore(peerId, data)
   })
+
+  // Any player may pause or resume, so this is heard from every peer, not only the host.
+  p2pOnData(s, PAUSE_CHANNEL, (data: PausePayload) => applyPausePayload(store, data))
 
   p2pOnData(s, GAMEOVER_CHANNEL, (_data, peerId) => {
     // In a band each part ends in its own time.
@@ -247,6 +261,11 @@ export const useRhythmGameSession = (options: SessionOptions) => {
     p2pSendData(session.value, SCORE_CHANNEL, data)
   }
 
+  const broadcastPause = (isPaused: boolean): void => {
+    if (!session.value) return
+    p2pSendData(session.value, PAUSE_CHANNEL, { isPaused })
+  }
+
   const broadcastGameOver = (): void => {
     if (!session.value) return
     p2pSendData(session.value, GAMEOVER_CHANNEL, {})
@@ -262,6 +281,7 @@ export const useRhythmGameSession = (options: SessionOptions) => {
     localPeerId,
     startGame,
     broadcastScore,
+    broadcastPause,
     broadcastGameOver,
     onStart
   }

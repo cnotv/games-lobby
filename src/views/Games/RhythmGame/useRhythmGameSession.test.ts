@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
-import { applyConfigPayload, applyStartPayload } from './useRhythmGameSession'
+import { applyConfigPayload, applyPausePayload, applyStartPayload } from './useRhythmGameSession'
 
 const chart = [{ lane: 1 as const, midiNote: 60, time: 500 }]
 
@@ -82,5 +82,29 @@ describe('the multiplayer mode a host shares', () => {
     })
 
     expect(store.startedParts).toEqual({ peer: 'bass' })
+  })
+})
+
+describe('a pause pressed by another player', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('pauses and resumes the room', () => {
+    const store = useRhythmGameStore()
+
+    applyPausePayload(store, { isPaused: true })
+    expect(store.isPaused).toBe(true)
+
+    applyPausePayload(store, { isPaused: false })
+    expect(store.isPaused).toBe(false)
+  })
+
+  it('does not carry over into the next round', () => {
+    const store = useRhythmGameStore()
+    store.phase = 'playing'
+    store.isPaused = true
+
+    store.phase = 'summary'
+
+    expect(store.isPaused).toBe(false)
   })
 })

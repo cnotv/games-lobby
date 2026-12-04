@@ -46,6 +46,9 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
   const phase = ref<RgPhase>('lobby')
   const winnerId = ref<string | null>(null)
   const solo = ref(false)
+  /** The round is paused for the whole room; any player sets and lifts it. */
+  const isPaused = ref(false)
+  watch(phase, () => (isPaused.value = false), { flush: 'sync' })
   const song = ref<RgSong>('electric-pulse')
   const difficulty = ref<RgDifficulty>(remembered.difficulty)
   /** Local to each player: a sustained note is held, or tapped when this is off. */
@@ -148,6 +151,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     phase,
     winnerId,
     solo,
+    isPaused,
     song,
     difficulty,
     holdNotes,

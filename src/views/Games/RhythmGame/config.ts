@@ -172,6 +172,9 @@ export type RgSongDef = {
   chartUrl: string
 }
 
+/** How far ahead the note scheduler of `@webgamekit/audio` hands notes to the audio clock. */
+export const SCHEDULER_LOOKAHEAD_MS = 150
+
 /** Under 1, so the notes the player plays sit on top of the song. */
 export const BACKING_VOLUME = 0.7
 
