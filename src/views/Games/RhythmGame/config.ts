@@ -13,6 +13,11 @@ import type {
 export const LANES = 4
 export const HIT_WINDOW_PERFECT_MS = 50
 export const HIT_WINDOW_GOOD_MS = 120
+/**
+ * How far a note runs past the line before a Learning round stops for it, so a player on time never
+ * stops it. Past the good window a press in that gap would count for nothing.
+ */
+export const LEARNING_WAIT_GRACE_MS = 120
 /** Notes of a string chart this close together count as one chord, of which one is charted. */
 export const CHORD_WINDOW_MS = 30
 export const NOTE_SPEED_PX_PER_MS = 0.35

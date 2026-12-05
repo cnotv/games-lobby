@@ -41,6 +41,7 @@ import {
   stripHoldNotes,
   findExpiredNotes,
   findWaitingNotes,
+  findNotesToHoldFor,
   findWaitingNoteInLane,
   assignStrings
 } from './rhythmGameUtilities'
@@ -600,8 +601,8 @@ export const useRhythmGame = (deps: GameDeps) => {
     }
 
     findFinishedHolds(notes, currentMs).forEach((i) => finishHold(i, 'complete'))
-    const waitingNotes = deps.learningMode ? findWaitingNotes(notes, currentMs) : []
-    if (waitingNotes.length > 0) roundPause.waitAt(notes[waitingNotes[0]].time)
+    // The round stops where it is: stepping the clock back to the note would jerk the others.
+    if (deps.learningMode && findNotesToHoldFor(notes, currentMs).length > 0) roundPause.wait()
     // A waiting round never runs a note past its window, so nothing expires while learning.
     const expired = deps.learningMode ? [] : findExpiredNotes(notes, currentMs)
     expired.forEach((i) => {

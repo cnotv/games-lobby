@@ -7,18 +7,18 @@ const setup = () => {
 }
 
 describe('useRoundPause', () => {
-  it('holds the round at a waiting note until the note is played', () => {
+  it('holds the round for a waiting note until the note is played', () => {
     // Arrange
     const { audio, pause } = setup()
 
     // Act
-    pause.waitAt(1000)
+    pause.wait()
     const isWaiting = pause.isWaiting()
     pause.endWait()
 
     // Assert
     expect(isWaiting).toBe(true)
-    expect(audio.pauseRound).toHaveBeenCalledWith(1000)
+    expect(audio.pauseRound).toHaveBeenCalledTimes(1)
     expect(audio.resumeRound).toHaveBeenCalledTimes(1)
     expect(pause.isStopped()).toBe(false)
   })
@@ -26,7 +26,7 @@ describe('useRoundPause', () => {
   it('keeps waiting for the note after a pause is lifted', () => {
     // Arrange
     const { audio, pause } = setup()
-    pause.waitAt(1000)
+    pause.wait()
 
     // Act
     pause.pause()

@@ -45,7 +45,7 @@ vi.mock('@webgamekit/strudel-editor/helpers', () => ({
 import { createRhythmAudio } from './rhythmAudio'
 
 describe('createRhythmAudio holding a live song', () => {
-  it('keeps the clock at the note the round stopped for, then carries on from there', async () => {
+  it('keeps the clock where the round stopped, then carries on from there', async () => {
     // Arrange
     liveSong.calls.length = 0
     liveSong.position = { cycle: 2, cyclesPerSecond: 1 }
@@ -54,13 +54,13 @@ describe('createRhythmAudio holding a live song', () => {
     await vi.waitFor(() => expect(audio.readCurrentMs()).toBe(2000))
 
     // Act
-    audio.pauseRound(1900)
+    audio.pauseRound()
     const whileHeld = audio.readCurrentMs()
     await audio.resumeRound([])
 
     // Assert
-    expect(whileHeld).toBe(1900)
-    expect(audio.readCurrentMs()).toBeGreaterThanOrEqual(1900)
+    expect(whileHeld).toBe(2000)
+    expect(audio.readCurrentMs()).toBeGreaterThanOrEqual(2000)
     expect(liveSong.calls).toEqual(['pause', 'resume'])
   })
 })

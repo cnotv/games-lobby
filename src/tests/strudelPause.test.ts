@@ -37,10 +37,11 @@ describe('a paused Strudel song', () => {
     cyclist.pause()
     time.now += 60
     await cyclist.start()
+    const resumedAtCycle = cyclist.now()
     playFor(1)
 
-    // Assert: one second at half a cycle a second, give or take the scheduler's lookahead
-    expect(cyclist.now() - heldAtCycle).toBeGreaterThan(0.2)
-    expect(cyclist.now() - heldAtCycle).toBeLessThan(1)
+    // Assert: neither the lookahead nor the 60 s hold is skipped, then half a cycle a second
+    expect(Math.abs(resumedAtCycle - heldAtCycle)).toBeLessThan(0.005)
+    expect(cyclist.now() - resumedAtCycle).toBeCloseTo(0.5, 1)
   })
 })
