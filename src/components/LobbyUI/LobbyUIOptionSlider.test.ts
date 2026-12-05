@@ -16,7 +16,8 @@ describe('LobbyUIOptionSlider', () => {
     [3, 3, 0],
     [4, 4, 0],
     [5, 0, 2],
-    [12, 0, 2]
+    [10, 0, 2],
+    [11, 0, 3]
   ])('with %i options draws %i steps and %i arrows', (count, steps, arrows) => {
     const wrapper = mountSlider(count)
 
@@ -64,5 +65,33 @@ describe('LobbyUIOptionSlider', () => {
 
     expect(wrapper.findAll('.lui-option-slider__step')).toHaveLength(0)
     expect(wrapper.get('.lui-option-slider__value').text()).toBe('Label 0')
+  })
+
+  it.each([
+    [10, undefined, false],
+    [11, undefined, true],
+    [3, true, true],
+    [20, false, false]
+  ])('with %i options and showAll %s offers the list: %s', (count, showAll, offered) => {
+    const wrapper = mount(LobbyUIOptionSlider, {
+      props: { modelValue: 'v0', options: optionsOf(count), label: 'Level', showAll }
+    })
+
+    expect(wrapper.find('[aria-label="Show all Level"]').exists()).toBe(offered)
+  })
+
+  it('picks an option from the list and closes it', async () => {
+    const wrapper = mount(LobbyUIOptionSlider, {
+      props: { modelValue: 'v0', options: optionsOf(12), label: 'Level' },
+      global: { stubs: { teleport: true } }
+    })
+    await wrapper.get('[aria-label="Show all Level"]').trigger('click')
+    const choices = wrapper.findAll('.lui-option-dialog__option')
+
+    expect(choices).toHaveLength(12)
+    await choices[7].trigger('click')
+
+    expect(wrapper.emitted('update:modelValue')).toEqual([['v7']])
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 })

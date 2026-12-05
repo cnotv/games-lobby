@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { computed, nextTick, ref, watch } from 'vue'
+import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
+import LobbyUIIconButton from './LobbyUIIconButton.vue'
+import LobbyUIOptionDialog from './LobbyUIOptionDialog.vue'
 import LobbyUISlider from './LobbyUISlider.vue'
 import type { LobbyConfigSelectOption } from '@/types/lobbyWizard'
 
 const MAX_STEPPED_OPTIONS = 4
+const MAX_OPTIONS_WITHOUT_LIST = 10
 
 const props = withDefaults(
   defineProps<{
@@ -14,8 +17,10 @@ const props = withDefaults(
     size?: 'sm' | 'md'
     /** Shows only the picked value as sliding text, however few the options. */
     asText?: boolean
+    /** Offers every option in a dialog; left out, only past ten of them. */
+    showAll?: boolean
   }>(),
-  { size: 'md', asText: false }
+  { size: 'md', asText: false, showAll: undefined }
 )
 
 const emit = defineEmits<{
@@ -33,6 +38,22 @@ const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?
 const isStepped = computed(
   () => !props.asText && props.options.length > 1 && props.options.length <= MAX_STEPPED_OPTIONS
 )
+
+const offersList = computed(() => props.showAll ?? props.options.length > MAX_OPTIONS_WITHOUT_LIST)
+const isListOpen = ref(false)
+const listButtonReference = ref<InstanceType<typeof LobbyUIIconButton> | null>(null)
+
+const closeList = async (): Promise<void> => {
+  isListOpen.value = false
+  await nextTick()
+  const element = listButtonReference.value?.$el as HTMLElement | undefined
+  element?.focus()
+}
+
+const pickFromList = (value: string | number): void => {
+  emit('update:modelValue', value)
+  void closeList()
+}
 
 // Where the middle of the thumb stops for an option, which its dot and label are centred on.
 const stepPosition = (index: number): string =>
@@ -118,6 +139,26 @@ const pick = (index: number): void => {
     >
       <ChevronRight />
     </button>
+
+    <LobbyUIIconButton
+      v-if="offersList"
+      ref="listButtonReference"
+      size="sm"
+      :aria-label="`Show all ${label}`"
+      aria-haspopup="dialog"
+      @click="isListOpen = true"
+    >
+      <LayoutGrid class="lui-option-slider__list-icon" />
+    </LobbyUIIconButton>
+    <Teleport v-if="isListOpen" to="body">
+      <LobbyUIOptionDialog
+        :model-value="modelValue"
+        :options="options"
+        :label="label"
+        @pick="pickFromList"
+        @close="closeList"
+      />
+    </Teleport>
   </div>
 </template>
 
@@ -231,6 +272,12 @@ const pick = (index: number): void => {
 .lui-option-slider__arrow svg {
   width: 1.2em;
   height: 1.2em;
+}
+
+.lui-option-slider__list-icon {
+  width: 1.2em;
+  height: 1.2em;
+  filter: var(--lui-icon-shadow);
 }
 
 .lui-option-slider__arrow:disabled {
