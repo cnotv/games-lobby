@@ -19,10 +19,36 @@ export type NoteBarStyle = {
   isHolding?: boolean
 }
 
-/** Why a key of the drawn keyboard is not its own colour. */
-export type KeyTint = 'held' | 'hit' | 'miss'
+/** Why a target under a lane is lit. */
+export type TargetTint = 'held' | 'hit' | 'miss'
 
-export type KeyTints = Partial<Record<number, KeyTint>>
+export type TargetTints = Partial<Record<number, TargetTint>>
+
+/** A lane notes fall down: a string, a key letter, or a piano key, which is named by its note. */
+export type StageLane = {
+  id: number
+  x: number
+  width: number
+  color: string
+  label: string
+  /** Lies over its neighbours, as a black key does. */
+  isOverlay: boolean
+}
+
+export type Particle = { x: number; y: number; r: number; alpha: number; color: string }
+
+export type StageFrame = {
+  lanes: StageLane[]
+  isPiano: boolean
+  notes: RhythmNote[]
+  /** The lanes held down. */
+  activeIds: number[]
+  flashes: LaneFlash[]
+  particles: Particle[]
+  combo: number
+  currentMs: number
+  dt: number
+}
 
 export type PianoKey = { midi: number; isBlack: boolean; x: number; width: number }
 
@@ -31,6 +57,8 @@ export type LaneFlash = {
   result: 'perfect' | 'good' | 'miss'
   /** The note the verdict is for, which the piano keyboard flashes at its own key. */
   midi?: number
+  /** The id of the lane it shows on, set as the frame is drawn. */
+  target?: number
 }
 
 export type SongNotes = { midi: ArrayBuffer; cyclesPerSecond: number }

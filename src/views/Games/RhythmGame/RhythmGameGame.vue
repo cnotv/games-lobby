@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
-import RhythmPianoKeyboard from './RhythmPianoKeyboard.vue'
+import RhythmTargets from './RhythmTargets.vue'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { findStringInstrument, readLaneCount } from './stringInstrument'
@@ -18,7 +18,7 @@ import {
   type RgInstrument,
   type RhythmNote,
   MIDI_PIANO_NOTICES,
-  PIANO_KEYBOARD_HEIGHT_RATIO
+  HIT_ZONE_RATIO
 } from './config'
 import type { RgPlayInstrument } from './types'
 import type { RgScore } from '@/stores/rhythmGame'
@@ -258,12 +258,12 @@ onUnmounted(() => {
         @touchend="handleCanvasTouchEnd"
         @touchcancel="handleCanvasTouchEnd"
       />
-      <RhythmPianoKeyboard
-        v-if="isPianoView"
-        class="rg-game__keyboard"
-        :style="{ height: `${PIANO_KEYBOARD_HEIGHT_RATIO * 100}%` }"
-        :range="game.pianoRange.value"
-        :tints="game.keyTints.value"
+      <RhythmTargets
+        class="rg-game__targets"
+        :style="{ height: `${(1 - HIT_ZONE_RATIO) * 100}%` }"
+        :lanes="game.targets.value"
+        :tints="game.targetTints.value"
+        :is-keyboard="isPianoView"
         @press="game.pressKey"
         @release="game.releaseKey"
       />
@@ -393,7 +393,7 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.rg-game__keyboard {
+.rg-game__targets {
   position: absolute;
   bottom: 0;
   left: 0;
@@ -449,10 +449,10 @@ onUnmounted(() => {
   position: absolute;
   top: 70%;
   transform: translateX(-50%);
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-medium);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+  color: #fff;
   pointer-events: none;
   z-index: 5;
   animation: rg-played-note-fade 0.8s ease forwards;
@@ -474,10 +474,10 @@ onUnmounted(() => {
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-small);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  color: #fff;
   text-align: center;
   pointer-events: none;
   z-index: 5;

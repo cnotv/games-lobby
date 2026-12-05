@@ -7,7 +7,7 @@ import {
   type RgLane,
   type RhythmNote
 } from './config'
-import type { KeyTints, LaneFlash, PianoKey, PianoRange } from './types'
+import type { PianoKey, PianoRange } from './types'
 
 const isBlackKey = (midi: number): boolean =>
   PIANO_BLACK_PITCH_CLASSES.includes(midi % PIANO_NOTE_NAME_COUNT)
@@ -67,25 +67,6 @@ export const findShownKey = (range: PianoRange, midi: number): number =>
     : midi > range.highest
       ? findShownKey(range, midi - PIANO_NOTE_NAME_COUNT)
       : midi
-
-/**
- * Which keys light up: those held, and those a note was just judged on, which wins.
- * @param range - The keyboard's lowest and highest key
- * @param heldKeys - The notes held down, from any octave
- * @param flashes - The recent verdicts
- * @returns A tint for each lit key
- */
-export const readKeyTints = (
-  range: PianoRange,
-  heldKeys: Set<number>,
-  flashes: LaneFlash[]
-): KeyTints =>
-  Object.fromEntries([
-    ...[...heldKeys].map((held) => [findShownKey(range, held), 'held'] as const),
-    ...flashes
-      .filter((flash) => flash.alpha > 0 && flash.midi !== undefined)
-      .map((flash) => [flash.midi, flash.result === 'miss' ? 'miss' : 'hit'] as const)
-  ])
 
 /**
  * The lane a key presses on the piano keyboard: its note name, so any octave plays a note.

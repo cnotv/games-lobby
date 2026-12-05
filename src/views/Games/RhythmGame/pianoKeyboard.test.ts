@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  assignPianoKeys,
-  buildPianoKeys,
-  findShownKey,
-  getPianoRange,
-  readKeyTints
-} from './pianoKeyboard'
+import { assignPianoKeys, buildPianoKeys, findShownKey, getPianoRange } from './pianoKeyboard'
 
 describe('piano keyboard', () => {
   it.each([
@@ -28,22 +22,6 @@ describe('piano keyboard', () => {
     expect(cSharp.isBlack).toBe(true)
     expect(cSharp.width).toBeLessThan(c.width)
     expect(cSharp.x + cSharp.width / 2).toBe(100)
-  })
-
-  it('tints held keys and verdicts, the verdict first', () => {
-    const range = { lowest: 60, highest: 83 }
-    const flashes = [
-      { alpha: 1, result: 'miss' as const, midi: 62 },
-      { alpha: 1, result: 'good' as const, midi: 64 },
-      { alpha: 0, result: 'good' as const, midi: 65 }
-    ]
-
-    expect(readKeyTints(range, new Set([43, 62]), flashes)).toEqual({
-      // 43 sits under the keyboard, so its note name two octaves up stands for it.
-      67: 'held',
-      62: 'miss',
-      64: 'hit'
-    })
   })
 
   it.each([
