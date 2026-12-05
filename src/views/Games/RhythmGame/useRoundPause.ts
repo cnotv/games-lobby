@@ -24,9 +24,9 @@ export const useRoundPause = (audio: PausableAudio, readNotes: () => ScheduledNo
       reasons.isPaused = false
       return carryOn()
     },
-    waitAt: (noteMs: number): void => {
+    wait: (): void => {
       reasons.isWaiting = true
-      audio.pauseRound(noteMs)
+      audio.pauseRound()
     },
     endWait: (): void => {
       reasons.isWaiting = false

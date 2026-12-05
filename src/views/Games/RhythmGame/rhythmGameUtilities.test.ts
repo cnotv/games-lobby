@@ -10,6 +10,7 @@ import {
   findHittableNote,
   findExpiredNotes,
   findWaitingNotes,
+  findNotesToHoldFor,
   findWaitingNoteInLane,
   assignStrings,
   evaluateRelease,
@@ -208,6 +209,18 @@ describe('hold notes', () => {
 
   it('turns holds back into taps', () => {
     expect(stripHoldNotes([holdNote])).toEqual([{ lane: 1, midiNote: 64, time: 1000 }])
+  })
+})
+
+describe('findNotesToHoldFor', () => {
+  it.each([
+    { currentMs: 1000, expected: [] },
+    { currentMs: 1119, expected: [] },
+    { currentMs: 1120, expected: [0] }
+  ])('lets a note run its grace before the round stops: $currentMs ms', (row) => {
+    const notes = [{ lane: 0 as const, midiNote: 60, time: 1000 }]
+
+    expect(findNotesToHoldFor(notes, row.currentMs)).toEqual(row.expected)
   })
 })
 

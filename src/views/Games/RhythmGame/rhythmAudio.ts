@@ -26,8 +26,8 @@ export const createRhythmAudio = (
   readCurrentMs: () => number
   startSong: (startAt: number, loadBacking: () => Promise<ArrayBuffer | null>) => void
   stopSong: () => void
-  /** Stops the whole round, sound and clock, until it is resumed; at a given moment if named. */
-  pauseRound: (atMs?: number) => void
+  /** Stops the whole round, sound and clock, until it is resumed. */
+  pauseRound: () => void
   /** Carries the round on from where it was paused, playing the notes still ahead. */
   resumeRound: (notes: ScheduledNote[]) => Promise<void>
   isPaused: () => boolean
@@ -126,8 +126,9 @@ export const createRhythmAudio = (
     audio.heldAtMs = null
   }
 
-  const pauseRound = (atMs: number = readCurrentMs()): void => {
+  const pauseRound = (): void => {
     if (audio.paused !== null) return
+    const atMs = readCurrentMs()
     pauseSong(atMs)
     audio.paused = { atMs }
     audio.pauseCount += 1

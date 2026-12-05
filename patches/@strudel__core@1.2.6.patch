@@ -1,5 +1,5 @@
 diff --git a/dist/index.mjs b/dist/index.mjs
-index 345c62f69fe8f3089565d18ad96d33623dc458bb..7adfec68779c97216aea87afb7ad59c3f151b3a6 100644
+index 345c62f69fe8f3089565d18ad96d33623dc458bb..0a173542938e235183f30d1d18f651aa3a559393 100644
 --- a/dist/index.mjs
 +++ b/dist/index.mjs
 @@ -2970,7 +2970,9 @@ function ff(t, e, n = 0.05, s = 0.1, r = 0.1, o = globalThis.setInterval, i = gl
@@ -13,3 +13,13 @@ index 345c62f69fe8f3089565d18ad96d33623dc458bb..7adfec68779c97216aea87afb7ad59c3
  }
  class hf {
    constructor({
+@@ -3031,7 +3033,8 @@ class hf {
+     E("[cyclist] start"), this.clock.start(), this.setStarted(!0);
+   }
+   pause() {
+-    E("[cyclist] pause"), this.clock.pause(), this.setStarted(!1);
++    // Rewound to where it is heard: the next start would otherwise skip the queried lookahead.
++    this.started && (this.lastEnd = this.now() + (this.clock.duration + this.clock.minLatency) * this.cps), E("[cyclist] pause"), this.clock.pause(), this.setStarted(!1);
+   }
+   stop() {
+     E("[cyclist] stop"), this.clock.stop(), this.lastEnd = 0, this.setStarted(!1);

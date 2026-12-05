@@ -2,6 +2,7 @@ import { midiNoteToFreq, type ScheduledNote } from '@webgamekit/audio'
 import {
   HIT_WINDOW_PERFECT_MS,
   HIT_WINDOW_GOOD_MS,
+  LEARNING_WAIT_GRACE_MS,
   SCORE_PERFECT,
   SCORE_GOOD,
   SCORE_HOLD_BONUS,
@@ -190,6 +191,15 @@ export const findWaitingNotes = (notes: RhythmNote[], currentMs: number): number
     if (note.hit === undefined && note.time <= currentMs) accumulator.push(i)
     return accumulator
   }, [])
+
+/**
+ * Returns the waiting notes that have run past their grace, which stop a Learning round.
+ * @param notes - All notes
+ * @param currentMs - Current elapsed ms
+ * @returns Indices of the notes to stop for
+ */
+export const findNotesToHoldFor = (notes: RhythmNote[], currentMs: number): number[] =>
+  findWaitingNotes(notes, currentMs - LEARNING_WAIT_GRACE_MS)
 
 /**
  * Returns the first waiting note in a lane, whatever its distance from the clock.
