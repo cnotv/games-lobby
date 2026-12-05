@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
+import { isBassHeard, raiseBassMonitor, readRhythmBassPlayback } from './rhythmBassPlayback'
 
 describe('the bass heard in a round', () => {
   beforeEach(() => localStorage.clear())
@@ -32,5 +32,21 @@ describe('the bass heard in a round', () => {
     // Assert
     expect(playback).toEqual(expected)
     expect(isBassHeard(playback)).toBe(heard)
+  })
+})
+
+describe('muting the played channel', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('turns Monitor up to 100%, over what was left lower', () => {
+    // Arrange
+    localStorage.setItem('strudel-editor-bass-monitor-volume', '0')
+
+    // Act
+    raiseBassMonitor()
+
+    // Assert
+    expect(localStorage.getItem('strudel-editor-bass-monitor-volume')).toBe('100')
+    expect(readRhythmBassPlayback(true).monitorVolume).toBe(30)
   })
 })

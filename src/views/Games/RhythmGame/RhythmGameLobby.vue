@@ -21,6 +21,7 @@ import {
   SONGS,
   SOUND_PRELOAD_LIMIT_MS
 } from './config'
+import { raiseBassMonitor } from './rhythmBassPlayback'
 import type { RgPlayInstrument, SoundLoadProgress } from './types'
 import { preloadSongSounds, songFieldLabel } from './strudelPreload'
 import { useRhythmGameStore, type RgPlayer } from '@/stores/rhythmGame'
@@ -81,6 +82,8 @@ const store = useRhythmGameStore()
 const selectedTrackIndex = ref(0)
 /** Leaves the picked channel of a Strudel song unheard in the round. */
 const isChannelMuted = ref(store.isStrudelTrackMuted)
+/** The Bass tab reads Monitor only as it mounts, so a change from here mounts it again. */
+const bassTabVersion = ref(0)
 /** The channel to open the restored song on: the last round's, or a shared link's. */
 let restoredChannel = store.customStrudelTrack ?? undefined
 // The Bass tab is the editor's own, with its tuner, fretboard and calibration; it loads with the tab.
@@ -436,6 +439,10 @@ const pickTrack = (trackIndex: number): void => {
 
 const toggleChannelMute = (isMuted: boolean): void => {
   isChannelMuted.value = isMuted
+  if (isMuted) {
+    raiseBassMonitor()
+    bassTabVersion.value += 1
+  }
   emitStrudelSong(props.difficulty)
 }
 
@@ -528,6 +535,7 @@ const closeEditor = (): void => {
     <template #bass>
       <div class="rgl-bass" data-theme="dark">
         <StrudelBassTab
+          :key="bassTabVersion"
           :ui="BASS_TAB_UI"
           :instrument="playInstrument === 'guitar' ? 'guitar' : 'bass'"
           :instrument-picker="false"
