@@ -7,7 +7,7 @@ import {
   type RgLane,
   type RhythmNote
 } from './config'
-import type { PianoKey, PianoRange } from './types'
+import type { KeyTints, LaneFlash, PianoKey, PianoRange } from './types'
 
 const isBlackKey = (midi: number): boolean =>
   PIANO_BLACK_PITCH_CLASSES.includes(midi % PIANO_NOTE_NAME_COUNT)
@@ -55,23 +55,6 @@ export const buildPianoKeys = ({ lowest, highest }: PianoRange, width: number): 
 }
 
 /**
- * The key under a point.
- * @param keys - The keyboard
- * @param x - Distance from the keyboard's left edge
- * @param isInBlackZone - Whether the point is as high as the black keys reach
- * @returns The key, or undefined past the keyboard
- */
-export const findPianoKeyAt = (
-  keys: PianoKey[],
-  x: number,
-  isInBlackZone: boolean
-): PianoKey | undefined => {
-  const isUnder = (key: PianoKey): boolean => x >= key.x && x < key.x + key.width
-  const blackKey = isInBlackZone ? keys.find((key) => key.isBlack && isUnder(key)) : undefined
-  return blackKey ?? keys.find((key) => !key.isBlack && isUnder(key))
-}
-
-/**
  * The key that stands for a played note: itself, or the same note name in the nearest octave the
  * keyboard has, since a controller may sit octaves away from the song.
  * @param range - The keyboard's lowest and highest key
@@ -84,6 +67,25 @@ export const findShownKey = (range: PianoRange, midi: number): number =>
     : midi > range.highest
       ? findShownKey(range, midi - PIANO_NOTE_NAME_COUNT)
       : midi
+
+/**
+ * Which keys light up: those held, and those a note was just judged on, which wins.
+ * @param range - The keyboard's lowest and highest key
+ * @param heldKeys - The notes held down, from any octave
+ * @param flashes - The recent verdicts
+ * @returns A tint for each lit key
+ */
+export const readKeyTints = (
+  range: PianoRange,
+  heldKeys: Set<number>,
+  flashes: LaneFlash[]
+): KeyTints =>
+  Object.fromEntries([
+    ...[...heldKeys].map((held) => [findShownKey(range, held), 'held'] as const),
+    ...flashes
+      .filter((flash) => flash.alpha > 0 && flash.midi !== undefined)
+      .map((flash) => [flash.midi, flash.result === 'miss' ? 'miss' : 'hit'] as const)
+  ])
 
 /**
  * The lane a key presses on the piano keyboard: its note name, so any octave plays a note.

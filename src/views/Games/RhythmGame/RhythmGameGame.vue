@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
-import { usePianoPointer } from './usePianoPointer'
+import RhythmPianoKeyboard from './RhythmPianoKeyboard.vue'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { findStringInstrument, readLaneCount } from './stringInstrument'
@@ -17,7 +17,8 @@ import {
   type RgDifficulty,
   type RgInstrument,
   type RhythmNote,
-  MIDI_PIANO_NOTICES
+  MIDI_PIANO_NOTICES,
+  PIANO_KEYBOARD_HEIGHT_RATIO
 } from './config'
 import type { RgPlayInstrument } from './types'
 import type { RgScore } from '@/stores/rhythmGame'
@@ -79,6 +80,7 @@ const game = useRhythmGame({
   isStrudelTrackMuted: props.isStrudelTrackMuted,
   isOwnBassHeard: isBassHeard(bassPlayback),
   customTempoRate: props.customTempoRate,
+  onNotesDue: (midiNotes) => midiPiano.lightKeys(midiNotes),
   onScoreUpdate: (data) => emit('scoreUpdate', data),
   onSongEnd: () => emit('songEnd')
 })
@@ -104,12 +106,6 @@ const bass = useBassMidiController({
 })
 
 const midiPiano = useMidiPianoController({ onPress: game.pressKey, onRelease: game.releaseKey })
-
-const pianoPointer = usePianoPointer({
-  readRange: () => game.pianoRange.value,
-  pressKey: game.pressKey,
-  releaseKey: game.releaseKey
-})
 
 // Only the picked instrument is ever started, so at most one of the two has a note.
 const playedNote = computed(() => bass.lastPlayedNote.value ?? midiPiano.lastPlayedNote.value)
@@ -169,7 +165,7 @@ const releaseLaneAt = (clientX: number): void => {
   if (lane !== null) game.releaseLane(lane)
 }
 
-// The keyboard listens to pointer events instead, which know where on a key they landed.
+// The drawn keyboard takes its own presses.
 const handleCanvasMouseDown = (event: MouseEvent): void => {
   if (!isPianoView) pressLaneAt(event.clientX)
 }
@@ -261,9 +257,15 @@ onUnmounted(() => {
         @touchstart="handleCanvasTouch"
         @touchend="handleCanvasTouchEnd"
         @touchcancel="handleCanvasTouchEnd"
-        @pointerdown="isPianoView && pianoPointer.pressAt($event)"
-        @pointerup="pianoPointer.releasePointer"
-        @pointercancel="pianoPointer.releasePointer"
+      />
+      <RhythmPianoKeyboard
+        v-if="isPianoView"
+        class="rg-game__keyboard"
+        :style="{ height: `${PIANO_KEYBOARD_HEIGHT_RATIO * 100}%` }"
+        :range="game.pianoRange.value"
+        :tints="game.keyTints.value"
+        @press="game.pressKey"
+        @release="game.releaseKey"
       />
       <Transition name="rg-countdown">
         <div v-if="countdownValue !== null" class="rg-game__countdown">
@@ -389,6 +391,12 @@ onUnmounted(() => {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.rg-game__keyboard {
+  position: absolute;
+  bottom: 0;
+  left: 0;
 }
 
 .rg-game__countdown {

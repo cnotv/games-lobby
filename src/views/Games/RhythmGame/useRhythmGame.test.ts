@@ -52,6 +52,15 @@ describe('buildSongNotes', () => {
     expect(song.chart).toHaveLength(chart.length)
   })
 
+  it('lets a note land on the piano without a sound', () => {
+    const deps = makeDeps({ playInstrument: 'piano', isPianoView: true })
+
+    const song = buildSongNotes(chart, deps, 1)
+
+    expect(song.scheduled).toHaveLength(0)
+    expect(song.chart).toHaveLength(chart.length)
+  })
+
   it('leaves out the chart tones of a muted channel', () => {
     // Arrange
     const deps = makeDeps({ customStrudelCode: 's("bd")', isStrudelTrackMuted: true })

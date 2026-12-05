@@ -8,6 +8,16 @@ export type PlayedNote = { label: string; lane: RgLane; key: number; midi: numbe
 
 export type PianoRange = { lowest: number; highest: number }
 
+/** A falling note's edges, in pixels from the top of the canvas. */
+export type NoteBar = { top: number; bottom: number }
+
+export type NoteBarStyle = { x: number; width: number; color: string; label: string }
+
+/** Why a key of the drawn keyboard is not its own colour. */
+export type KeyTint = 'held' | 'hit' | 'miss'
+
+export type KeyTints = Partial<Record<number, KeyTint>>
+
 export type PianoKey = { midi: number; isBlack: boolean; x: number; width: number }
 
 export type LaneFlash = {

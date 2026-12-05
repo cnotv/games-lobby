@@ -1,12 +1,10 @@
-import { ref, onUnmounted, type Ref } from 'vue'
+import { ref, shallowRef, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
 import { INSTRUMENTS } from '@webgamekit/bass-midi'
 import {
   PIANO_NOTE_NAME_COUNT,
-  NOTE_SPEED_PX_PER_MS,
   HIT_ZONE_RATIO,
   NOTE_HEIGHT,
-  HOLD_END_GAP_PX,
   NOTE_RADIUS,
   LANE_COLORS,
   LANE_KEYS,
@@ -27,9 +25,10 @@ import { useHoldNotes } from './useHoldNotes'
 import { createRhythmAudio } from './rhythmAudio'
 import { useRoundPause } from './useRoundPause'
 import { drawPianoFrame } from './drawPianoFrame'
-import { assignPianoKeys, getPianoRange } from './pianoKeyboard'
+import { drawNoteBar, readNoteBar } from './noteBar'
+import { assignPianoKeys, getPianoRange, readKeyTints } from './pianoKeyboard'
 import { usePianoKeys } from './usePianoKeys'
-import type { LaneFlash, PianoRange, RgPlayInstrument } from './types'
+import type { KeyTints, LaneFlash, PianoRange, RgPlayInstrument } from './types'
 import {
   buildScheduledNotes,
   evaluateHit,
@@ -88,6 +87,8 @@ export type GameDeps = {
   customTempoRate?: number
   onScoreUpdate: (data: RgScore) => void
   onSongEnd: () => void
+  /** In Learning mode, the notes due now, for a keyboard that lights its keys. */
+  onNotesDue?: (midiNotes: number[]) => void
 }
 
 /**
@@ -120,7 +121,8 @@ export const buildSongNotes = (
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
   // A player whose bass is heard plays those notes themselves, and a muted channel stays silent.
-  const isChartSilent = deps.isOwnBassHeard || deps.isStrudelTrackMuted
+  // A piano note lands without a sound: the player's keyboard makes it.
+  const isChartSilent = deps.isPianoView || deps.isOwnBassHeard || deps.isStrudelTrackMuted
   const gameNotes = isChartSilent ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
@@ -222,21 +224,6 @@ const drawLaneIndicators = (
   ctx.textBaseline = 'alphabetic'
 }
 
-const drawFretNumber = (
-  ctx: CanvasRenderingContext2D,
-  fret: number,
-  centerX: number,
-  centerY: number
-): void => {
-  ctx.fillStyle = '#07070f'
-  ctx.font = 'bold 16px monospace'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(String(fret), centerX, centerY)
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-}
-
 const drawFrame = (
   canvas: HTMLCanvasElement,
   currentMs: number,
@@ -292,22 +279,14 @@ const drawFrame = (
 
   context.notes.forEach((note) => {
     if (note.hit !== undefined && !note.holding) return
-    const headY = Math.min(hitZoneY - (note.time - currentMs) * NOTE_SPEED_PX_PER_MS, hitZoneY)
-    const tailY = hitZoneY - (note.time + (note.durationMs ?? 0) - currentMs) * NOTE_SPEED_PX_PER_MS
-    if (headY < -NOTE_HEIGHT || tailY > h + NOTE_HEIGHT) return
-    const x = laneW * note.lane + 6
-    const nw = laneW - 12
-    const color = LANE_COLORS[note.lane]
-    ctx.shadowBlur = note.holding ? 24 : 12
-    ctx.shadowColor = color
-    ctx.fillStyle = color
-    ctx.beginPath()
-    const barTopY =
-      note.durationMs === undefined ? tailY - NOTE_HEIGHT / 2 : tailY + HOLD_END_GAP_PX
-    ctx.roundRect(x, barTopY, nw, headY + NOTE_HEIGHT / 2 - barTopY, NOTE_RADIUS)
-    ctx.fill()
-    ctx.shadowBlur = 0
-    if (note.fret !== undefined) drawFretNumber(ctx, note.fret, x + nw / 2, headY)
+    const bar = readNoteBar(note, currentMs, hitZoneY)
+    if (bar.bottom < 0) return
+    drawNoteBar(ctx, bar, {
+      x: laneW * note.lane + 6,
+      width: laneW - 12,
+      color: LANE_COLORS[note.lane],
+      label: note.fret === undefined ? '' : String(note.fret)
+    })
   })
 
   context.laneFlashes.forEach((flash, lane) => {
@@ -343,7 +322,7 @@ const drawFrame = (
       ctx.beginPath()
       ctx.roundRect(
         cx - nw / 2,
-        hitZoneY - (NOTE_HEIGHT * popScale) / 2,
+        hitZoneY - NOTE_HEIGHT * popScale,
         nw,
         NOTE_HEIGHT * popScale,
         NOTE_RADIUS
@@ -430,7 +409,6 @@ type RoundMoment = DrawContext & {
   dt: number
   particles: Particle[]
   range: PianoRange
-  heldKeys: Set<number>
 }
 
 /**
@@ -451,13 +429,13 @@ const drawRound = (
   deps: GameDeps,
   moment: Omit<RoundMoment, 'laneLabels'>
 ): Particle[] => {
-  const { currentMs, dt, particles, range, heldKeys, ...context } = moment
+  const { currentMs, dt, particles, range, ...context } = moment
   if (!deps.isPianoView) {
     const laneLabels = readLaneLabels(deps)
     return drawFrame(canvas, currentMs, dt, { ...context, laneLabels }, particles)
   }
   const { notes, combo, laneFlashes } = context
-  drawPianoFrame(canvas, { range, heldKeys, notes, combo, flashes: laneFlashes, currentMs })
+  drawPianoFrame(canvas, { range, notes, combo, currentMs })
   laneFlashes.forEach((flash) => {
     flash.alpha = Math.max(0, flash.alpha - dt * 0.004)
   })
@@ -521,6 +499,23 @@ const createLaneFlashes = (laneCount: number): LaneFlash[] =>
 const readProgress = (currentMs: number, durationMs: number): number =>
   durationMs > 0 ? Math.min(1, Math.max(0, currentMs) / durationMs) : 0
 
+// The drawn keyboard: the keys it spans and the ones lit.
+const usePianoDisplay = () => {
+  const pianoRange = ref(getPianoRange([]))
+  const keyTints = shallowRef<KeyTints>({})
+  // Replaced only when a key changes, so the keyboard is not redrawn every frame.
+  const showKeyTints = (heldKeys: Set<number>, flashes: LaneFlash[]): void => {
+    const tints = readKeyTints(pianoRange.value, heldKeys, flashes)
+    if (JSON.stringify(tints) !== JSON.stringify(keyTints.value)) keyTints.value = tints
+  }
+  return { pianoRange, keyTints, showKeyTints }
+}
+
+const reportNotesDue = (deps: GameDeps, notes: RhythmNote[], currentMs: number): void => {
+  if (!deps.learningMode) return
+  deps.onNotesDue?.(findWaitingNotes(notes, currentMs).map((index) => notes[index].midiNote))
+}
+
 /**
  * Manage a rhythm game round: scoring, combo, lane input and the song's progress.
  * @param deps The scene, audio and chart the round plays against
@@ -532,7 +527,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   )
   const roundLanes = readLaneCount(deps.playInstrument)
   const laneActive = ref<boolean[]>(Array.from({ length: roundLanes }, () => false))
-  const pianoRange = ref(getPianoRange([]))
+  const { pianoRange, keyTints, showKeyTints } = usePianoDisplay()
 
   const tempoRate = resolveTempoRate(deps)
   const audio = createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
@@ -621,9 +616,10 @@ export const useRhythmGame = (deps: GameDeps) => {
       laneFlashes,
       particles,
       laneActive: laneActive.value,
-      range: pianoRange.value,
-      heldKeys: pianoKeys.heldKeys
+      range: pianoRange.value
     })
+    if (deps.isPianoView) showKeyTints(pianoKeys.heldKeys, laneFlashes)
+    reportNotesDue(deps, notes, currentMs)
     progressPct.value = readProgress(currentMs, songDurationMs.value)
 
     if (isSongOver(notes, currentMs)) {
@@ -666,8 +662,6 @@ export const useRhythmGame = (deps: GameDeps) => {
     clearCanvas(deps.canvas.value)
   }
 
-  const mountControls = createControlsMounter(laneActive, pressLane, releaseLane)
-
   onUnmounted(destroy)
 
   return {
@@ -687,9 +681,10 @@ export const useRhythmGame = (deps: GameDeps) => {
     pressLane,
     releaseLane,
     pianoRange,
+    keyTints,
     pressKey: pianoKeys.pressKey,
     releaseKey: pianoKeys.releaseKey,
-    mountControls,
+    mountControls: createControlsMounter(laneActive, pressLane, releaseLane),
     songDurationMs,
     progressPct,
     getAccuracy: () => getAccuracy(perfect.value, good.value, miss.value),

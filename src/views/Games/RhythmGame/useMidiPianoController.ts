@@ -1,6 +1,7 @@
 import { onUnmounted, ref } from 'vue'
+import { LIGHT_KEYBOARD_RANGE } from './config'
 import { formatMidiNoteName } from './midiController'
-import { getPianoLane } from './pianoKeyboard'
+import { findShownKey, getPianoLane } from './pianoKeyboard'
 import type { PlayedNote } from './types'
 
 type MidiPianoStatus = 'idle' | 'starting' | 'connected' | 'no-device' | 'denied' | 'unsupported'
@@ -14,12 +15,17 @@ const NOTE_OFF = 0x80
 const NOTE_ON = 0x90
 /** The low half of a status byte is the channel, and every channel plays. */
 const MESSAGE_TYPE_MASK = 0xf0
+const CONTROL_CHANGE = 0xb0
+const CHANNEL_VOLUME = 7
+/** The volume a MIDI channel starts at, given back when the round closes. */
+const DEFAULT_CHANNEL_VOLUME = 100
+const FULL_VELOCITY = 127
 
 /**
- * Reads the keys of a MIDI keyboard, over USB or Bluetooth, and keeps the last note played so
- * the game can show it.
+ * Reads the keys of a MIDI keyboard, over USB or Bluetooth, keeps the last note played so the
+ * game can show it, and lights keys on a keyboard that can.
  * @param deps The key handlers
- * @returns The connection status, the last played note and the start action
+ * @returns The connection status, the last played note, and the start and light actions
  */
 export const useMidiPianoController = (deps: MidiPianoDeps) => {
   const status = ref<MidiPianoStatus>('idle')
@@ -54,6 +60,37 @@ export const useMidiPianoController = (deps: MidiPianoDeps) => {
     else if (type === NOTE_ON || type === NOTE_OFF) releaseKey(midi)
   }
 
+  const litKeys = new Set<number>()
+  let isLightChannelMuted = false
+
+  // Every status byte is on channel 1, the one a Yamaha EZ keyboard lights its keys for.
+  const sendToOutputs = (message: number[]): void =>
+    access?.outputs.forEach((output) => output.send(message))
+
+  const lightKeys = (midiNotes: number[]): void => {
+    const wanted = new Set(midiNotes.map((midi) => findShownKey(LIGHT_KEYBOARD_RANGE, midi)))
+    const toDarken = [...litKeys].filter((midi) => !wanted.has(midi))
+    const toLight = [...wanted].filter((midi) => !litKeys.has(midi))
+    // The channel is silenced first, so a lit key shows the note without playing it.
+    if (toLight.length > 0 && !isLightChannelMuted) {
+      sendToOutputs([CONTROL_CHANGE, CHANNEL_VOLUME, 0])
+      isLightChannelMuted = true
+    }
+    toDarken.forEach((midi) => {
+      litKeys.delete(midi)
+      sendToOutputs([NOTE_OFF, midi, 0])
+    })
+    toLight.forEach((midi) => {
+      litKeys.add(midi)
+      sendToOutputs([NOTE_ON, midi, FULL_VELOCITY])
+    })
+  }
+
+  const restoreLights = (): void => {
+    lightKeys([])
+    if (isLightChannelMuted) sendToOutputs([CONTROL_CHANGE, CHANNEL_VOLUME, DEFAULT_CHANNEL_VOLUME])
+  }
+
   const listenToInputs = (): void => {
     if (access === null) return
     const inputs = [...access.inputs.values()]
@@ -81,9 +118,10 @@ export const useMidiPianoController = (deps: MidiPianoDeps) => {
   onUnmounted(() => {
     isDestroyed = true
     if (access === null) return
+    restoreLights()
     access.onstatechange = null
     access.inputs.forEach((input) => (input.onmidimessage = null))
   })
 
-  return { status, lastPlayedNote, start }
+  return { status, lastPlayedNote, start, lightKeys }
 }

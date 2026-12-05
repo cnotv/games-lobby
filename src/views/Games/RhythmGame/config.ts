@@ -39,6 +39,9 @@ export const PIANO_BLACK_KEY_WIDTH_RATIO = 0.62
 export const PIANO_BLACK_KEY_HEIGHT_RATIO = 0.62
 /** Share of the canvas, from the bottom, that the keyboard fills. */
 export const PIANO_KEYBOARD_HEIGHT_RATIO = 0.22
+export const NOTE_LABEL_COLOR = '#07070f'
+/** The 61 keys of a keyboard with key lights, such as the Yamaha EZ-220. */
+export const LIGHT_KEYBOARD_RANGE = { lowest: 36, highest: 96 } as const
 export const PIANO_COLORS = {
   background: '#07070f',
   whiteKey: '#f4efe6',
@@ -49,7 +52,6 @@ export const PIANO_COLORS = {
   blackNote: '#c3b1e1',
   hit: '#ffd740',
   miss: '#ff4040',
-  noteText: '#07070f',
   octaveLine: 'rgba(255,255,255,0.1)'
 } as const
 
