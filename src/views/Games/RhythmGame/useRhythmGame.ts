@@ -1,6 +1,6 @@
 import { ref, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
-import { INSTRUMENTS } from '@webgamekit/bass-midi'
+import { INSTRUMENTS, type Instrument } from '@webgamekit/bass-midi'
 import {
   PIANO_NOTE_NAME_COUNT,
   NOTE_SPEED_PX_PER_MS,
@@ -68,8 +68,8 @@ export type GameDeps = {
   /** Holds a live Strudel song at each note until the player plays it; other songs ignore it. */
   learningMode: boolean
   instrument: RgInstrument
-  /** The player plays a guitar, which lays the chart out on its six strings. */
-  isGuitarPlayed?: boolean
+  /** The player plays a bass or a guitar, which lays the chart out on its strings. */
+  stringsPlayed?: Instrument
   /** Draws a piano keyboard, each note falling onto its own key, instead of the four lanes. */
   isPianoView?: boolean
   /** Leaves the notes and lane keys blank, where there is no keyboard to name. */

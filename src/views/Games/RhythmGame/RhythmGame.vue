@@ -25,7 +25,7 @@ import GameHeader from '@/components/GameHeader.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
 import RhythmGameLobby from './RhythmGameLobby.vue'
 import RhythmGameGame from './RhythmGameGame.vue'
-import type { RgSong, RgDifficulty, RhythmNote } from './config'
+import type { RgDifficulty, RhythmNote } from './config'
 import type { RgScore } from '@/stores/rhythmGame'
 import { findGameInstrumentName } from './strudelInstruments'
 import type { ScheduledNote } from '@webgamekit/audio'
@@ -183,19 +183,6 @@ const handleMidiParsed = (
   store.song = 'custom'
 }
 
-const handleSongPicked = (pickedSong: RgSong): void => {
-  store.customNotes = null
-  store.backgroundNotes = null
-  store.customSongName = ''
-  store.customStrudelCode = null
-  store.customStrudelTrack = null
-  store.isStrudelTrackMuted = false
-  store.customTempoRate = 1
-  store.customSongValue = null
-  store.bandParts = []
-  store.song = pickedSong
-}
-
 const handleStartGame = (): void => {
   const isSolo = playerList.value.length <= 1
   if (isSolo) {
@@ -320,7 +307,7 @@ onMounted(() => {
       @leave-room="handleLeaveRoom"
       @play-again="handleRestart"
       @midi-parsed="handleMidiParsed"
-      @song-picked="handleSongPicked"
+      @song-picked="store.pickBuiltInSong"
       @instrument-picked="store.instrument = $event"
       @update:difficulty="store.difficulty = $event"
       @update:hold-notes="store.holdNotes = $event"

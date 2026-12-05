@@ -56,15 +56,17 @@ let controls: { destroyControls: () => void } | null = null
 
 const isPianoView = props.playInstrument === 'piano'
 // Read once as the round starts: the lobby, where it is set, is closed from here on.
-const bassPlayback = readRhythmBassPlayback(
+const stringsPlayed =
   props.playInstrument === 'bass' || props.playInstrument === 'guitar'
-)
-const isGuitarPlayed = props.playInstrument === 'guitar'
-const laneCount = readLaneCount({ instrument: props.instrument, isGuitarPlayed })
+    ? props.playInstrument
+    : undefined
+const bassPlayback = readRhythmBassPlayback(stringsPlayed !== undefined)
+const isGuitarPlayed = stringsPlayed === 'guitar'
+const laneCount = readLaneCount({ instrument: props.instrument, stringsPlayed })
 
 const game = useRhythmGame({
   isPianoView,
-  isGuitarPlayed,
+  stringsPlayed,
   areLettersHidden: props.playInstrument === 'keys' && isTouchScreen(),
   canvas,
   song: props.song,
@@ -196,7 +198,7 @@ onMounted(async () => {
   // Four lane keys cannot play a keyboard.
   if (!isPianoView) controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
-  if (props.playInstrument === 'bass' || isGuitarPlayed) void bass.start()
+  if (stringsPlayed) void bass.start()
   if (props.playInstrument === 'piano') void midiPiano.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()

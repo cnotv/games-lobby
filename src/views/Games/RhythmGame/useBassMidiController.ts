@@ -43,7 +43,7 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
   const plugged = deps.plugged ?? 'bass'
   const stringInstrument = findStringInstrument({
     instrument: deps.instrument,
-    isGuitarPlayed: plugged === 'guitar'
+    stringsPlayed: plugged
   })
   const synthSound = plugged === 'guitar' ? RHYTHM_GUITAR_SYNTH_SOUND : RHYTHM_BASS_SYNTH_SOUND
   const synth = createBassSynthPlayer({
