@@ -47,6 +47,7 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
       :label="field.label"
       :size="size"
       :as-text="field.asText"
+      :show-all="field.showAll"
       @update:model-value="emit('change', field.key, $event)"
     />
     <input

@@ -181,6 +181,15 @@ const handleControlAction = (
   return false
 }
 
+// Focus also moves by mouse or by a dialog picking its own start, so navigation goes on from
+// whatever holds it.
+const followFocus = (state: FocusState, rows: HTMLElement[], active: Element | null): void => {
+  const row = rows.findIndex((candidate) => candidate.contains(active))
+  if (row < 0) return
+  state.row.value = row
+  state.col.value = Math.max(0, queryFocusables(rows[row]).indexOf(active as HTMLElement))
+}
+
 const runMenuAction = (
   state: FocusState,
   action: MenuAction,
@@ -190,7 +199,9 @@ const runMenuAction = (
   if (isPaused()) return
   const active = document.activeElement
   const rows = queryRows(state.panel.value)
-  if (!rows.length || handleControlAction(state, active, action, rows.length)) return
+  if (!rows.length) return
+  followFocus(state, rows, active)
+  if (handleControlAction(state, active, action, rows.length)) return
 
   const handlers: Record<MenuAction, () => void> = {
     up: () => moveRow(state, -1, rows.length),

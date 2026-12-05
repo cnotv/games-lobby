@@ -64,16 +64,24 @@ const preventScrollKeys = (event: KeyboardEvent): void => {
   if (shouldPreventDefault(event)) event.preventDefault()
 }
 
+/** Fired on a range input picked with a face button, for a slider that can list its values. */
+export const RANGE_SELECT_EVENT = 'lui-range-select'
+
 /**
  * Moves a focused range input one step on a left or right menu action and reports it as
  * the user's own input. The native arrow keys are blocked above, so keyboard and gamepad
- * both go through here.
+ * both go through here. A face button is announced as `RANGE_SELECT_EVENT`.
  * @param element The focused element
  * @param action The menu action received
  * @returns True when the action belonged to a range input
  */
 export const slideRangeInput = (element: Element | null, action: MenuAction): boolean => {
   if (!(element instanceof HTMLInputElement) || element.type !== 'range') return false
+  // Both face buttons that get called X: cross activates, the west one decreases.
+  if (action === 'activate' || action === 'decrease') {
+    element.dispatchEvent(new Event(RANGE_SELECT_EVENT, { bubbles: true }))
+    return false
+  }
   if (action !== 'left' && action !== 'right') return false
   const previous = element.value
   if (action === 'right') element.stepUp()

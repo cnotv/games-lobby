@@ -29,7 +29,8 @@ export const useGamepadHint = (editingElement: { value: HTMLElement | null }) =>
 
   const describeControl = (element: HTMLElement): HintPart[] => {
     if (element instanceof HTMLInputElement && element.type === 'range') {
-      return [{ glyph: '↔', label: 'Change' }]
+      const change = { glyph: '↔', label: 'Change' }
+      return element.dataset.luiList ? [change, { glyph: '✕', label: 'List' }] : [change]
     }
     if (isNumberInput(element)) {
       return editingElement.value === element

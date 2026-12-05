@@ -14,6 +14,8 @@ export type LobbyConfigField = {} & (
       options: LobbyConfigSelectOption[]
       /** Draws sliding text however few the options. */
       asText?: boolean
+      /** Offers every option in a dialog; left out, only past ten of them. */
+      showAll?: boolean
       /** Shows a spinner beside the label while the pick is not ready. */
       isLoading?: boolean
     }
