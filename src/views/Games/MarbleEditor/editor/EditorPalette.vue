@@ -118,8 +118,8 @@ const handleColorInput = (event: Event): void => {
   padding: 0;
   cursor: pointer;
   background: transparent;
-  border: 2px solid var(--lui-button-border-color);
-  border-radius: var(--lui-radius-sketch-small);
+  border: 2px solid var(--lui-stroke-faint);
+  border-radius: var(--lui-radius);
 }
 
 .editor-palette__icon {

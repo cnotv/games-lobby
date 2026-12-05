@@ -45,7 +45,8 @@ const rooms = computed(() => Object.values(store.rooms))
 
 .lb-rooms__empty {
   margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-muted-foreground);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-tiny);
+  color: var(--lui-text-color);
 }
 </style>

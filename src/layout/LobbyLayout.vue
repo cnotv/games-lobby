@@ -152,7 +152,7 @@ const layoutStyle = computed(() => ({
         </span>
       </div>
       <Transition name="ll-rules">
-        <div v-if="rulesOpen" class="lobby-layout__rules-panel">
+        <div v-if="rulesOpen" class="lobby-layout__rules-panel lui-panel">
           <LobbyUIButton
             variant="ghost"
             icon
@@ -173,7 +173,7 @@ const layoutStyle = computed(() => ({
     >
       <slot />
     </div>
-    <div v-if="hasChat" v-show="chatOpen" class="lobby-layout__sidebar">
+    <div v-if="hasChat" v-show="chatOpen" class="lobby-layout__sidebar lui-panel">
       <div ref="panelElement" class="lobby-layout__panel" />
       <slot name="sidebar" />
     </div>
@@ -221,10 +221,9 @@ const layoutStyle = computed(() => ({
   top: calc(100% + var(--spacing-2));
   left: 0;
   z-index: var(--z-overlay, 100);
-  background: rgb(0 0 0 / 0.85);
-  border: 2px solid var(--lui-stroke-faint);
-  border-radius: var(--radius-md, 0.75rem);
-  box-shadow: var(--lui-border-shadow);
+  background: var(--lui-tile);
+  border: var(--lui-case-width) solid var(--lui-case);
+  border-radius: var(--lui-radius-case);
   padding: var(--spacing-3);
   min-width: 18rem;
   max-width: 24rem;
@@ -256,17 +255,26 @@ const layoutStyle = computed(() => ({
   position: absolute;
   top: 0;
   right: var(--spacing-1);
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--lui-accent);
   font-family: var(--lui-font);
-  font-weight: 900;
-  font-size: var(--lui-text-medium);
+  font-weight: 700;
+  font-size: var(--lui-text-small);
   line-height: 1;
-  color: var(--lui-focus-color);
-  text-shadow: var(--lui-text-shadow);
+  color: var(--lui-ink);
   pointer-events: none;
 }
 
 .lobby-layout__panel {
   padding: 0 var(--spacing-3);
+}
+
+.lobby-layout__panel:not(:empty) {
+  padding-top: var(--spacing-3);
 }
 
 .lobby-layout__sidebar {
@@ -275,6 +283,9 @@ const layoutStyle = computed(() => ({
   flex-direction: column;
   min-height: 0;
   overflow-y: auto;
+  border: var(--lui-case-width) solid var(--lui-case);
+  border-radius: var(--lui-radius-case);
+  background: var(--lui-tile);
   animation: slide-from-right 0.32s ease both;
 }
 

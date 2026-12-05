@@ -38,7 +38,7 @@ import { useLobbyStore } from '@/stores/lobby'
 import type { GameType, LobbyRoom } from '@/types/lobby'
 import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS, EXPERIMENTAL_GAMES } from './constants'
 
-const FONT_FACE = '1em "Darumadrop One"'
+const FONT_FACE = '500 1em "Jura"'
 const FONT_TIMEOUT_MS = 3000
 
 const fontReady = ref(false)
@@ -336,7 +336,7 @@ onMounted(async () => {
         <component :is="activeComponent" />
       </div>
 
-      <div v-else class="lobby__picker">
+      <div v-else class="lobby__picker lui-panel">
         <h1 class="lobby__picker-label">Pick a game to create a room</h1>
         <div class="lobby__picker-games" data-nav-row>
           <button
@@ -367,7 +367,7 @@ onMounted(async () => {
     </main>
 
     <!-- Sidebar — hidden when a game is active -->
-    <aside v-if="!activeComponent && hasOtherPlayers" class="lobby__sidebar">
+    <aside v-if="!activeComponent && hasOtherPlayers" class="lobby__sidebar lui-panel">
       <!-- Profile -->
       <div class="lobby__section" :class="{ 'lobby__section--collapsed': !profileOpen }">
         <button
@@ -521,48 +521,61 @@ onMounted(async () => {
 .lobby__picker-label {
   margin: 0;
   font-family: var(--lui-font);
-  font-size: var(--lui-text-small);
-  font-weight: 700;
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
+  font-size: var(--lui-text-medium);
+  font-weight: 500;
+  text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .lobby__picker-games {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: var(--spacing-4);
+  --lobby-columns: 4;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lui-seam-width);
   width: min(100%, 60rem);
+  box-sizing: border-box;
+  padding: var(--lui-seam-width);
+  border: var(--lui-case-width) solid var(--lui-case);
+  border-radius: var(--lui-radius-case);
+  background: var(--lui-seam);
+}
+
+/* Takes what the last row leaves, so no bare seam shows there. */
+.lobby__picker-games::after {
+  content: '';
+  flex: 1 1 0;
+  border-radius: var(--lui-radius);
+  background: var(--lui-tile);
 }
 
 .lobby__game-card {
+  flex: 0 0 calc((100% - (var(--lobby-columns) - 1) * var(--lui-seam-width)) / var(--lobby-columns));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--spacing-2);
-  padding: var(--spacing-4);
-  border: 3px solid transparent;
-  border-radius: 1.25rem;
-  background: transparent;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: 0;
+  border-radius: var(--lui-radius);
+  background: var(--lui-key-face-raised);
+  color: var(--lui-ink);
   cursor: pointer;
-  transition: transform 0.1s ease;
   touch-action: manipulation;
 }
 
-.lobby__game-card:hover,
-.lobby__game-card:focus,
-.lobby__game-card:focus-visible {
-  outline: none;
-  transform: translate(-2px, -2px);
-  color: var(--lui-focus-color);
+.lobby__game-card:hover {
+  background: #fff;
 }
 
-.lobby__game-card:hover .lobby__game-name,
-.lobby__game-card:focus .lobby__game-name,
-.lobby__game-card:focus-visible .lobby__game-name {
-  color: var(--lui-focus-color);
+/* Inside the key, so the ring is not cut by the case around the grid. */
+.lobby__game-card:focus,
+.lobby__game-card:focus-visible {
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
+  outline-offset: calc(-1 * var(--lui-focus-ring-width));
 }
 
 .lobby__game-shot {
@@ -570,16 +583,17 @@ onMounted(async () => {
   height: auto;
   aspect-ratio: 1200 / 630;
   object-fit: cover;
-  border-radius: 0.75rem;
+  border: var(--lui-seam-width) solid var(--lui-seam);
+  border-radius: var(--lui-radius);
+  box-sizing: border-box;
+  box-shadow: var(--lui-dimple-shadow);
 }
 
 .lobby__game-name {
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
-  font-weight: 900;
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -602,14 +616,14 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: transparent;
+  background: var(--lui-tile);
   padding-top: var(--nav-height);
-  border-left: 2px solid var(--lui-stroke-faint);
+  border-left: var(--lui-case-width) solid var(--lui-case);
   animation: slide-from-right 0.32s ease both;
 }
 
 .lobby__section {
-  border-bottom: 2px solid var(--lui-stroke-faint);
+  border-bottom: var(--lui-seam-width) solid var(--lui-seam);
 }
 
 .lobby__section-toggle {
@@ -637,7 +651,7 @@ onMounted(async () => {
 .lobby__section-label {
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
-  font-weight: 800;
+  font-weight: 700;
   color: inherit;
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
@@ -665,11 +679,18 @@ onMounted(async () => {
 }
 
 .lobby__chat {
+  padding: var(--spacing-2);
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+@media (width <= 1000px) {
+  .lobby__picker-games {
+    --lobby-columns: 3;
+  }
 }
 
 @media (width <= 720px) {
@@ -691,17 +712,17 @@ onMounted(async () => {
     max-height: 50dvh;
     padding-top: 0;
     border-left: none;
-    border-top: 2px solid var(--lui-stroke-faint);
+    border-top: var(--lui-case-width) solid var(--lui-case);
   }
 
   .lobby__picker-games {
-    gap: var(--spacing-3);
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    --lobby-columns: 2;
+
     overflow-y: auto;
   }
 
   .lobby__game-card {
-    padding: var(--spacing-3);
+    padding: var(--spacing-2);
   }
 }
 </style>

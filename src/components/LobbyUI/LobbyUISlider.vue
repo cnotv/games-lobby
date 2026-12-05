@@ -31,50 +31,50 @@ const handleInput = (event: Event): void => {
 
 <style scoped>
 .lui-slider {
-  --lui-slider-stroke: 4px;
+  --lui-slider-stroke: 0.75rem;
 
   display: block;
   width: 100%;
   min-width: 0;
-  height: 1.5rem;
+  height: 1.75rem;
   background: transparent;
   cursor: pointer;
   appearance: none;
 }
 
-/* The bar is a single rounded white stroke, with nothing to fill. */
 .lui-slider::-webkit-slider-runnable-track {
   height: var(--lui-slider-stroke);
   border-radius: var(--lui-slider-stroke);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  background: var(--lui-screen);
 }
 
 .lui-slider::-moz-range-track {
   height: var(--lui-slider-stroke);
   border-radius: var(--lui-slider-stroke);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  background: var(--lui-screen);
 }
 
+/* A white key knob with the orange cap in its middle. */
 .lui-slider::-webkit-slider-thumb {
-  width: 1.5rem;
-  height: 1.5rem;
-  margin-top: calc(var(--lui-slider-stroke) / 2 - 0.75rem);
-  border: 2px solid var(--lui-stroke);
-  border-radius: var(--lui-radius-sketch-small);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  width: 1.75rem;
+  height: 1.75rem;
+  box-sizing: border-box;
+  margin-top: calc(var(--lui-slider-stroke) / 2 - 0.875rem);
+  border: var(--lui-seam-width) solid var(--lui-seam);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lui-accent) 45%, var(--lui-key-face) 50%);
+  box-shadow: var(--lui-dimple-shadow);
   appearance: none;
 }
 
 .lui-slider::-moz-range-thumb {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid var(--lui-stroke);
-  border-radius: var(--lui-radius-sketch-small);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  width: 1.75rem;
+  height: 1.75rem;
+  box-sizing: border-box;
+  border: var(--lui-seam-width) solid var(--lui-seam);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lui-accent) 45%, var(--lui-key-face) 50%);
+  box-shadow: var(--lui-dimple-shadow);
 }
 
 .lui-slider:focus-visible {
@@ -82,10 +82,10 @@ const handleInput = (event: Event): void => {
 }
 
 .lui-slider:focus-visible::-webkit-slider-thumb {
-  border-color: var(--lui-focus-color);
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
 }
 
 .lui-slider:focus-visible::-moz-range-thumb {
-  border-color: var(--lui-focus-color);
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
 }
 </style>

@@ -122,6 +122,6 @@ const corners = [
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   border: 2px solid var(--lui-stroke);
-  border-radius: var(--lui-radius-sketch-small);
+  border-radius: var(--lui-radius);
 }
 </style>

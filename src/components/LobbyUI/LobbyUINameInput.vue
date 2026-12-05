@@ -32,38 +32,26 @@ const onInput = (event: Event): void => {
 <style scoped>
 .lui-name-input {
   width: 100%;
-  padding: var(--spacing-1) 0;
-  border: none;
-  background-image: var(--lui-squiggle-faint);
-  background-repeat: repeat-x;
-  background-position: left bottom;
-  background-size: var(--lui-squiggle-size);
-  background-color: transparent;
-  color: var(--lui-text-color);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 0;
+  border-radius: var(--lui-radius-large);
+  background: var(--lui-screen);
+  color: var(--lui-screen-text);
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-medium);
-  text-shadow: var(--lui-text-shadow);
-  outline: none;
   box-sizing: border-box;
-  caret-color: var(--lui-stroke);
+  caret-color: var(--lui-amber);
 }
 
 .lui-name-input::placeholder {
-  color: var(--lui-text-color);
+  color: var(--lui-screen-text);
   opacity: 0.6;
-  text-shadow: var(--lui-text-shadow);
-}
-
-.lui-name-input:hover {
-  background-image: var(--lui-squiggle);
 }
 
 .lui-name-input:focus,
 .lui-name-input:focus-visible {
-  outline: none;
-  color: var(--lui-focus-color);
-  background-image: var(--lui-squiggle-focus);
-  caret-color: var(--lui-focus-color);
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
+  outline-offset: 2px;
 }
 </style>

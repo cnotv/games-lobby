@@ -35,7 +35,7 @@ defineProps<{
 
 .lui-row__label {
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-small);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);

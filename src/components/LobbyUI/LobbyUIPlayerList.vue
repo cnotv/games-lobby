@@ -32,7 +32,7 @@ defineProps<{
 
 .lui-players__count {
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-medium);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);

@@ -90,22 +90,20 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
   height: 1.1em;
   pointer-events: none;
   opacity: 0.7;
-  filter: drop-shadow(2px 2px 0 #000);
+  filter: var(--lui-icon-shadow);
 }
 
-/* Mirrors .lui-btn: same border weight, sketchy radius and type treatment so a
-   field sitting next to buttons reads as part of the same control family. */
+/* A dark screen strip, like every other value in the kit. */
 .lui-field__control {
   padding-block: calc(var(--spacing-2) + 0.06em) calc(var(--spacing-2) - 0.06em);
   padding-inline: var(--spacing-4);
-  border: 3px solid transparent;
-  border-radius: var(--lui-radius-sketch);
-  background: transparent;
-  color: var(--lui-text-color);
+  border: 0;
+  border-radius: var(--lui-radius-large);
+  background: var(--lui-screen);
+  color: var(--lui-amber);
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-medium);
-  text-shadow: var(--lui-text-shadow);
   outline: none;
   appearance: none;
   text-align: center;
@@ -123,13 +121,12 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
 }
 
 .lui-field__control--number {
-  width: 4rem;
+  width: 6.5rem;
 }
 
 .lui-field__control:focus,
 .lui-field__control:focus-visible {
-  outline: none;
-  color: var(--lui-focus-color);
-  border-color: var(--lui-focus-color);
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
+  outline-offset: 2px;
 }
 </style>

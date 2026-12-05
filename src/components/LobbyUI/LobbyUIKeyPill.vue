@@ -46,14 +46,13 @@ const visibleKeys = computed(() =>
   padding: 0.15em 0.4em;
   font-family: var(--lui-font);
   font-size: var(--lui-text-micro);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
-  color: var(--lui-text-color-inverted);
+  color: var(--lui-ink);
   text-transform: uppercase;
   text-shadow: none;
-  background: var(--lui-bg-key);
-  border: none;
-  border-radius: var(--lui-radius-sketch-small, 0.5em);
-  box-shadow: none;
+  background: var(--lui-key-face);
+  border: 1.5px solid var(--lui-seam);
+  border-radius: 3px;
 }
 </style>

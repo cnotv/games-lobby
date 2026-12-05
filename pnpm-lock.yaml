@@ -16,7 +16,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/darumadrop-one':
+      '@fontsource/jura':
         specifier: ^5.3.0
         version: 5.3.0
       '@tonejs/midi':
@@ -721,8 +721,8 @@ packages:
   '@floating-ui/vue@1.1.10':
     resolution: {integrity: sha512-vdf8f6rHnFPPLRsmL4p12wYl+Ux4mOJOkjzKEMYVnwdf7UFdvBtHlLvQyx8iKG5vhPRbDRgZxdtpmyigDPjzYg==}
 
-  '@fontsource/darumadrop-one@5.3.0':
-    resolution: {integrity: sha512-GQY4CYyVuaSK0YN3gZaRA8LmysGa3qQHrDkgGdgEBX6DAZ80YJJ3pc+2/BaFO0alDcKnCmnfCZGEOYsveclKKw==}
+  '@fontsource/jura@5.3.0':
+    resolution: {integrity: sha512-0TNTRVaIiUp4Bw8RYrNgYUrq9flQIAUWnwZkrWe5aoY+FBTbMjxshKkAiVSsrW+SDLO0+wqjkqp944nKPIrRPw==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -5051,7 +5051,7 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@fontsource/darumadrop-one@5.3.0': {}
+  '@fontsource/jura@5.3.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

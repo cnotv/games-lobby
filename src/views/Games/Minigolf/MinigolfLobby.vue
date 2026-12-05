@@ -168,7 +168,7 @@ const toggleHole = (index: number): void => {
 }
 
 .mgl-hole-picker__item--selected {
-  border-color: var(--lui-stroke);
+  border-color: var(--lui-accent);
 }
 
 .mgl-hole-picker__svg {
@@ -183,7 +183,7 @@ const toggleHole = (index: number): void => {
   font-family: var(--lui-font);
   font-size: var(--lui-text-tiny);
   font-weight: 700;
-  color: var(--lui-text-color);
+  color: var(--lui-screen-text);
   white-space: nowrap;
 }
 </style>

@@ -59,7 +59,7 @@ const emit = defineEmits<{
 .lui-swatch:focus-visible {
   outline: none;
   transform: scale(1.15);
-  border-color: var(--lui-focus-color);
+  border-color: var(--lui-focus-ring);
 }
 
 .lui-swatch--active {
