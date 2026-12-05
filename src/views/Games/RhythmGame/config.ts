@@ -39,6 +39,8 @@ export const PIANO_BLACK_KEY_WIDTH_RATIO = 0.62
 export const PIANO_BLACK_KEY_HEIGHT_RATIO = 0.62
 /** Share of the canvas, from the bottom, that the keyboard fills. */
 export const PIANO_KEYBOARD_HEIGHT_RATIO = 0.22
+/** The app's `--font-sans` stack, spelled out because a canvas cannot read the variable. */
+export const CANVAS_FONT_FAMILY = 'inter, system-ui, avenir, helvetica, arial, sans-serif'
 export const NOTE_LABEL_COLOR = '#07070f'
 /** The 61 keys of a keyboard with key lights, such as the Yamaha EZ-220. */
 export const LIGHT_KEYBOARD_RANGE = { lowest: 36, highest: 96 } as const

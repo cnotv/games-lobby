@@ -86,7 +86,7 @@ const pressKey = (event: PointerEvent, midi: number): void => {
 }
 
 .rg-keyboard__name {
-  font-family: monospace;
+  font-family: var(--font-sans);
   font-size: var(--font-size-xs);
   font-weight: 700;
   text-anchor: middle;

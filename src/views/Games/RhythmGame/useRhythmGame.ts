@@ -2,6 +2,7 @@ import { ref, shallowRef, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
 import { INSTRUMENTS } from '@webgamekit/bass-midi'
 import {
+  CANVAS_FONT_FAMILY,
   PIANO_NOTE_NAME_COUNT,
   HIT_ZONE_RATIO,
   NOTE_HEIGHT,
@@ -215,7 +216,7 @@ const drawLaneIndicators = (
     ctx.stroke()
     ctx.shadowBlur = 0
     ctx.fillStyle = isActive ? '#ffffff' : `${color}aa`
-    ctx.font = `bold 13px monospace`
+    ctx.font = `bold 13px ${CANVAS_FONT_FAMILY}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(label, cx, h - 40)
@@ -356,7 +357,7 @@ const drawFrame = (
   if (context.combo > 1) {
     const mult = getComboMultiplier(context.combo)
     ctx.fillStyle = '#ffffff'
-    ctx.font = 'bold 14px monospace'
+    ctx.font = `bold 14px ${CANVAS_FONT_FAMILY}`
     ctx.textAlign = 'center'
     ctx.fillText(`${context.combo}× COMBO${mult > 1 ? ` (×${mult})` : ''}`, w / 2, hitZoneY - 20)
     ctx.textAlign = 'left'

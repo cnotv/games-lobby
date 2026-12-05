@@ -1,4 +1,5 @@
 import {
+  CANVAS_FONT_FAMILY,
   PIANO_COLORS,
   PIANO_KEYBOARD_HEIGHT_RATIO,
   PIANO_NOTE_NAME_COUNT,
@@ -23,7 +24,7 @@ const LABEL_MIN_KEY_WIDTH_PX = 18
 const drawCombo = (ctx: CanvasRenderingContext2D, combo: number, keyboardTop: number): void => {
   const multiplier = getComboMultiplier(combo)
   ctx.fillStyle = PIANO_COLORS.whiteKey
-  ctx.font = 'bold 14px monospace'
+  ctx.font = `bold 14px ${CANVAS_FONT_FAMILY}`
   ctx.textAlign = 'left'
   ctx.fillText(`${combo}x COMBO${multiplier > 1 ? ` (x${multiplier})` : ''}`, 12, keyboardTop - 12)
 }

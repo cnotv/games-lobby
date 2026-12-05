@@ -407,7 +407,7 @@ onUnmounted(() => {
   justify-content: center;
   font-size: 6rem;
   font-weight: 900;
-  font-family: monospace;
+  font-family: var(--font-sans);
   color: #fff;
   text-shadow: 0 0 40px var(--game-accent, #00e5ff);
   pointer-events: none;
@@ -489,7 +489,7 @@ onUnmounted(() => {
   top: 78%;
   font-size: 1.4rem;
   font-weight: 900;
-  font-family: monospace;
+  font-family: var(--font-sans);
   letter-spacing: 0.08em;
   pointer-events: none;
   z-index: 5;

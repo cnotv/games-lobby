@@ -1,4 +1,5 @@
 import {
+  CANVAS_FONT_FAMILY,
   HOLD_END_GAP_PX,
   NOTE_HEIGHT,
   NOTE_LABEL_COLOR,
@@ -51,7 +52,7 @@ export const drawNoteBar = (
   ctx.shadowBlur = 0
   if (!label) return
   ctx.fillStyle = NOTE_LABEL_COLOR
-  ctx.font = 'bold 16px monospace'
+  ctx.font = `bold 16px ${CANVAS_FONT_FAMILY}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(label, x + width / 2, bottom - NOTE_HEIGHT / 2)
