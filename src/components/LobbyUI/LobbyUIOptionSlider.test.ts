@@ -23,7 +23,6 @@ describe('LobbyUIOptionSlider', () => {
   ])('with %i options draws %i steps and %i arrows', (count, steps, arrows) => {
     const wrapper = mountSlider(count)
 
-    expect(wrapper.findAll('.lui-option-slider__step')).toHaveLength(steps)
     expect(wrapper.findAll('button')).toHaveLength(arrows)
     expect(wrapper.findAll('.lui-option-slider__label')).toHaveLength(steps)
     expect(
@@ -65,7 +64,7 @@ describe('LobbyUIOptionSlider', () => {
       props: { modelValue: 'v0', options: optionsOf(2), label: 'Input', asText: true }
     })
 
-    expect(wrapper.findAll('.lui-option-slider__step')).toHaveLength(0)
+    expect(wrapper.findAll('.lui-option-slider__label')).toHaveLength(0)
     expect(wrapper.get('.lui-option-slider__value').text()).toBe('Label 0')
   })
 

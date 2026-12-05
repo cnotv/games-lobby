@@ -39,7 +39,7 @@ import { gameAudioSettings, toggleGameAudioSetting } from '@/utils/gameAudio'
   position: absolute;
   width: 1.2em;
   height: 0.15em;
-  border-radius: var(--lui-radius-sketch-round);
+  border-radius: var(--lui-radius);
   background: currentcolor;
   transform: rotate(-45deg);
   filter: var(--lui-icon-shadow);

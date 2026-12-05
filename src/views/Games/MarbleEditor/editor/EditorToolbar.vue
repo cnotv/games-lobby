@@ -183,8 +183,8 @@ watch(
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   background: transparent;
-  border: 2px solid var(--lui-button-border-color);
-  border-radius: var(--lui-radius-sketch-small);
+  border: 2px solid var(--lui-stroke-faint);
+  border-radius: var(--lui-radius);
 }
 
 .editor-toolbar__input:focus,

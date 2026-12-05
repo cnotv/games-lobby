@@ -107,16 +107,10 @@ const emit = defineEmits<{
   align-items: center;
   gap: var(--spacing-2);
   padding: var(--spacing-1) var(--spacing-2);
-  border: none;
-  background-color: transparent;
-  background-image: var(--lui-squiggle-faint);
-  background-repeat: repeat-x;
-  background-position: left bottom;
-  background-size: var(--lui-squiggle-size);
-  border-radius: 0;
+  border-bottom: 1px solid var(--lui-stroke-faint);
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
-  font-weight: 700;
+  font-weight: var(--lui-weight);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
 }

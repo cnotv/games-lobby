@@ -50,8 +50,8 @@ const parts = computed((): HintPart[] => {
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
   line-height: 1;
-  color: #000;
-  background: var(--lui-focus-color);
+  color: #fff;
+  background: var(--lui-focus-ring);
   padding-inline: 0.7em;
   padding-block: 0.4em;
   border-radius: 999px;

@@ -42,57 +42,55 @@ const emit = defineEmits<{
 .lui-toggle {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-2);
+  gap: var(--lui-seam-width);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--lui-seam-width);
+  border-radius: 5px;
+  background: var(--lui-seam);
 }
 
 .lui-toggle__btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-1);
-  padding-block: calc(var(--spacing-1) - 0.06em) calc(var(--spacing-1) + 0.06em);
-  padding-inline: var(--spacing-3);
-  border: 2px solid transparent;
-  border-radius: var(--lui-radius-sketch);
-  background: transparent;
-  color: var(--lui-text-color);
+  padding: var(--spacing-2) var(--spacing-4);
+  border: 0;
+  border-radius: 3px;
+  background: var(--lui-key-face);
+  color: var(--lui-ink);
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-medium);
-  text-shadow: var(--lui-text-shadow);
   cursor: pointer;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  transition: background-color 0.15s ease;
-  opacity: 0.65;
 }
 
 .lui-toggle--sm .lui-toggle__btn {
   font-size: var(--lui-text-small);
-  padding-inline: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
 }
 
 .lui-toggle__icon {
   width: 1.2em;
   height: 1.2em;
-  filter: drop-shadow(2px 2px 0 #000);
 }
 
 .lui-toggle__btn--active {
-  background: rgb(255 255 255 / 0.22);
-  opacity: 1;
+  background: var(--lui-accent);
 }
 
-.lui-toggle__btn:hover {
-  color: var(--lui-focus-color);
-  opacity: 1;
+.lui-toggle__btn:hover:not(.lui-toggle__btn--active) {
+  background: #fff;
 }
 
 .lui-toggle__btn:focus,
 .lui-toggle__btn:focus-visible {
-  outline: none;
-  color: var(--lui-focus-color);
-  border-color: var(--lui-focus-color);
-  opacity: 1;
+  position: relative;
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
+  outline-offset: 2px;
 }
 
 @media (width <= 480px) {

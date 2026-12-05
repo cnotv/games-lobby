@@ -61,10 +61,6 @@ const pickFromList = (value: string | number): void => {
   void closeList()
 }
 
-// Where the middle of the thumb stops for an option, which its dot and label are centred on.
-const stepPosition = (index: number): string =>
-  `calc(0.75rem + (100% - 1.5rem) * ${index / Math.max(1, props.options.length - 1)})`
-
 const slideDirection = ref<'forward' | 'backward'>('forward')
 watch(selectedIndex, (next, previous) => {
   slideDirection.value = next > previous ? 'forward' : 'backward'
@@ -101,7 +97,7 @@ const pick = (index: number): void => {
           :key="option.value"
           class="lui-option-slider__label"
           :class="{ 'lui-option-slider__label--picked': index === selectedIndex }"
-          :style="{ left: stepPosition(index) }"
+          @click="pick(index)"
         >
           {{ option.label }}
         </span>
@@ -123,16 +119,6 @@ const pick = (index: number): void => {
           :data-lui-list="offersList || undefined"
           @update:model-value="pick"
         />
-        <template v-if="isStepped">
-          <span
-            v-for="(option, index) in options"
-            :key="option.value"
-            class="lui-option-slider__step"
-            :class="{ 'lui-option-slider__step--picked': index === selectedIndex }"
-            :style="{ left: stepPosition(index) }"
-            aria-hidden="true"
-          />
-        </template>
       </div>
     </div>
 
@@ -173,13 +159,13 @@ const pick = (index: number): void => {
 .lui-option-slider {
   display: flex;
   align-items: center;
-  gap: var(--spacing-1);
-  width: min(21rem, 80vw);
+  gap: var(--spacing-2);
+  width: min(22rem, 80vw);
   min-width: 0;
   max-width: 100%;
   color: var(--lui-text-color);
   font-family: var(--lui-font);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-small);
 }
 
@@ -187,40 +173,46 @@ const pick = (index: number): void => {
   font-size: var(--lui-text-tiny);
 }
 
+/* The dark screen strip the value is read on. */
 .lui-option-slider__face {
   position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  padding: 3px;
+  border-radius: var(--lui-radius-large);
+  background: var(--lui-screen);
+  color: var(--lui-screen-text);
+  text-transform: uppercase;
 }
 
-.lui-option-slider__face:focus-within .lui-option-slider__value,
-.lui-option-slider__face:focus-within .lui-option-slider__label--picked {
-  color: var(--lui-focus-color);
+.lui-option-slider__face:focus-within {
+  outline: var(--lui-focus-ring-width) solid var(--lui-focus-ring);
+  outline-offset: 2px;
 }
 
 .lui-option-slider__labels {
   position: relative;
-  height: 1.6em;
-  font-size: var(--lui-text-micro);
+  z-index: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min-content, 1fr);
+  font-size: var(--lui-text-tiny);
 }
 
 .lui-option-slider__label {
-  position: absolute;
-  bottom: 0;
-  white-space: nowrap;
-  text-shadow: var(--lui-text-shadow);
-  transform: translateX(-50%);
-  opacity: 0.7;
+  display: grid;
+  place-content: center;
+  padding: 0.35em 0.25em;
+  border-radius: 5px;
+  text-align: center;
+  cursor: pointer;
 }
 
 .lui-option-slider__label--picked {
-  opacity: 1;
-}
-
-.lui-option-slider--stepped .lui-option-slider__rail {
-  position: relative;
+  background: var(--lui-chip);
+  color: var(--lui-screen);
 }
 
 /* One grid cell holds both the leaving and the entering label while they slide. */
@@ -232,38 +224,24 @@ const pick = (index: number): void => {
 
 .lui-option-slider__value {
   grid-area: 1 / 1;
-  padding: 0.1em 0.25em;
+  padding: 0.35em 0.25em;
   overflow: hidden;
+  color: var(--lui-amber);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: var(--lui-text-shadow);
 }
 
-/* With many values only the text shows; the range stays focusable underneath it. */
-.lui-option-slider:not(.lui-option-slider--stepped) .lui-option-slider__range {
+/* Only the strip shows; the range stays focusable underneath it. */
+.lui-option-slider__rail {
   position: absolute;
   inset: 0;
-  height: 100%;
   opacity: 0;
   pointer-events: none;
 }
 
-/* Dots sit on the bar; the thumb stands in for the picked one. */
-.lui-option-slider__step {
-  position: absolute;
-  top: 50%;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.lui-option-slider__step--picked {
-  visibility: hidden;
+.lui-option-slider__range {
+  height: 100%;
 }
 
 .lui-option-slider__arrow {
@@ -284,7 +262,6 @@ const pick = (index: number): void => {
 .lui-option-slider__list-icon {
   width: 1.2em;
   height: 1.2em;
-  filter: var(--lui-icon-shadow);
 }
 
 .lui-option-slider__arrow:disabled {

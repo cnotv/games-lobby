@@ -56,7 +56,7 @@ const selectedName = (): string =>
 
 .lui-grid__selected-name {
   font-family: var(--lui-font);
-  font-weight: 700;
+  font-weight: var(--lui-weight);
   font-size: var(--lui-text-tiny);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
@@ -104,7 +104,7 @@ const selectedName = (): string =>
 .lui-grid__btn:focus-visible {
   outline: none;
   transform: scale(1.2);
-  border-color: var(--lui-focus-color);
+  border-color: var(--lui-focus-ring);
 }
 
 .lui-grid__btn--disabled {

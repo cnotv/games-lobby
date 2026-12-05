@@ -57,7 +57,7 @@ useMenuNavigation(
   <div class="lui-option-dialog" @click.self="emit('close')">
     <div
       ref="dialogReference"
-      class="lui-option-dialog__content lui-slide-in"
+      class="lui-option-dialog__content lui-panel lui-case lui-slide-in"
       role="dialog"
       aria-modal="true"
       :aria-label="label"
@@ -108,7 +108,6 @@ useMenuNavigation(
 .lui-option-dialog__content {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
   width: min(72rem, 94vw);
   max-height: 90vh;
 }
@@ -117,7 +116,7 @@ useMenuNavigation(
   margin: 0;
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
-  font-weight: 900;
+  font-weight: var(--lui-weight);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
@@ -129,7 +128,7 @@ useMenuNavigation(
   flex-direction: column;
   gap: var(--spacing-1);
   min-height: 0;
-  padding: var(--spacing-1);
+  padding: var(--spacing-2);
   overflow-y: auto;
 }
 
@@ -143,8 +142,9 @@ useMenuNavigation(
   overflow-wrap: anywhere;
 }
 
-.lui-option-dialog__option--picked {
-  color: var(--lui-focus-color);
+.lui-option-dialog__option.lui-option-dialog__option--picked::before {
+  border-color: var(--lui-chip);
+  background: var(--lui-chip);
 }
 
 .lui-option-dialog__actions {

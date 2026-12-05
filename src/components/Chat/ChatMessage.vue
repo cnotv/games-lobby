@@ -34,16 +34,15 @@ defineProps<{
   gap: var(--spacing-0);
   padding: var(--spacing-1) var(--spacing-2);
   border-radius: var(--radius-xl);
-  background: rgb(255 255 255 / 0.08);
-  color: var(--lui-text-color);
+  background: var(--lui-bubble);
+  color: var(--lui-ink);
   font-family: var(--lui-font);
   font-size: inherit;
-  text-shadow: var(--lui-text-shadow);
   overflow-wrap: break-word;
 }
 
 .chat-message--own {
-  background: rgb(255 255 255 / 0.18);
+  background: var(--lui-bubble-own);
   align-self: flex-end;
 }
 
@@ -67,13 +66,15 @@ defineProps<{
 
 .chat-message--system {
   background: transparent;
-  opacity: 0.6;
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  opacity: 0.7;
   font-style: italic;
 }
 
 .chat-message--success {
-  background: var(--chat-success-bg, rgb(255 255 255 / 0.18));
-  color: var(--chat-success-color, var(--lui-text-color));
+  background: var(--chat-success-bg, var(--lui-bubble-own));
+  color: var(--chat-success-color, var(--lui-ink));
   font-weight: 700;
   border: 2px solid var(--chat-success-border, transparent);
 }

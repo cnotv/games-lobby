@@ -14,15 +14,20 @@ the `--lui-*` tokens in `src/assets/styles/lobby-ui.scss`. Never style a game ov
 the application theme tokens (`--color-background`, `--font-size-*`); those belong to app
 chrome.
 
-The look is minimal and clean but playful: transparent overlays with no solid panel
-backgrounds or borders around groups, `--lui-font` with white fills and the layered
-`--lui-text-shadow` outline, uppercase labels, `--lui-focus-color` on hover and focus, and
-icon buttons with tiny key hints rather than labelled button rows. Straight borders use the
-hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` images.
+The look is a hardware instrument: off white keys with a pressed dimple on a black seam, one
+orange cap for the main action on a screen, dark strips for values, thin Jura lettering and a
+thick blue focus ring. No decoration without a function.
+
+Controls carry their own surface, so they read over any scene. Loose text stays white with a soft
+shadow over a scene; inside a `.lui-panel` (the wizard, confirms, the sidebar, the picker) the same
+tokens turn to dark ink, and `.lui-panel--dark` is the results variation. A `.lui-case` draws the
+silver rim and makes each child a tile. Style through these classes and the `--lui-*` tokens, not
+by restyling a kit component. A case's corner less its rim leaves the key radius
+(`--lui-radius`), and nothing around a focus ring or a shadow may clip it.
 
 - **Bring the stylesheet**: any view or component rendering a `LobbyUI*` component imports
   `@/assets/styles/lobby-ui.scss`; the kit components carry no stylesheet of their own. The font,
-  `Darumadrop One`, is bundled from Fontsource in `src/main.ts`. Never load a font from Google or
+  `Jura`, is bundled from Fontsource in `src/main.ts`. Never load a font from Google or
   any other third party host.
 
 - **Yes or no options are checkboxes**: a lobby option that is on or off is a `LobbyConfigField`
@@ -55,9 +60,10 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
 
 ## Dialogs over a running or finished game
 
-Every one is a transparent overlay, never a solid panel. Reference: `MarbleMadnessSummary.vue`.
+A dialog over a running scene is a transparent overlay. Reference: `MarbleMadnessSummary.vue`.
+A confirm, the option list and the wizard's results sit on a panel of their own.
 
-1. **Shell** — root is `position: absolute; inset: 0`, flex column centred,
+1. **Shell** — a scene overlay's root is `position: absolute; inset: 0`, flex column centred,
    `z-index: var(--z-overlay)`, `pointer-events: none`; the single content wrapper re-enables
    `pointer-events: all`. No background, border or box-shadow on any container. Result
    overlays have no backdrop at all — the scene stays visible. Blocking modal confirms blur

@@ -41,7 +41,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   gap: var(--spacing-2);
   padding: var(--spacing-2);
-  border-radius: var(--radius-md);
+  border-radius: var(--lui-radius);
   border: 2px solid transparent;
   transition: opacity 0.1s ease;
 }
@@ -60,7 +60,7 @@ const emit = defineEmits<{
 .lb-room-card__game {
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
@@ -74,7 +74,7 @@ const emit = defineEmits<{
   gap: var(--spacing-1);
   font-family: var(--lui-font);
   font-size: var(--lui-text-tiny);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--lui-text-color);
   opacity: 0.7;
 }

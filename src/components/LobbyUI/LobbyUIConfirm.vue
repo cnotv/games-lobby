@@ -36,13 +36,18 @@ useMenuNavigation(
 
 <template>
   <div class="lui-confirm__backdrop" @click.self="emit('cancel')">
-    <div ref="dialogReference" class="lui-confirm lui-slide-in" role="dialog" aria-modal="true">
+    <div
+      ref="dialogReference"
+      class="lui-confirm lui-panel lui-case lui-slide-in"
+      role="dialog"
+      aria-modal="true"
+    >
       <p class="lui-confirm__message">{{ message }}</p>
       <div class="lui-confirm__actions" data-lui-row>
-        <LobbyUIButton ref="confirmReference" variant="primary" @click="emit('confirm')">
+        <LobbyUIButton ref="confirmReference" variant="cta" size="sm" @click="emit('confirm')">
           {{ confirmLabel ?? 'Leave' }}
         </LobbyUIButton>
-        <LobbyUIButton variant="ghost" @click="emit('cancel')">
+        <LobbyUIButton variant="ghost" size="sm" @click="emit('cancel')">
           {{ cancelLabel ?? 'Cancel' }}
         </LobbyUIButton>
       </div>
@@ -66,17 +71,15 @@ useMenuNavigation(
 .lui-confirm {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-4);
   max-width: 22rem;
   width: 90%;
   text-align: center;
 }
 
 .lui-confirm__message {
-  margin: 0;
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
-  font-weight: 700;
+  font-weight: var(--lui-weight);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
@@ -88,5 +91,9 @@ useMenuNavigation(
   display: flex;
   gap: var(--spacing-3);
   justify-content: center;
+}
+
+.lui-confirm > .lui-confirm__actions {
+  padding-block: var(--spacing-3);
 }
 </style>

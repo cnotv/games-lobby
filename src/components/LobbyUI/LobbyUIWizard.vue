@@ -176,7 +176,7 @@ onMounted(() => {
   <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
 
   <section ref="wizardRoot" class="lui-wizard">
-    <div v-if="!showResults" class="lui-wizard__body">
+    <div v-if="!showResults" class="lui-wizard__body lui-panel lui-case">
       <div v-if="controls || actionTabLabel" class="lui-wizard__tabs" data-lui-row>
         <LobbyUIOptionToggle
           :model-value="wizardTab"
@@ -250,7 +250,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else class="lui-wizard__results">
+    <div v-else class="lui-wizard__results lui-panel lui-panel--dark">
       <slot name="summary" />
       <div class="lui-wizard__nav lui-wizard__nav--results" data-lui-row>
         <LobbyUIButton variant="ghost" @click="emit('leaveRoom')">← Leave</LobbyUIButton>
@@ -276,12 +276,18 @@ onMounted(() => {
 .lui-wizard__results {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
   width: 100%;
   max-width: 36rem;
   margin: 0 auto;
-  padding: var(--spacing-4);
   box-sizing: border-box;
+}
+
+.lui-wizard__results {
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: var(--lui-case-width) solid var(--lui-case);
+  border-radius: var(--lui-radius-case);
+  background: var(--lui-screen);
 }
 
 /* Start sits at the foot of the page, however few options are above it. */
@@ -289,8 +295,12 @@ onMounted(() => {
   flex: 1;
 }
 
+/* The last tile takes the spare height, with Start at its foot. */
 .lui-wizard__body > .lui-wizard__nav {
-  margin-top: auto;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-block: var(--spacing-3);
 }
 
 .lui-wizard__multiplayer {
@@ -299,8 +309,13 @@ onMounted(() => {
   gap: var(--spacing-3);
 }
 
+.lui-wizard__multiplayer:empty {
+  display: none;
+}
+
 .lui-wizard__tabs {
   display: flex;
+  justify-content: center;
   gap: var(--spacing-2);
 }
 
@@ -317,7 +332,6 @@ onMounted(() => {
 }
 
 @media (width <= 720px) {
-  .lui-wizard__body,
   .lui-wizard__results {
     padding: var(--spacing-3);
   }
