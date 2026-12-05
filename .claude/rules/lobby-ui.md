@@ -35,7 +35,7 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
   is drawn by `LobbyUIOptionSlider`, a stepped slider up to four values and sliding text
   beyond that or with `asText`. Left and right change it, up and down leave it. Past ten
   values it also gets an icon button listing all of them in `LobbyUIOptionDialog`; `showAll` forces
-  that on or off.
+  that on or off. On its slider, either X button (PlayStation cross, Xbox X) or Enter opens it too.
 
 - **Text sizing**: every string uses one of the `--lui-text-*` presets. Never a raw `rem`,
   `px` or `clamp()` font size. If none fits, add a new token to `lobby-ui.scss` and document

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { RANGE_SELECT_EVENT } from '@/composables/useMenuNavigation'
 import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
 import LobbyUIIconButton from './LobbyUIIconButton.vue'
 import LobbyUIOptionDialog from './LobbyUIOptionDialog.vue'
@@ -41,13 +42,18 @@ const isStepped = computed(
 
 const offersList = computed(() => props.showAll ?? props.options.length > MAX_OPTIONS_WITHOUT_LIST)
 const isListOpen = ref(false)
-const listButtonReference = ref<InstanceType<typeof LobbyUIIconButton> | null>(null)
+let openedFrom: HTMLElement | null = null
+
+const openList = (): void => {
+  if (!offersList.value) return
+  openedFrom = document.activeElement as HTMLElement | null
+  isListOpen.value = true
+}
 
 const closeList = async (): Promise<void> => {
   isListOpen.value = false
   await nextTick()
-  const element = listButtonReference.value?.$el as HTMLElement | undefined
-  element?.focus()
+  openedFrom?.focus()
 }
 
 const pickFromList = (value: string | number): void => {
@@ -74,6 +80,7 @@ const pick = (index: number): void => {
   <div
     class="lui-option-slider"
     :class="[`lui-option-slider--${size}`, { 'lui-option-slider--stepped': isStepped }]"
+    v-on="{ [RANGE_SELECT_EVENT]: openList }"
   >
     <button
       v-if="!isStepped"
@@ -113,6 +120,7 @@ const pick = (index: number): void => {
           :step="1"
           :label="label"
           :aria-valuetext="selectedLabel"
+          :data-lui-list="offersList || undefined"
           @update:model-value="pick"
         />
         <template v-if="isStepped">
@@ -142,11 +150,10 @@ const pick = (index: number): void => {
 
     <LobbyUIIconButton
       v-if="offersList"
-      ref="listButtonReference"
       size="sm"
       :aria-label="`Show all ${label}`"
       aria-haspopup="dialog"
-      @click="isListOpen = true"
+      @click="openList"
     >
       <LayoutGrid class="lui-option-slider__list-icon" />
     </LobbyUIIconButton>

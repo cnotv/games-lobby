@@ -1,5 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { slideRangeInput } from '@/composables/useMenuNavigation'
 import LobbyUIOptionSlider from './LobbyUIOptionSlider.vue'
 
 const optionsOf = (count: number) =>
@@ -94,4 +96,19 @@ describe('LobbyUIOptionSlider', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['v7']])
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
+
+  it.each(['activate', 'decrease'] as const)(
+    'opens the list on the %s menu action of its slider',
+    async (action) => {
+      const wrapper = mount(LobbyUIOptionSlider, {
+        props: { modelValue: 'v0', options: optionsOf(12), label: 'Level' },
+        global: { stubs: { teleport: true } }
+      })
+
+      slideRangeInput(wrapper.get('input').element, action)
+      await nextTick()
+
+      expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+    }
+  )
 })
