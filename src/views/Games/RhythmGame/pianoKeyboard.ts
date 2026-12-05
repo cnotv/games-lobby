@@ -55,23 +55,6 @@ export const buildPianoKeys = ({ lowest, highest }: PianoRange, width: number): 
 }
 
 /**
- * The key under a point.
- * @param keys - The keyboard
- * @param x - Distance from the keyboard's left edge
- * @param isInBlackZone - Whether the point is as high as the black keys reach
- * @returns The key, or undefined past the keyboard
- */
-export const findPianoKeyAt = (
-  keys: PianoKey[],
-  x: number,
-  isInBlackZone: boolean
-): PianoKey | undefined => {
-  const isUnder = (key: PianoKey): boolean => x >= key.x && x < key.x + key.width
-  const blackKey = isInBlackZone ? keys.find((key) => key.isBlack && isUnder(key)) : undefined
-  return blackKey ?? keys.find((key) => !key.isBlack && isUnder(key))
-}
-
-/**
  * The key that stands for a played note: itself, or the same note name in the nearest octave the
  * keyboard has, since a controller may sit octaves away from the song.
  * @param range - The keyboard's lowest and highest key

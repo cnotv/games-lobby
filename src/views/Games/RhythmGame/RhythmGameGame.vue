@@ -3,7 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRhythmGame } from './useRhythmGame'
 import { useBassMidiController } from './useBassMidiController'
 import { useMidiPianoController } from './useMidiPianoController'
-import { usePianoPointer } from './usePianoPointer'
+import RhythmTargets from './RhythmTargets.vue'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
 import { findStringInstrument, readLaneCount } from './stringInstrument'
@@ -17,7 +17,8 @@ import {
   type RgDifficulty,
   type RgInstrument,
   type RhythmNote,
-  MIDI_PIANO_NOTICES
+  MIDI_PIANO_NOTICES,
+  HIT_ZONE_RATIO
 } from './config'
 import type { RgPlayInstrument } from './types'
 import type { RgScore } from '@/stores/rhythmGame'
@@ -79,6 +80,7 @@ const game = useRhythmGame({
   isStrudelTrackMuted: props.isStrudelTrackMuted,
   isOwnBassHeard: isBassHeard(bassPlayback),
   customTempoRate: props.customTempoRate,
+  onNotesDue: (midiNotes) => midiPiano.lightKeys(midiNotes),
   onScoreUpdate: (data) => emit('scoreUpdate', data),
   onSongEnd: () => emit('songEnd')
 })
@@ -104,12 +106,6 @@ const bass = useBassMidiController({
 })
 
 const midiPiano = useMidiPianoController({ onPress: game.pressKey, onRelease: game.releaseKey })
-
-const pianoPointer = usePianoPointer({
-  readRange: () => game.pianoRange.value,
-  pressKey: game.pressKey,
-  releaseKey: game.releaseKey
-})
 
 // Only the picked instrument is ever started, so at most one of the two has a note.
 const playedNote = computed(() => bass.lastPlayedNote.value ?? midiPiano.lastPlayedNote.value)
@@ -169,7 +165,7 @@ const releaseLaneAt = (clientX: number): void => {
   if (lane !== null) game.releaseLane(lane)
 }
 
-// The keyboard listens to pointer events instead, which know where on a key they landed.
+// The drawn keyboard takes its own presses.
 const handleCanvasMouseDown = (event: MouseEvent): void => {
   if (!isPianoView) pressLaneAt(event.clientX)
 }
@@ -261,9 +257,15 @@ onUnmounted(() => {
         @touchstart="handleCanvasTouch"
         @touchend="handleCanvasTouchEnd"
         @touchcancel="handleCanvasTouchEnd"
-        @pointerdown="isPianoView && pianoPointer.pressAt($event)"
-        @pointerup="pianoPointer.releasePointer"
-        @pointercancel="pianoPointer.releasePointer"
+      />
+      <RhythmTargets
+        class="rg-game__targets"
+        :style="{ height: `${(1 - HIT_ZONE_RATIO) * 100}%` }"
+        :lanes="game.targets.value"
+        :tints="game.targetTints.value"
+        :is-keyboard="isPianoView"
+        @press="game.pressKey"
+        @release="game.releaseKey"
       />
       <Transition name="rg-countdown">
         <div v-if="countdownValue !== null" class="rg-game__countdown">
@@ -391,6 +393,12 @@ onUnmounted(() => {
   height: 100%;
 }
 
+.rg-game__targets {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
 .rg-game__countdown {
   position: absolute;
   inset: 0;
@@ -399,7 +407,7 @@ onUnmounted(() => {
   justify-content: center;
   font-size: 6rem;
   font-weight: 900;
-  font-family: monospace;
+  font-family: var(--font-sans);
   color: #fff;
   text-shadow: 0 0 40px var(--game-accent, #00e5ff);
   pointer-events: none;
@@ -441,10 +449,10 @@ onUnmounted(() => {
   position: absolute;
   top: 70%;
   transform: translateX(-50%);
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-medium);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+  color: #fff;
   pointer-events: none;
   z-index: 5;
   animation: rg-played-note-fade 0.8s ease forwards;
@@ -466,10 +474,10 @@ onUnmounted(() => {
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-small);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  color: #fff;
   text-align: center;
   pointer-events: none;
   z-index: 5;
@@ -481,7 +489,7 @@ onUnmounted(() => {
   top: 78%;
   font-size: 1.4rem;
   font-weight: 900;
-  font-family: monospace;
+  font-family: var(--font-sans);
   letter-spacing: 0.08em;
   pointer-events: none;
   z-index: 5;

@@ -5,8 +5,9 @@ import { useMidiPianoController } from './useMidiPianoController'
 
 type FakeInput = { onmidimessage: ((event: { data: Uint8Array }) => void) | null }
 
-const fakeAccess = (inputs: FakeInput[]) => ({
+const fakeAccess = (inputs: FakeInput[], outputs: { send: (bytes: number[]) => void }[] = []) => ({
   inputs: new Map(inputs.map((input, index) => [String(index), input])),
+  outputs: new Map(outputs.map((output, index) => [String(index), output])),
   onstatechange: null as (() => void) | null
 })
 
@@ -87,6 +88,24 @@ describe('MIDI piano controller', () => {
     await flushPromises()
 
     expect(input.onmidimessage).toBeNull()
+  })
+
+  it('lights keys on channel 1, muted, folded onto the keyboard, and clears them on close', async () => {
+    const send = vi.fn()
+    vi.stubGlobal('navigator', { requestMIDIAccess: async () => fakeAccess([], [{ send }]) })
+    const { controller, wrapper } = mountController()
+    await controller.start()
+
+    controller.lightKeys([60, 100])
+    controller.lightKeys([60, 100])
+
+    expect(send.mock.calls).toEqual([[[0xb0, 7, 0]], [[0x90, 60, 127]], [[0x90, 88, 127]]])
+
+    send.mockClear()
+    controller.lightKeys([60])
+    wrapper.unmount()
+
+    expect(send.mock.calls).toEqual([[[0x80, 88, 0]], [[0x80, 60, 0]], [[0xb0, 7, 100]]])
   })
 
   it.each([

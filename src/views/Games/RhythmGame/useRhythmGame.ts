@@ -1,14 +1,8 @@
-import { ref, onUnmounted, type Ref } from 'vue'
+import { ref, shallowRef, computed, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
 import { INSTRUMENTS } from '@webgamekit/bass-midi'
 import {
   PIANO_NOTE_NAME_COUNT,
-  NOTE_SPEED_PX_PER_MS,
-  HIT_ZONE_RATIO,
-  NOTE_HEIGHT,
-  HOLD_END_GAP_PX,
-  NOTE_RADIUS,
-  LANE_COLORS,
   LANE_KEYS,
   CONTROLS_GAME_ID,
   CONTROLS_DEFAULT_MAPPING,
@@ -26,14 +20,20 @@ import { useRoundScore } from './useRoundScore'
 import { useHoldNotes } from './useHoldNotes'
 import { createRhythmAudio } from './rhythmAudio'
 import { useRoundPause } from './useRoundPause'
-import { drawPianoFrame } from './drawPianoFrame'
-import { assignPianoKeys, getPianoRange } from './pianoKeyboard'
+import { assignPianoKeys, findShownKey, getPianoRange } from './pianoKeyboard'
+import { buildStageLanes, drawStage, readTargetTints, spawnParticles } from './stage'
 import { usePianoKeys } from './usePianoKeys'
-import type { LaneFlash, PianoRange, RgPlayInstrument } from './types'
+import type {
+  LaneFlash,
+  Particle,
+  PianoRange,
+  RgPlayInstrument,
+  StageFrame,
+  TargetTints
+} from './types'
 import {
   buildScheduledNotes,
   evaluateHit,
-  getComboMultiplier,
   getAccuracy,
   getGrade,
   findHittableNote,
@@ -48,16 +48,6 @@ import {
 import { findStringInstrument, readLaneCount } from './stringInstrument'
 import type { RgScore } from '@/stores/rhythmGame'
 import type { ScheduledNote } from '@webgamekit/audio'
-
-type Particle = { x: number; y: number; r: number; alpha: number; color: string; lane: RgLane }
-
-type DrawContext = {
-  laneLabels: readonly string[]
-  notes: RhythmNote[]
-  laneActive: boolean[]
-  combo: number
-  laneFlashes: LaneFlash[]
-}
 
 export type GameDeps = {
   canvas: Ref<HTMLCanvasElement | null>
@@ -88,6 +78,8 @@ export type GameDeps = {
   customTempoRate?: number
   onScoreUpdate: (data: RgScore) => void
   onSongEnd: () => void
+  /** In Learning mode, the notes due now, for a keyboard that lights its keys. */
+  onNotesDue?: (midiNotes: number[]) => void
 }
 
 /**
@@ -120,7 +112,8 @@ export const buildSongNotes = (
   tempoRate: number
 ): { chart: RhythmNote[]; scheduled: ScheduledNote[] } => {
   // A player whose bass is heard plays those notes themselves, and a muted channel stays silent.
-  const isChartSilent = deps.isOwnBassHeard || deps.isStrudelTrackMuted
+  // A piano note lands without a sound: the player's keyboard makes it.
+  const isChartSilent = deps.isPianoView || deps.isOwnBassHeard || deps.isStrudelTrackMuted
   const gameNotes = isChartSilent ? [] : buildScheduledNotes(chart, deps.instrument)
   const scheduled = deps.backgroundNotes?.length
     ? [...gameNotes, ...deps.backgroundNotes]
@@ -174,228 +167,12 @@ const createControlsMounter =
       touchTarget: touchTarget ?? null
     })
 
-const spawnParticles = (
-  canvas: HTMLCanvasElement,
-  particles: Particle[],
-  lane: RgLane,
-  result: 'perfect' | 'good' | 'miss',
-  laneCount: number
-): void => {
-  const laneW = canvas.width / laneCount
-  const cx = laneW * lane + laneW / 2
-  const cy = canvas.height * HIT_ZONE_RATIO
-  const count = result === 'perfect' ? 8 : result === 'good' ? 5 : 3
-  const color = result === 'miss' ? '#ff4040' : LANE_COLORS[lane]
-  Array.from({ length: count }, () => {
-    particles.push({ x: cx, y: cy, r: 4 + Math.random() * 6, alpha: 1, color, lane })
-  })
-}
-
-const drawLaneIndicators = (
-  ctx: CanvasRenderingContext2D,
-  h: number,
-  laneW: number,
-  laneActive: boolean[],
-  laneLabels: readonly string[]
-): void => {
-  laneLabels.forEach((label, lane) => {
-    const cx = laneW * lane + laneW / 2
-    const isActive = laneActive[lane]
-    const color = LANE_COLORS[lane]
-    ctx.strokeStyle = isActive ? color : `${color}60`
-    ctx.lineWidth = isActive ? 4 : 1.5
-    ctx.fillStyle = isActive ? `${color}70` : 'transparent'
-    ctx.shadowBlur = isActive ? 24 : 0
-    ctx.shadowColor = color
-    ctx.beginPath()
-    ctx.arc(cx, h - 40, 22, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    ctx.shadowBlur = 0
-    ctx.fillStyle = isActive ? '#ffffff' : `${color}aa`
-    ctx.font = `bold 13px monospace`
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(label, cx, h - 40)
-  })
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-}
-
-const drawFretNumber = (
-  ctx: CanvasRenderingContext2D,
-  fret: number,
-  centerX: number,
-  centerY: number
-): void => {
-  ctx.fillStyle = '#07070f'
-  ctx.font = 'bold 16px monospace'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(String(fret), centerX, centerY)
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-}
-
-const drawFrame = (
-  canvas: HTMLCanvasElement,
-  currentMs: number,
-  dt: number,
-  context: DrawContext,
-  particles: Particle[]
-): Particle[] => {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return particles
-  const { width: w, height: h } = canvas
-  const laneCount = context.laneLabels.length
-  const laneW = w / laneCount
-  const hitZoneY = h * HIT_ZONE_RATIO
-
-  ctx.clearRect(0, 0, w, h)
-  ctx.fillStyle = '#07070f'
-  ctx.fillRect(0, 0, w, h)
-  Array.from({ length: laneCount - 1 }, (_, i) => i + 1).forEach((i) => {
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)'
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.moveTo(laneW * i, 0)
-    ctx.lineTo(laneW * i, h)
-    ctx.stroke()
-  })
-
-  context.laneActive.forEach((active, lane) => {
-    if (!active) return
-    const grd = ctx.createLinearGradient(laneW * lane, 0, laneW * (lane + 1), 0)
-    grd.addColorStop(0, 'transparent')
-    grd.addColorStop(0.5, `${LANE_COLORS[lane]}18`)
-    grd.addColorStop(1, 'transparent')
-    ctx.fillStyle = grd
-    ctx.fillRect(laneW * lane, 0, laneW, h)
-  })
-
-  const pulse = 0.55 + 0.1 * Math.sin(currentMs / 300)
-  ctx.strokeStyle = `rgba(255,255,255,${pulse})`
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(0, hitZoneY)
-  ctx.lineTo(w, hitZoneY)
-  ctx.stroke()
-
-  Array.from({ length: laneCount }, (_, lane) => lane).forEach((lane) => {
-    ctx.strokeStyle = `${LANE_COLORS[lane]}80`
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.moveTo(laneW * lane + 4, hitZoneY)
-    ctx.lineTo(laneW * (lane + 1) - 4, hitZoneY)
-    ctx.stroke()
-  })
-
-  context.notes.forEach((note) => {
-    if (note.hit !== undefined && !note.holding) return
-    const headY = Math.min(hitZoneY - (note.time - currentMs) * NOTE_SPEED_PX_PER_MS, hitZoneY)
-    const tailY = hitZoneY - (note.time + (note.durationMs ?? 0) - currentMs) * NOTE_SPEED_PX_PER_MS
-    if (headY < -NOTE_HEIGHT || tailY > h + NOTE_HEIGHT) return
-    const x = laneW * note.lane + 6
-    const nw = laneW - 12
-    const color = LANE_COLORS[note.lane]
-    ctx.shadowBlur = note.holding ? 24 : 12
-    ctx.shadowColor = color
-    ctx.fillStyle = color
-    ctx.beginPath()
-    const barTopY =
-      note.durationMs === undefined ? tailY - NOTE_HEIGHT / 2 : tailY + HOLD_END_GAP_PX
-    ctx.roundRect(x, barTopY, nw, headY + NOTE_HEIGHT / 2 - barTopY, NOTE_RADIUS)
-    ctx.fill()
-    ctx.shadowBlur = 0
-    if (note.fret !== undefined) drawFretNumber(ctx, note.fret, x + nw / 2, headY)
-  })
-
-  context.laneFlashes.forEach((flash, lane) => {
-    if (flash.alpha <= 0) return
-    const laneColor = LANE_COLORS[lane]
-    const effectColor = flash.result === 'perfect' ? '#ffd740' : laneColor
-    const flashColor = flash.result === 'miss' ? '#ff4040' : effectColor
-    const hex = (v: number): string => Math.round(v).toString(16).padStart(2, '0')
-    const cx = laneW * lane + laneW / 2
-
-    ctx.fillStyle = flashColor + hex(flash.alpha * 100)
-    ctx.fillRect(laneW * lane, hitZoneY - 40, laneW, 80)
-
-    if (flash.result === 'perfect') {
-      const shockRadius = (1 - flash.alpha) * 90
-      ctx.strokeStyle = effectColor + hex(flash.alpha * 200)
-      ctx.lineWidth = 2.5
-      ctx.shadowBlur = 14
-      ctx.shadowColor = effectColor
-      ctx.beginPath()
-      ctx.arc(cx, hitZoneY, shockRadius, 0, Math.PI * 2)
-      ctx.stroke()
-      ctx.shadowBlur = 0
-    }
-
-    if (flash.result !== 'miss') {
-      const popScale = 1 + (1 - flash.alpha) * 0.9
-      const nw = (laneW - 12) * popScale
-      ctx.globalAlpha = flash.alpha
-      ctx.shadowBlur = 20
-      ctx.shadowColor = effectColor
-      ctx.fillStyle = effectColor
-      ctx.beginPath()
-      ctx.roundRect(
-        cx - nw / 2,
-        hitZoneY - (NOTE_HEIGHT * popScale) / 2,
-        nw,
-        NOTE_HEIGHT * popScale,
-        NOTE_RADIUS
-      )
-      ctx.fill()
-      ctx.shadowBlur = 0
-      ctx.globalAlpha = 1
-    }
-
-    context.laneFlashes[lane].alpha = Math.max(0, flash.alpha - dt * 0.004)
-  })
-
-  const alive = particles.filter((p) => p.alpha > 0)
-  alive.forEach((p) => {
-    ctx.globalAlpha = p.alpha
-    ctx.fillStyle = p.color
-    ctx.shadowBlur = 8
-    ctx.shadowColor = p.color
-    ctx.beginPath()
-    ctx.arc(p.x + (Math.random() - 0.5) * 20, p.y + (Math.random() - 0.5) * 20, p.r, 0, Math.PI * 2)
-    ctx.fill()
-    p.alpha -= dt * 0.003
-    p.r *= 0.97
-  })
-  ctx.globalAlpha = 1
-  ctx.shadowBlur = 0
-
-  drawLaneIndicators(ctx, h, laneW, context.laneActive, context.laneLabels)
-
-  if (context.combo > 1) {
-    const mult = getComboMultiplier(context.combo)
-    ctx.fillStyle = '#ffffff'
-    ctx.font = 'bold 14px monospace'
-    ctx.textAlign = 'center'
-    ctx.fillText(`${context.combo}× COMBO${mult > 1 ? ` (×${mult})` : ''}`, w / 2, hitZoneY - 20)
-    ctx.textAlign = 'left'
-  }
-
-  return alive
-}
-
 const applyHitFeedback = (
   result: 'perfect' | 'good' | 'miss',
   { lane, midiNote }: RhythmNote,
-  laneFlashes: LaneFlash[],
-  canvas: HTMLCanvasElement | null,
-  particles: Particle[]
+  laneFlashes: LaneFlash[]
 ): void => {
-  if (result !== 'miss') {
-    laneFlashes[lane] = { alpha: 1, result, midi: midiNote }
-    if (canvas) spawnParticles(canvas, particles, lane, result, laneFlashes.length)
-  }
+  if (result !== 'miss') laneFlashes[lane] = { alpha: 1, result, midi: midiNote }
 }
 
 type LanePress = {
@@ -425,14 +202,6 @@ const findPressedNote = (
     : { index: waitingIndex, isWaiting: true }
 }
 
-type RoundMoment = DrawContext & {
-  currentMs: number
-  dt: number
-  particles: Particle[]
-  range: PianoRange
-  heldKeys: Set<number>
-}
-
 /**
  * What each lane is called: its key, or its string.
  * @param deps - The round's instrument and letter choice
@@ -445,24 +214,37 @@ export const readLaneLabels = (deps: GameDeps): readonly string[] => {
   return stringInstrument ? INSTRUMENTS[stringInstrument].stringNames : LANE_KEYS
 }
 
-// Draws one frame in the round's view and returns the particles still alive.
-const drawRound = (
-  canvas: HTMLCanvasElement,
-  deps: GameDeps,
-  moment: Omit<RoundMoment, 'laneLabels'>
-): Particle[] => {
-  const { currentMs, dt, particles, range, heldKeys, ...context } = moment
-  if (!deps.isPianoView) {
-    const laneLabels = readLaneLabels(deps)
-    return drawFrame(canvas, currentMs, dt, { ...context, laneLabels }, particles)
-  }
-  const { notes, combo, laneFlashes } = context
-  drawPianoFrame(canvas, { range, heldKeys, notes, combo, flashes: laneFlashes, currentMs })
-  laneFlashes.forEach((flash) => {
-    flash.alpha = Math.max(0, flash.alpha - dt * 0.004)
+/**
+ * The lanes of the round's view, across a width.
+ * @param deps - The round's view, instrument and letter choice
+ * @param range - The keyboard a piano view shows
+ * @param width - The width to fill
+ * @returns The lanes
+ */
+const readStageLanes = (deps: GameDeps, range: PianoRange, width: number) =>
+  buildStageLanes(
+    deps.isPianoView ? [] : readLaneLabels(deps),
+    deps.isPianoView ? range : null,
+    width
+  )
+
+// A piano lane is a key, so its verdicts and presses go to the note's own key.
+const aimFlashes = (flashes: LaneFlash[], deps: GameDeps, range: PianoRange): void => {
+  flashes.forEach((flash, lane) => {
+    flash.target =
+      deps.isPianoView && flash.midi !== undefined ? findShownKey(range, flash.midi) : lane
   })
-  return particles
 }
+
+const readActiveIds = (
+  deps: GameDeps,
+  range: PianoRange,
+  heldKeys: Set<number>,
+  laneActive: boolean[]
+): number[] =>
+  deps.isPianoView
+    ? [...heldKeys].map((held) => findShownKey(range, held))
+    : laneActive.flatMap((isActive, lane) => (isActive ? [lane] : []))
 
 /**
  * The chart laid out for the round's view; a string chart's frets are dropped with the letters.
@@ -478,15 +260,9 @@ export const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] 
   return deps.areLettersHidden ? strung.map(({ fret: _fret, ...note }) => note) : strung
 }
 
-const applyMissFeedback = (
-  note: RhythmNote,
-  laneFlashes: LaneFlash[],
-  canvas: HTMLCanvasElement | null,
-  particles: Particle[]
-): void => {
+const applyMissFeedback = (note: RhythmNote, laneFlashes: LaneFlash[]): void => {
   note.hit = 'miss'
   laneFlashes[note.lane] = { alpha: 0.6, result: 'miss', midi: note.midiNote }
-  if (canvas) spawnParticles(canvas, particles, note.lane, 'miss', laneFlashes.length)
 }
 
 const isSongOver = (notes: RhythmNote[], currentMs: number): boolean => {
@@ -521,6 +297,54 @@ const createLaneFlashes = (laneCount: number): LaneFlash[] =>
 const readProgress = (currentMs: number, durationMs: number): number =>
   durationMs > 0 ? Math.min(1, Math.max(0, currentMs) / durationMs) : 0
 
+type RoundMoment = Omit<StageFrame, 'lanes' | 'isPiano' | 'activeIds'> & {
+  heldKeys: Set<number>
+  laneActive: boolean[]
+}
+
+// The targets under the lanes: the keyboard a piano view spans, and the ones lit.
+const useStageTargets = (deps: GameDeps) => {
+  const pianoRange = ref(getPianoRange([]))
+  const targets = computed(() => readStageLanes(deps, pianoRange.value, 100))
+  const targetTints = shallowRef<TargetTints>({})
+  // Replaced only when a target changes, so they are not redrawn every frame.
+  const showTints = (tints: TargetTints): void => {
+    if (JSON.stringify(tints) !== JSON.stringify(targetTints.value)) targetTints.value = tints
+  }
+  // Sparks fly from the lane a note was judged in.
+  const burst = (
+    canvas: HTMLCanvasElement | null,
+    particles: Particle[],
+    note: RhythmNote,
+    result: 'perfect' | 'good' | 'miss'
+  ): void => {
+    if (!canvas) return
+    const id = deps.isPianoView ? note.midiNote : note.lane
+    const lane = readStageLanes(deps, pianoRange.value, canvas.width).find((one) => one.id === id)
+    if (lane) spawnParticles(canvas, particles, lane, result)
+  }
+  // Draws the round's moment, lighting the targets below it.
+  const paint = (canvas: HTMLCanvasElement, moment: RoundMoment): Particle[] => {
+    const { heldKeys, laneActive, ...frame } = moment
+    const range = pianoRange.value
+    const activeIds = readActiveIds(deps, range, heldKeys, laneActive)
+    aimFlashes(frame.flashes, deps, range)
+    showTints(readTargetTints(activeIds, frame.flashes))
+    return drawStage(canvas, {
+      ...frame,
+      activeIds,
+      lanes: readStageLanes(deps, range, canvas.width),
+      isPiano: deps.isPianoView === true
+    })
+  }
+  return { pianoRange, targets, targetTints, paint, burst }
+}
+
+const reportNotesDue = (deps: GameDeps, notes: RhythmNote[], currentMs: number): void => {
+  if (!deps.learningMode) return
+  deps.onNotesDue?.(findWaitingNotes(notes, currentMs).map((index) => notes[index].midiNote))
+}
+
 /**
  * Manage a rhythm game round: scoring, combo, lane input and the song's progress.
  * @param deps The scene, audio and chart the round plays against
@@ -532,7 +356,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   )
   const roundLanes = readLaneCount(deps.playInstrument)
   const laneActive = ref<boolean[]>(Array.from({ length: roundLanes }, () => false))
-  const pianoRange = ref(getPianoRange([]))
+  const { pianoRange, targets, targetTints, paint, burst } = useStageTargets(deps)
 
   const tempoRate = resolveTempoRate(deps)
   const audio = createRhythmAudio(tempoRate, deps.customStrudelCode, readMutedSounds(deps))
@@ -542,11 +366,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
-  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : roundLanes
-  // Particles are placed by the lanes; the keyboard lights its keys instead.
-  const effectsCanvas = (): HTMLCanvasElement | null =>
-    deps.isPianoView ? null : deps.canvas.value
-  const laneFlashes = createLaneFlashes(laneCount)
+  const laneFlashes = createLaneFlashes(deps.isPianoView ? PIANO_NOTE_NAME_COUNT : roundLanes)
   let lastFrameTime = 0
   let isDestroyed = false
   const { lastHit, hitKey, showResult } = useHitDisplay()
@@ -568,7 +388,8 @@ export const useRhythmGame = (deps: GameDeps) => {
     }
 
     registerHit(result)
-    applyHitFeedback(result, notes[index], laneFlashes, effectsCanvas(), particles)
+    applyHitFeedback(result, notes[index], laneFlashes)
+    if (result !== 'miss') burst(deps.canvas.value, particles, notes[index], result)
     showResult(result)
     emitScore()
   }
@@ -609,21 +430,23 @@ export const useRhythmGame = (deps: GameDeps) => {
     const expired = deps.learningMode ? [] : findExpiredNotes(notes, currentMs)
     expired.forEach((i) => {
       registerHit('miss')
-      applyMissFeedback(notes[i], laneFlashes, effectsCanvas(), particles)
+      applyMissFeedback(notes[i], laneFlashes)
+      burst(canvas, particles, notes[i], 'miss')
     })
     if (expired.length > 0) emitScore()
 
-    particles = drawRound(canvas, deps, {
-      notes,
-      currentMs,
-      dt,
-      combo: combo.value,
-      laneFlashes,
-      particles,
+    particles = paint(canvas, {
+      heldKeys: pianoKeys.heldKeys,
       laneActive: laneActive.value,
-      range: pianoRange.value,
-      heldKeys: pianoKeys.heldKeys
+      notes,
+      flashes: laneFlashes,
+      particles,
+      combo: combo.value,
+      currentMs,
+      dt
     })
+    progressPct.value = readProgress(currentMs, songDurationMs.value)
+    reportNotesDue(deps, notes, currentMs)
     progressPct.value = readProgress(currentMs, songDurationMs.value)
 
     if (isSongOver(notes, currentMs)) {
@@ -666,8 +489,6 @@ export const useRhythmGame = (deps: GameDeps) => {
     clearCanvas(deps.canvas.value)
   }
 
-  const mountControls = createControlsMounter(laneActive, pressLane, releaseLane)
-
   onUnmounted(destroy)
 
   return {
@@ -687,9 +508,11 @@ export const useRhythmGame = (deps: GameDeps) => {
     pressLane,
     releaseLane,
     pianoRange,
+    targets,
+    targetTints,
     pressKey: pianoKeys.pressKey,
     releaseKey: pianoKeys.releaseKey,
-    mountControls,
+    mountControls: createControlsMounter(laneActive, pressLane, releaseLane),
     songDurationMs,
     progressPct,
     getAccuracy: () => getAccuracy(perfect.value, good.value, miss.value),

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  assignPianoKeys,
-  buildPianoKeys,
-  findPianoKeyAt,
-  findShownKey,
-  getPianoRange
-} from './pianoKeyboard'
+import { assignPianoKeys, buildPianoKeys, findShownKey, getPianoRange } from './pianoKeyboard'
 
 describe('piano keyboard', () => {
   it.each([
@@ -28,17 +22,6 @@ describe('piano keyboard', () => {
     expect(cSharp.isBlack).toBe(true)
     expect(cSharp.width).toBeLessThan(c.width)
     expect(cSharp.x + cSharp.width / 2).toBe(100)
-  })
-
-  it.each([
-    ['a black key where one lies', 100, true, 61],
-    ['the white key under the black keys', 100, false, 62],
-    ['the white key between black keys', 50, true, 60],
-    ['nothing past the keyboard', 900, false, undefined]
-  ])('finds %s', (_, x, isInBlackZone, expected) => {
-    const keys = buildPianoKeys({ lowest: 60, highest: 71 }, 700)
-
-    expect(findPianoKeyAt(keys, x, isInBlackZone)?.midi).toBe(expected)
   })
 
   it.each([
