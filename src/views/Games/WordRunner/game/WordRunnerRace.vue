@@ -66,7 +66,7 @@ const sceneStore = useSceneViewStore()
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 const loadingVisible = ref(true)
-const loadingStage = ref('Loading…')
+const loadingStage = ref('Loading...')
 const loadingDetail = ref<string | undefined>(undefined)
 const handleProgress = (progress: LoadProgress): void => {
   loadingVisible.value = !progress.done

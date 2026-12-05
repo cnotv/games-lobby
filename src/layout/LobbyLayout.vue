@@ -15,7 +15,7 @@ const props = withDefaults(
     /** The room's chat, watched for what arrives while the panel is closed. */
     messages?: ChatMessage[]
     localPeerId?: string
-    /** Opens the panel when play begins on a wide screen, for a game played through its chat. */
+    /** For a game played through its chat: opens the panel when play begins, under the game on a phone. */
     openChatInPlay?: boolean
   }>(),
   {
@@ -57,12 +57,10 @@ const chatAlert = computed(() => {
   return latest ? `${latest.senderName}: ${latest.text}` : ''
 })
 
-const WIDE_SCREEN_QUERY = '(width > 720px)'
 watch(
   () => props.phase,
   (phase) => {
-    if (props.openChatInPlay && phase !== 'lobby' && window.matchMedia(WIDE_SCREEN_QUERY).matches)
-      chatOpen.value = true
+    if (props.openChatInPlay && phase !== 'lobby') chatOpen.value = true
   }
 )
 
@@ -114,7 +112,13 @@ const layoutStyle = computed(() => ({
 <template>
   <main
     class="lobby-layout"
-    :class="[`lobby-layout--${phase}`, { 'lobby-layout--chat-open': chatOpen }]"
+    :class="[
+      `lobby-layout--${phase}`,
+      {
+        'lobby-layout--chat-open': chatOpen,
+        'lobby-layout--chat-under': openChatInPlay && phase !== 'lobby'
+      }
+    ]"
     :style="layoutStyle"
   >
     <div ref="headerElement" class="lobby-layout__header">
@@ -317,8 +321,25 @@ const layoutStyle = computed(() => ({
     grid-area: main;
   }
 
-  .lobby-layout--chat-open .lobby-layout__main {
+  .lobby-layout--chat-open:not(.lobby-layout--chat-under) .lobby-layout__main {
     display: none;
+  }
+
+  .lobby-layout--chat-under.lobby-layout--chat-open {
+    grid-template: 'header' auto 'main' minmax(0, 3fr) 'sidebar' minmax(20rem, 2fr) / minmax(0, 1fr);
+  }
+
+  /* The chat is already on screen, so there is nothing to toggle. */
+  .lobby-layout--chat-under.lobby-layout--chat-open .lobby-layout__chat-toggle {
+    display: none;
+  }
+
+  .lobby-layout--chat-under .lobby-layout__sidebar {
+    grid-area: sidebar;
+  }
+
+  .lobby-layout--chat-under .lobby-layout__sidebar > :last-child {
+    min-height: 0;
   }
 }
 </style>

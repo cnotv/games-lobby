@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, Pencil } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
 import { Chat } from '@/components/Chat'
 import '@/assets/styles/lobby-ui.scss'
@@ -49,10 +50,13 @@ const emit = defineEmits<{
             }}</span>
           </span>
           <span v-if="player.isHost" class="multiplayer-sidebar__player-tag">(Host)</span>
-          <span v-if="player.isDrawer" class="multiplayer-sidebar__player-icon" aria-label="Drawing"
-            >✏️</span
-          >
-          <span v-if="player.isSolved" class="multiplayer-sidebar__player-solved">✓</span>
+          <Pencil v-if="player.isDrawer" class="lui-inline-icon" role="img" aria-label="Drawing" />
+          <Check
+            v-if="player.isSolved"
+            class="lui-inline-icon multiplayer-sidebar__player-solved"
+            role="img"
+            aria-label="Solved"
+          />
           <span class="multiplayer-sidebar__player-score">{{ player.score }}</span>
         </li>
       </ul>
@@ -155,17 +159,8 @@ const emit = defineEmits<{
   flex-shrink: 0;
 }
 
-.multiplayer-sidebar__player-icon {
-  font-size: 1rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
 .multiplayer-sidebar__player-solved {
   color: var(--lui-focus-color);
-  font-weight: 900;
-  font-size: var(--lui-text-small);
-  flex-shrink: 0;
 }
 
 .multiplayer-sidebar__player-score {

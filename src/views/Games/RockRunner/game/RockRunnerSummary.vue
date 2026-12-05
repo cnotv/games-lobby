@@ -56,7 +56,7 @@ onMounted(() => {
         >
           Run again
         </LobbyUIButton>
-        <p v-else class="rr-summary__waiting">Waiting for host to restart…</p>
+        <p v-else class="rr-summary__waiting">Waiting for host to restart...</p>
         <LobbyUIButton size="sm" variant="ghost" title="Return to the lobby" @click="emit('back')">
           Back to lobby
         </LobbyUIButton>

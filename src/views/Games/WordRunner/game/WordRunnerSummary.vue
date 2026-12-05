@@ -63,7 +63,7 @@ onMounted(() => {
       </header>
 
       <p v-if="!canRestart" class="word-runner-summary__waiting lui-slide-in lui-slide-in--2">
-        Waiting for host…
+        Waiting for host...
       </p>
       <div v-else class="word-runner-summary__actions lui-slide-in lui-slide-in--2" data-lui-row>
         <LobbyUIButton

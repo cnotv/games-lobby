@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Palette, Sparkles, Timer } from 'lucide-vue-next'
+import '@/assets/styles/lobby-ui.scss'
 import { dictionaryGetDefinition } from '@webgamekit/dictionary'
 import type { PictionaryPlayer } from '@/stores/pictionary'
 
@@ -21,9 +23,16 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
 <template>
   <section class="pictionary-choosing">
     <p class="pictionary-choosing__title">
-      <span v-if="isDrawer">🎨 Pick a word to draw!</span>
-      <span v-else>✨ {{ drawerName(playerList, drawerId) }} is picking a word…</span>
-      <span class="pictionary-choosing__timer">⏱ {{ timeLeft }}s</span>
+      <span v-if="isDrawer">
+        <Palette class="lui-inline-icon" aria-hidden="true" /> Pick a word to draw!
+      </span>
+      <span v-else>
+        <Sparkles class="lui-inline-icon" aria-hidden="true" />
+        {{ drawerName(playerList, drawerId) }} is picking a word...
+      </span>
+      <span class="pictionary-choosing__timer">
+        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
+      </span>
     </p>
     <div v-if="isDrawer" class="pictionary-choosing__choices">
       <button
@@ -59,18 +68,27 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
   flex-direction: column;
   gap: var(--spacing-4, 1.5rem);
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   min-width: 0;
+  min-height: 0;
   max-width: 100%;
-  overflow: hidden;
+  overflow: hidden auto;
 }
 
 .pictionary-choosing__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #111;
+  font-size: var(--lui-text-medium);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   text-align: center;
+  text-transform: uppercase;
   margin: 0;
+}
+
+.pictionary-choosing__timer {
+  display: inline-block;
+  margin-left: var(--spacing-2);
+  white-space: nowrap;
 }
 
 .pictionary-choosing__choices {
@@ -85,9 +103,10 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
   padding: var(--spacing-4, 1.5rem);
   border: 4px solid #111;
   border-radius: 1.25rem;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #111;
+  font-size: var(--lui-text-medium);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   cursor: pointer;
   box-shadow: 5px 5px 0 #111;
   text-transform: uppercase;
@@ -107,11 +126,9 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
 
 .pictionary-choosing__choice-def {
   display: block;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-size: var(--lui-text-tiny);
   text-transform: none;
   letter-spacing: 0;
-  opacity: 0.75;
   line-height: 1.3;
   max-width: 16ch;
   text-align: center;
@@ -142,5 +159,23 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
   color: #bbb;
   cursor: default;
   box-shadow: 3px 3px 0 rgb(0, 0, 0, 0.15);
+}
+
+/* The chat takes the lower part of a phone, so the three words share what is left. */
+@media (width <= 720px) {
+  .pictionary-choosing,
+  .pictionary-choosing__choices {
+    gap: var(--spacing-2);
+  }
+
+  .pictionary-choosing__choice-btn {
+    width: calc(100% - var(--spacing-4, 1.5rem));
+    padding: var(--spacing-2);
+    gap: var(--spacing-1);
+  }
+
+  .pictionary-choosing__choice-def {
+    max-width: none;
+  }
 }
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Pencil, Search, Timer } from 'lucide-vue-next'
+import '@/assets/styles/lobby-ui.scss'
 import { ref, computed } from 'vue'
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
 import { dictionaryGetDefinition } from '@webgamekit/dictionary'
@@ -39,7 +41,8 @@ defineExpose({
   <section class="pictionary-drawing">
     <div class="pictionary-drawing__word-banner">
       <span class="pictionary-drawing__banner-label">
-        {{ isDrawer ? '🖍 Draw this' : '🔍 Guess this' }}
+        <component :is="isDrawer ? Pencil : Search" class="lui-inline-icon" aria-hidden="true" />
+        {{ isDrawer ? 'Draw this' : 'Guess this' }}
       </span>
       <span
         class="pictionary-drawing__banner-word"
@@ -51,7 +54,8 @@ defineExpose({
         {{ wordDefinition }}
       </span>
       <span class="pictionary-drawing__banner-meta">
-        Round {{ roundNumber }} / {{ totalRounds }} · ⏱ {{ timeLeft }}s
+        Round {{ roundNumber }} / {{ totalRounds }} ·
+        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
       </span>
     </div>
     <CanvasEditor
@@ -103,29 +107,24 @@ defineExpose({
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-1);
-  padding: var(--spacing-3) var(--spacing-4, 1rem);
-  border: 4px dashed var(--game-border);
-  border-radius: 1.25rem;
-  background: linear-gradient(135deg, var(--pic-yellow), var(--pic-orange));
-  box-shadow: 5px 5px 0 var(--game-border);
+  padding: var(--spacing-1) var(--spacing-3);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   text-align: center;
   z-index: 3;
 }
 
 .pictionary-drawing__banner-label {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: #111;
-  letter-spacing: 0.05em;
+  font-size: var(--lui-text-small);
   text-transform: uppercase;
 }
 
 .pictionary-drawing__banner-word {
   max-width: 100%;
-  font-size: clamp(1.25rem, 4vw, 2.5rem);
-  font-weight: 900;
+  font-size: var(--lui-text-important);
   letter-spacing: 0.1em;
-  color: #111;
+  color: var(--lui-focus-color);
   text-transform: uppercase;
   overflow-wrap: anywhere;
   line-height: 1.15;
@@ -133,27 +132,17 @@ defineExpose({
 
 .pictionary-drawing__banner-word--masked {
   font-family: var(--font-mono);
-  color: #333;
 }
 
 .pictionary-drawing__banner-def {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: #111;
-  opacity: 0.8;
-  font-style: italic;
+  font-size: var(--lui-text-tiny);
   max-width: 36ch;
-  text-align: center;
   line-height: 1.4;
-  text-transform: none;
-  letter-spacing: 0;
 }
 
 .pictionary-drawing__banner-meta {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: #111;
-  opacity: 0.8;
+  font-size: var(--lui-text-tiny);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (width <= 720px) {

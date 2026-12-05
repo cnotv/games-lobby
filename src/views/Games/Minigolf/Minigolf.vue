@@ -62,7 +62,7 @@ const gameReference = ref<InstanceType<typeof MinigolfGame> | null>(null)
 const canvas = computed(() => gameReference.value?.canvas ?? null)
 
 const loadingVisible = ref(false)
-const loadingStage = ref('Loading…')
+const loadingStage = ref('Loading...')
 const loadingDetail = ref<string | undefined>(undefined)
 const handleProgress = (progress: LoadProgress): void => {
   loadingVisible.value = !progress.done
@@ -244,7 +244,7 @@ onUnmounted(() => {
         :players="sidebarPlayers"
         :local-peer-id="localPeerId"
         :messages="messages"
-        chat-placeholder="Say something…"
+        chat-placeholder="Say something..."
         @send="session.broadcastChat($event)"
       />
     </template>

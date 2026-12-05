@@ -26,7 +26,7 @@ defineProps<{
       </ol>
     </header>
     <p v-if="waiting" class="word-runner-hud__waiting lui-slide-in">
-      Waiting for everyone to load the course…
+      Waiting for everyone to load the course...
     </p>
   </div>
 </template>

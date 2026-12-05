@@ -61,7 +61,7 @@ const bestTotal = (players: MgPlayer[]): number =>
       <LobbyUIButton v-if="isHost" ref="playAgainReference" @click="emit('play-again')"
         >Play again</LobbyUIButton
       >
-      <p v-else class="mg-summary__hint">Waiting for host to restart…</p>
+      <p v-else class="mg-summary__hint">Waiting for host to restart...</p>
     </template>
   </GameScores>
 </template>

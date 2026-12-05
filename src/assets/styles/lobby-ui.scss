@@ -163,3 +163,13 @@
   padding-inline: 0.4em;
   padding-block: 0.05em;
 }
+
+// An icon standing in a line of LobbyUI text: sized and outlined like the letters beside it.
+.lui-inline-icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.1em;
+  stroke-width: 3;
+  filter: var(--lui-icon-shadow);
+}

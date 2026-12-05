@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { SkipForward } from 'lucide-vue-next'
+import '@/assets/styles/lobby-ui.scss'
+
 defineProps<{
   roundNumber: number
   totalRounds: number
@@ -10,7 +13,8 @@ defineProps<{
 <template>
   <section class="pictionary-intermission">
     <p class="pictionary-intermission__title">
-      ⏭ Round {{ Math.min(roundNumber + 1, totalRounds) }} of {{ totalRounds }} starting…
+      <SkipForward class="lui-inline-icon" aria-hidden="true" />
+      Round {{ Math.min(roundNumber + 1, totalRounds) }} of {{ totalRounds }} starting...
     </p>
     <div class="pictionary-intermission__timer">{{ intermissionLeft }}</div>
     <p v-if="word" class="pictionary-intermission__word">
@@ -33,30 +37,28 @@ defineProps<{
 }
 
 .pictionary-intermission__title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #111;
+  font-size: var(--lui-text-medium);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-align: center;
+  text-transform: uppercase;
   margin: 0;
 }
 
 .pictionary-intermission__timer {
-  font-size: 5rem;
-  font-weight: 900;
-  color: #111;
-  background: var(--pic-yellow);
-  border: 4px solid #111;
-  border-radius: 50%;
-  width: 8rem;
-  height: 8rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 5px 5px 0 #111;
+  font-size: var(--lui-text-important);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  font-variant-numeric: tabular-nums;
 }
 
 .pictionary-intermission__word {
-  font-size: 1.25rem;
-  color: #111;
+  font-size: var(--lui-text-small);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
   margin: 0;
 }
 </style>

@@ -273,7 +273,7 @@ onMounted(() => {
         :players="sidebarPlayers"
         :local-peer-id="localPeerId"
         :messages="messages"
-        :chat-placeholder="isDrawer ? 'Drawer cannot chat' : 'Say something…'"
+        :chat-placeholder="isDrawer ? 'Drawer cannot chat' : 'Say something...'"
         :chat-disabled="isDrawer && phase === 'drawing'"
         @send="session.broadcastChat($event)"
       />

@@ -37,7 +37,7 @@ const emit = defineEmits<{
       <button v-if="isHost" class="wl-summary__restart-btn" type="button" @click="emit('restart')">
         Play again
       </button>
-      <p v-else class="wl-summary__waiting">Waiting for host to restart…</p>
+      <p v-else class="wl-summary__waiting">Waiting for host to restart...</p>
     </div>
   </section>
 </template>

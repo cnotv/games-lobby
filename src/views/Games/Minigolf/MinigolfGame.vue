@@ -39,7 +39,7 @@ defineExpose({ canvas })
               </span>
             </Transition>
           </template>
-          <span v-else-if="waiting" class="mg-game__hint">Waiting for others…</span>
+          <span v-else-if="waiting" class="mg-game__hint">Waiting for others...</span>
           <span v-else-if="!isAiming" class="mg-game__hint">Drag to aim &amp; shoot</span>
           <div v-else class="mg-game__power-bar">
             <div class="mg-game__power-fill" :style="{ width: `${aimPower}%` }" />

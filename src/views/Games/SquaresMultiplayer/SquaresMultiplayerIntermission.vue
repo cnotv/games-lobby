@@ -76,7 +76,7 @@ const wordGroups = computed((): WordGroup[] => {
       </ul>
 
       <p v-if="roundNumber < totalRounds" class="wm-intermission__next">
-        Next round in {{ intermissionLeft }}s…
+        Next round in {{ intermissionLeft }}s...
       </p>
     </div>
   </section>
