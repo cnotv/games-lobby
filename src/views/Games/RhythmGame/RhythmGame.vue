@@ -8,7 +8,6 @@ import { useRoute } from 'vue-router'
 import { useRoomId } from '@/composables/useRoomId'
 import { useShareParameters } from '@/composables/useShareParameters'
 import { buildShareQuery, readShareQuery } from './shareLink'
-import { raiseBassMonitor } from './rhythmBassPlayback'
 import { useLeaveDialogPause } from './useLeaveDialogPause'
 import { SHARE_QUERY_KEYS } from './config'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
@@ -41,7 +40,6 @@ if (linkedSong) {
   store.customSongValue = linkedSong
   store.customStrudelTrack = linkedOptions.channel ?? null
   store.isStrudelTrackMuted = linkedOptions.isChannelMuted ?? false
-  if (store.isStrudelTrackMuted) raiseBassMonitor()
 }
 useShareParameters(() => {
   const isStrudelSong = store.customSongValue !== null
