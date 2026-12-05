@@ -357,7 +357,7 @@ onMounted(() => {
         :players="sidebarPlayers"
         :local-peer-id="localPeerId"
         :messages="messages"
-        chat-placeholder="Say something…"
+        chat-placeholder="Say something..."
         @send="session.broadcastChat($event)"
       />
     </template>

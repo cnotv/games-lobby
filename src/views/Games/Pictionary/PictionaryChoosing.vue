@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Palette, Sparkles, Timer } from 'lucide-vue-next'
 import '@/assets/styles/lobby-ui.scss'
 import { dictionaryGetDefinition } from '@webgamekit/dictionary'
 import type { PictionaryPlayer } from '@/stores/pictionary'
@@ -22,9 +23,16 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
 <template>
   <section class="pictionary-choosing">
     <p class="pictionary-choosing__title">
-      <span v-if="isDrawer">🎨 Pick a word to draw!</span>
-      <span v-else>✨ {{ drawerName(playerList, drawerId) }} is picking a word…</span>
-      <span class="pictionary-choosing__timer">⏱ {{ timeLeft }}s</span>
+      <span v-if="isDrawer">
+        <Palette class="lui-inline-icon" aria-hidden="true" /> Pick a word to draw!
+      </span>
+      <span v-else>
+        <Sparkles class="lui-inline-icon" aria-hidden="true" />
+        {{ drawerName(playerList, drawerId) }} is picking a word...
+      </span>
+      <span class="pictionary-choosing__timer">
+        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
+      </span>
     </p>
     <div v-if="isDrawer" class="pictionary-choosing__choices">
       <button
@@ -75,6 +83,12 @@ const drawerName = (playerList: PictionaryPlayer[], drawerId: string): string =>
   text-align: center;
   text-transform: uppercase;
   margin: 0;
+}
+
+.pictionary-choosing__timer {
+  display: inline-block;
+  margin-left: var(--spacing-2);
+  white-space: nowrap;
 }
 
 .pictionary-choosing__choices {

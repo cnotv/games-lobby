@@ -48,7 +48,7 @@ onMounted(() => {
       <LobbyUIButton v-if="isHost" ref="playAgainReference" variant="cta" @click="emit('restart')">
         Play again
       </LobbyUIButton>
-      <p v-else class="bs-summary__waiting">Waiting for host to restart…</p>
+      <p v-else class="bs-summary__waiting">Waiting for host to restart...</p>
     </template>
   </GameScores>
 </template>

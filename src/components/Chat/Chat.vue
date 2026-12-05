@@ -93,7 +93,7 @@ watch(() => props.messages.length, scrollToBottom)
       <LobbyUINameInput
         v-model="draft"
         class="chat__input"
-        :placeholder="placeholder ?? 'Type a message…'"
+        :placeholder="placeholder ?? 'Type a message...'"
         :disabled="disabled"
       />
       <LobbyUIIconButton

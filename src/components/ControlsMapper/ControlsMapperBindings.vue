@@ -183,7 +183,9 @@ const isListening = computed(() => listeningDevice.value !== null)
           :title="`Change ${action.label}, then press an input to set it`"
           @click="listen(activeDevice, action.id)"
         >
-          {{ listeningActionId === action.id ? 'Press…' : displayTrigger(activeDevice, action.id) }}
+          {{
+            listeningActionId === action.id ? 'Press...' : displayTrigger(activeDevice, action.id)
+          }}
         </button>
         <LobbyUIIconButton
           variant="ghost"

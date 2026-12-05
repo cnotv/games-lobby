@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SkipForward } from 'lucide-vue-next'
 import '@/assets/styles/lobby-ui.scss'
 
 defineProps<{
@@ -12,7 +13,8 @@ defineProps<{
 <template>
   <section class="pictionary-intermission">
     <p class="pictionary-intermission__title">
-      ⏭ Round {{ Math.min(roundNumber + 1, totalRounds) }} of {{ totalRounds }} starting…
+      <SkipForward class="lui-inline-icon" aria-hidden="true" />
+      Round {{ Math.min(roundNumber + 1, totalRounds) }} of {{ totalRounds }} starting...
     </p>
     <div class="pictionary-intermission__timer">{{ intermissionLeft }}</div>
     <p v-if="word" class="pictionary-intermission__word">

@@ -61,7 +61,7 @@ onMounted(() => {
         >
           Play again
         </LobbyUIButton>
-        <p v-else class="me-summary__waiting">Waiting for host to restart…</p>
+        <p v-else class="me-summary__waiting">Waiting for host to restart...</p>
         <LobbyUIButton
           size="sm"
           variant="ghost"

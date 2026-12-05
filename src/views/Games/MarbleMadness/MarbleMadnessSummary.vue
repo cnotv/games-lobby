@@ -148,7 +148,7 @@ onUnmounted(() => {
         >
           Play again
         </button>
-        <p v-else class="mm-summary__waiting">Waiting for host to restart…</p>
+        <p v-else class="mm-summary__waiting">Waiting for host to restart...</p>
       </div>
     </div>
   </div>

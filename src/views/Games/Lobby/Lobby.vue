@@ -454,7 +454,7 @@ onMounted(async () => {
         <Chat
           :messages="lobbyMessages"
           :local-peer-id="localPeerId"
-          placeholder="Say something…"
+          placeholder="Say something..."
           @send="sendChat"
         />
       </div>

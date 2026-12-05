@@ -88,7 +88,7 @@ const wordGroups = computed((): WordGroup[] => {
       <button v-if="isHost" class="ws-summary__restart-btn" type="button" @click="emit('restart')">
         Play again
       </button>
-      <p v-else class="ws-summary__waiting">Waiting for host to restart…</p>
+      <p v-else class="ws-summary__waiting">Waiting for host to restart...</p>
     </div>
   </section>
 </template>

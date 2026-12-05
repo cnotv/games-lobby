@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil, Search, Timer } from 'lucide-vue-next'
 import '@/assets/styles/lobby-ui.scss'
 import { ref, computed } from 'vue'
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
@@ -40,7 +41,8 @@ defineExpose({
   <section class="pictionary-drawing">
     <div class="pictionary-drawing__word-banner">
       <span class="pictionary-drawing__banner-label">
-        {{ isDrawer ? '🖍 Draw this' : '🔍 Guess this' }}
+        <component :is="isDrawer ? Pencil : Search" class="lui-inline-icon" aria-hidden="true" />
+        {{ isDrawer ? 'Draw this' : 'Guess this' }}
       </span>
       <span
         class="pictionary-drawing__banner-word"
@@ -52,7 +54,8 @@ defineExpose({
         {{ wordDefinition }}
       </span>
       <span class="pictionary-drawing__banner-meta">
-        Round {{ roundNumber }} / {{ totalRounds }} · ⏱ {{ timeLeft }}s
+        Round {{ roundNumber }} / {{ totalRounds }} ·
+        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
       </span>
     </div>
     <CanvasEditor

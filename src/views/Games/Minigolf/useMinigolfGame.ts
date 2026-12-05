@@ -208,7 +208,7 @@ const resolveTurn = (deps: GameDeps, holed = false): void => {
   } else {
     state.scoreType.value = null
     state.scoreLabel.value = null
-    state.message.value = 'Max strokes — waiting…'
+    state.message.value = 'Max strokes — waiting...'
   }
   session.broadcastScore(store.currentHole, finalStrokes)
 }
