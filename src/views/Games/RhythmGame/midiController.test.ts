@@ -20,7 +20,7 @@ describe('mapMidiNoteToLane', () => {
     ['piano', 63, 1],
     ['piano', 71, 3]
   ])('%s note %i presses lane %i', (instrument, midiNote, expectedLane) => {
-    const lane = mapMidiNoteToLane(midiNote, instrument)
+    const lane = mapMidiNoteToLane(midiNote, instrument, instrument === 'bass' ? 'bass' : null)
 
     expect(lane).toBe(expectedLane)
   })
@@ -48,7 +48,7 @@ describe('formatPlayedNote', () => {
     ['guitar', 40, 'E2'],
     ['piano', 60, 'C4']
   ])('%s note %i reads %s', (instrument, midiNote, expectedLabel) => {
-    const label = formatPlayedNote(midiNote, instrument)
+    const label = formatPlayedNote(midiNote, instrument, instrument === 'bass' ? 'bass' : null)
 
     expect(label).toBe(expectedLabel)
   })

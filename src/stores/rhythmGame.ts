@@ -125,6 +125,24 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     messages.value = [...messages.value, message].slice(-200)
   }
 
+  /**
+   * A built-in song has no channels, so nothing of a channelled song is carried into it.
+   * @param pickedSong - The built-in song
+   */
+  const pickBuiltInSong = (pickedSong: RgSong): void => {
+    instrument.value = 'piano'
+    customNotes.value = null
+    backgroundNotes.value = null
+    customSongName.value = ''
+    customStrudelCode.value = null
+    customStrudelTrack.value = null
+    isStrudelTrackMuted.value = false
+    customTempoRate.value = 1
+    customSongValue.value = null
+    bandParts.value = []
+    song.value = pickedSong
+  }
+
   const reset = (): void => {
     players.value = {}
     messages.value = []
@@ -179,6 +197,7 @@ export const useRhythmGameStore = defineStore('rhythmGame', () => {
     removePlayer,
     updateScore,
     appendMessage,
+    pickBuiltInSong,
     reset,
     resetForReplay
   }

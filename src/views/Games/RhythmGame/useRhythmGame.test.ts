@@ -16,6 +16,7 @@ const makeDeps = (overrides: Partial<GameDeps> = {}): GameDeps => ({
   holdNotes: true,
   learningMode: false,
   instrument: 'bass',
+  playInstrument: 'bass',
   startAt: 0,
   customNotes: chart,
   isOwnBassHeard: false,
@@ -152,13 +153,25 @@ describe('buildSongNotes', () => {
 })
 
 describe('lane letters', () => {
-  it.each([
-    { instrument: 'piano' as const, areLettersHidden: false, expected: ['D', 'F', 'J', 'K'] },
-    { instrument: 'bass' as const, areLettersHidden: false, expected: ['E', 'A', 'D', 'G'] },
-    { instrument: 'piano' as const, areLettersHidden: true, expected: ['', '', '', ''] },
-    { instrument: 'bass' as const, areLettersHidden: true, expected: ['', '', '', ''] }
-  ])('labels $instrument lanes, hidden $areLettersHidden', ({ expected, ...overrides }) => {
+  // The picked instrument alone names the lanes, whatever the song's channel is.
+  it.each(
+    (['piano', 'bass', 'guitar'] as const).flatMap((instrument) => [
+      { instrument, playInstrument: 'keys' as const, expected: ['D', 'F', 'J', 'K'] },
+      { instrument, playInstrument: 'bass' as const, expected: ['E', 'A', 'D', 'G'] },
+      { instrument, playInstrument: 'guitar' as const, expected: ['E', 'A', 'D', 'G', 'B', 'e'] }
+    ])
+  )('labels a $instrument channel played on $playInstrument', ({ expected, ...overrides }) => {
     expect(readLaneLabels(makeDeps(overrides))).toEqual(expected)
+  })
+
+  it('leaves the lanes blank where letters are hidden', () => {
+    expect(readLaneLabels(makeDeps({ areLettersHidden: true }))).toEqual(['', '', '', ''])
+  })
+
+  it('puts no fret numbers on a bass channel played on keys', () => {
+    const arranged = arrangeChart(chart, makeDeps({ playInstrument: 'keys' }))
+
+    expect(arranged).toEqual(chart)
   })
 
   it('puts fret numbers on bass notes only while letters show', () => {

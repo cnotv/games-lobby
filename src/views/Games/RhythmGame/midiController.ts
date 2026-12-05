@@ -14,9 +14,6 @@ const SEMITONES_PER_LANE = SEMITONES_PER_OCTAVE / LANES
 
 const readOpenStrings = (instrument: Instrument): number[] => INSTRUMENTS[instrument].openStringMidi
 
-const findStringInstrumentFor = (instrument: RgInstrument): Instrument | null =>
-  instrument === 'bass' ? 'bass' : null
-
 /**
  * Brings a note an octave at a time into what a string instrument can play, so a chart note below
  * the lowest open string is still playable.
@@ -61,7 +58,7 @@ export const stringPositionForNote = (
 export const mapMidiNoteToLane = (
   midiNote: number,
   instrument: RgInstrument,
-  stringInstrument: Instrument | null = findStringInstrumentFor(instrument)
+  stringInstrument: Instrument | null
 ): RgLane => {
   if (stringInstrument !== null)
     return stringPositionForNote(midiNote, stringInstrument).stringIndex as RgLane
@@ -95,7 +92,7 @@ export const formatMidiNoteName = (midiNote: number, instrument: RgInstrument): 
 export const formatPlayedNote = (
   midiNote: number,
   instrument: RgInstrument,
-  stringInstrument: Instrument | null = findStringInstrumentFor(instrument)
+  stringInstrument: Instrument | null
 ): string => {
   if (stringInstrument === null) return formatMidiNoteName(midiNote, instrument)
   const note = foldIntoStringRange(midiNote, stringInstrument)

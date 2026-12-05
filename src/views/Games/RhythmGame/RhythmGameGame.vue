@@ -6,7 +6,7 @@ import { useMidiPianoController } from './useMidiPianoController'
 import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
-import { readLaneCount } from './stringInstrument'
+import { findStringInstrument, readLaneCount } from './stringInstrument'
 import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
 import { Pause, Play } from 'lucide-vue-next'
 import { LobbyUIIconButton } from '@/components/LobbyUI'
@@ -56,15 +56,14 @@ let controls: { destroyControls: () => void } | null = null
 
 const isPianoView = props.playInstrument === 'piano'
 // Read once as the round starts: the lobby, where it is set, is closed from here on.
-const bassPlayback = readRhythmBassPlayback(
-  props.playInstrument === 'bass' || props.playInstrument === 'guitar'
-)
-const isGuitarPlayed = props.playInstrument === 'guitar'
-const laneCount = readLaneCount({ instrument: props.instrument, isGuitarPlayed })
+const stringsPlayed = findStringInstrument(props.playInstrument)
+const bassPlayback = readRhythmBassPlayback(stringsPlayed !== null)
+const isGuitarPlayed = stringsPlayed === 'guitar'
+const laneCount = readLaneCount(props.playInstrument)
 
 const game = useRhythmGame({
   isPianoView,
-  isGuitarPlayed,
+  playInstrument: props.playInstrument,
   areLettersHidden: props.playInstrument === 'keys' && isTouchScreen(),
   canvas,
   song: props.song,
@@ -196,7 +195,7 @@ onMounted(async () => {
   // Four lane keys cannot play a keyboard.
   if (!isPianoView) controls = game.mountControls(gameContainer.value)
   // The Start click that opened this round still counts as the gesture the microphone needs.
-  if (props.playInstrument === 'bass' || isGuitarPlayed) void bass.start()
+  if (stringsPlayed) void bass.start()
   if (props.playInstrument === 'piano') void midiPiano.start()
   // Before the countdown, so the song is loaded and scheduled by the time it reaches its first beat.
   game.init()
