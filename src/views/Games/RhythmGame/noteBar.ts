@@ -27,24 +27,31 @@ export const readNoteBar = (note: RhythmNote, currentMs: number, lineY: number):
   }
 }
 
+const GLOW_BLUR_PX = 12
+const HOLDING_GLOW_BLUR_PX = 24
+
 /**
- * Draws a note's bar with its label at the end that lands first.
+ * Draws a note's glowing bar with its label at the end that lands first.
  * @param ctx - The canvas to draw on
  * @param bar - The bar's top and bottom edges
- * @param style - Its place across the canvas, colour and label; an empty label draws none
+ * @param style - Its place across the canvas, colour, label and whether it is being held; an empty
+ * label draws none
  */
 export const drawNoteBar = (
   ctx: CanvasRenderingContext2D,
   { top, bottom }: NoteBar,
-  { x, width, color, label }: NoteBarStyle
+  { x, width, color, label, isHolding }: NoteBarStyle
 ): void => {
+  ctx.shadowBlur = isHolding ? HOLDING_GLOW_BLUR_PX : GLOW_BLUR_PX
+  ctx.shadowColor = color
   ctx.fillStyle = color
   ctx.beginPath()
   ctx.roundRect(x, top, width, bottom - top, NOTE_RADIUS / 2)
   ctx.fill()
+  ctx.shadowBlur = 0
   if (!label) return
   ctx.fillStyle = NOTE_LABEL_COLOR
-  ctx.font = 'bold 11px monospace'
+  ctx.font = 'bold 16px monospace'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(label, x + width / 2, bottom - NOTE_HEIGHT / 2)

@@ -285,6 +285,7 @@ const drawFrame = (
       x: laneW * note.lane + 6,
       width: laneW - 12,
       color: LANE_COLORS[note.lane],
+      isHolding: note.holding,
       label: note.fret === undefined ? '' : String(note.fret)
     })
   })

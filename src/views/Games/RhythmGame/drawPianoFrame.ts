@@ -50,6 +50,7 @@ const drawNotes = (
       x: key.x + NOTE_INSET_PX,
       width: key.width - NOTE_INSET_PX * 2,
       color: key.isBlack ? PIANO_COLORS.blackNote : PIANO_COLORS.whiteNote,
+      isHolding: note.holding,
       label:
         key.width >= LABEL_MIN_KEY_WIDTH_PX
           ? formatMidiNoteName(note.midiNote, 'piano').replace(/-?\d+$/, '')

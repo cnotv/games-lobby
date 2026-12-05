@@ -11,7 +11,13 @@ export type PianoRange = { lowest: number; highest: number }
 /** A falling note's edges, in pixels from the top of the canvas. */
 export type NoteBar = { top: number; bottom: number }
 
-export type NoteBarStyle = { x: number; width: number; color: string; label: string }
+export type NoteBarStyle = {
+  x: number
+  width: number
+  color: string
+  label: string
+  isHolding?: boolean
+}
 
 /** Why a key of the drawn keyboard is not its own colour. */
 export type KeyTint = 'held' | 'hit' | 'miss'
