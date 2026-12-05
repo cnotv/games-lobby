@@ -1,6 +1,6 @@
 import { ref, onUnmounted, type Ref } from 'vue'
 import { createControls, loadMapping } from '@webgamekit/controls'
-import { INSTRUMENTS, type Instrument } from '@webgamekit/bass-midi'
+import { INSTRUMENTS } from '@webgamekit/bass-midi'
 import {
   PIANO_NOTE_NAME_COUNT,
   NOTE_SPEED_PX_PER_MS,
@@ -29,7 +29,7 @@ import { useRoundPause } from './useRoundPause'
 import { drawPianoFrame } from './drawPianoFrame'
 import { assignPianoKeys, getPianoRange } from './pianoKeyboard'
 import { usePianoKeys } from './usePianoKeys'
-import type { LaneFlash, PianoRange } from './types'
+import type { LaneFlash, PianoRange, RgPlayInstrument } from './types'
 import {
   buildScheduledNotes,
   evaluateHit,
@@ -68,8 +68,8 @@ export type GameDeps = {
   /** Holds a live Strudel song at each note until the player plays it; other songs ignore it. */
   learningMode: boolean
   instrument: RgInstrument
-  /** The player plays a bass or a guitar, which lays the chart out on its strings. */
-  stringsPlayed?: Instrument
+  /** What the player picked, which alone decides the lanes and their names. */
+  playInstrument: RgPlayInstrument
   /** Draws a piano keyboard, each note falling onto its own key, instead of the four lanes. */
   isPianoView?: boolean
   /** Leaves the notes and lane keys blank, where there is no keyboard to name. */
@@ -413,7 +413,7 @@ const findPressedNote = (
   deps: GameDeps
 ): { index: number; isWaiting: boolean } => {
   const { notes, lane, currentMs, playedMidi, isHolding } = press
-  const stringInstrument = findStringInstrument(deps) ?? undefined
+  const stringInstrument = findStringInstrument(deps.playInstrument) ?? undefined
   const waitingIndex = isHolding
     ? findWaitingNoteInLane(notes, lane, currentMs, playedMidi, stringInstrument)
     : -1
@@ -439,8 +439,9 @@ type RoundMoment = DrawContext & {
  * @returns One label per lane, empty when letters are hidden
  */
 export const readLaneLabels = (deps: GameDeps): readonly string[] => {
-  if (deps.areLettersHidden) return Array.from({ length: readLaneCount(deps) }, () => '')
-  const stringInstrument = findStringInstrument(deps)
+  if (deps.areLettersHidden)
+    return Array.from({ length: readLaneCount(deps.playInstrument) }, () => '')
+  const stringInstrument = findStringInstrument(deps.playInstrument)
   return stringInstrument ? INSTRUMENTS[stringInstrument].stringNames : LANE_KEYS
 }
 
@@ -471,7 +472,7 @@ const drawRound = (
  */
 export const arrangeChart = (notes: RhythmNote[], deps: GameDeps): RhythmNote[] => {
   if (deps.isPianoView) return assignPianoKeys(notes)
-  const stringInstrument = findStringInstrument(deps)
+  const stringInstrument = findStringInstrument(deps.playInstrument)
   if (!stringInstrument) return notes
   const strung = assignStrings(notes, stringInstrument)
   return deps.areLettersHidden ? strung.map(({ fret: _fret, ...note }) => note) : strung
@@ -529,7 +530,8 @@ export const useRhythmGame = (deps: GameDeps) => {
   const { score, combo, maxCombo, perfect, good, miss, emitScore, registerHit } = useRoundScore(
     deps.onScoreUpdate
   )
-  const laneActive = ref<boolean[]>(Array.from({ length: readLaneCount(deps) }, () => false))
+  const roundLanes = readLaneCount(deps.playInstrument)
+  const laneActive = ref<boolean[]>(Array.from({ length: roundLanes }, () => false))
   const pianoRange = ref(getPianoRange([]))
 
   const tempoRate = resolveTempoRate(deps)
@@ -540,7 +542,7 @@ export const useRhythmGame = (deps: GameDeps) => {
   let rafId = 0
   let notes: RhythmNote[] = []
   let particles: Particle[] = []
-  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : readLaneCount(deps)
+  const laneCount = deps.isPianoView ? PIANO_NOTE_NAME_COUNT : roundLanes
   // Particles are placed by the lanes; the keyboard lights its keys instead.
   const effectsCanvas = (): HTMLCanvasElement | null =>
     deps.isPianoView ? null : deps.canvas.value

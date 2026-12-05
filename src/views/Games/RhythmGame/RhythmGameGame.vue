@@ -6,7 +6,7 @@ import { useMidiPianoController } from './useMidiPianoController'
 import { usePianoPointer } from './usePianoPointer'
 import { buildPianoKeys, findShownKey } from './pianoKeyboard'
 import { isBassHeard, readRhythmBassPlayback } from './rhythmBassPlayback'
-import { readLaneCount } from './stringInstrument'
+import { findStringInstrument, readLaneCount } from './stringInstrument'
 import { isTouchScreen } from '@/components/ControlsMapper/useControlAvailability'
 import { Pause, Play } from 'lucide-vue-next'
 import { LobbyUIIconButton } from '@/components/LobbyUI'
@@ -56,17 +56,14 @@ let controls: { destroyControls: () => void } | null = null
 
 const isPianoView = props.playInstrument === 'piano'
 // Read once as the round starts: the lobby, where it is set, is closed from here on.
-const stringsPlayed =
-  props.playInstrument === 'bass' || props.playInstrument === 'guitar'
-    ? props.playInstrument
-    : undefined
-const bassPlayback = readRhythmBassPlayback(stringsPlayed !== undefined)
+const stringsPlayed = findStringInstrument(props.playInstrument)
+const bassPlayback = readRhythmBassPlayback(stringsPlayed !== null)
 const isGuitarPlayed = stringsPlayed === 'guitar'
-const laneCount = readLaneCount({ instrument: props.instrument, stringsPlayed })
+const laneCount = readLaneCount(props.playInstrument)
 
 const game = useRhythmGame({
   isPianoView,
-  stringsPlayed,
+  playInstrument: props.playInstrument,
   areLettersHidden: props.playInstrument === 'keys' && isTouchScreen(),
   canvas,
   song: props.song,

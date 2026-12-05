@@ -9,6 +9,7 @@ import type {
   MapperActionConfig,
   ControlsMapperGameConfig
 } from '@/components/ControlsMapper/types'
+import type { RgPlayInstrument } from './types'
 
 export const LANES = 4
 export const HIT_WINDOW_PERFECT_MS = 50
@@ -257,6 +258,14 @@ export const PLAY_INSTRUMENTS = [
   { id: 'bass', label: 'Bass' },
   { id: 'guitar', label: 'Guitar' }
 ] as const
+
+/** The strings each picked instrument lays the lanes out on; null is the four keyboard lanes. */
+export const PLAY_INSTRUMENT_STRINGS: Record<RgPlayInstrument, 'bass' | 'guitar' | null> = {
+  keys: null,
+  piano: null,
+  bass: 'bass',
+  guitar: 'guitar'
+}
 
 /** The address query key of each start page option a shared link can carry. */
 export const SHARE_QUERY_KEYS = {

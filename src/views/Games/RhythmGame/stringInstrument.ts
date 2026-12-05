@@ -1,29 +1,22 @@
 import { INSTRUMENTS, type Instrument } from '@webgamekit/bass-midi'
-import { LANES, type RgInstrument } from './config'
-
-type RoundInstrument = { instrument: RgInstrument; stringsPlayed?: Instrument }
+import { LANES, PLAY_INSTRUMENT_STRINGS } from './config'
+import type { RgPlayInstrument } from './types'
 
 /**
- * The strings a round's chart is laid out on, only ever for a player with strings in hand. A
- * guitar gets guitar strings whatever the song's channel is, a bass gets them on a bass channel;
- * keys and piano never do.
- * @param round - The song's instrument and the strings the player plays, if any
+ * The strings a round's chart is laid out on. Only the picked instrument decides, never the
+ * song's channel, so the lanes always match what the player holds.
+ * @param playInstrument - The instrument the player picked
  * @returns The strings, or null for four lanes
  */
-export const findStringInstrument = ({
-  instrument,
-  stringsPlayed
-}: RoundInstrument): Instrument | null => {
-  if (stringsPlayed === 'guitar') return 'guitar'
-  return stringsPlayed === 'bass' && instrument === 'bass' ? 'bass' : null
-}
+export const findStringInstrument = (playInstrument: RgPlayInstrument): Instrument | null =>
+  PLAY_INSTRUMENT_STRINGS[playInstrument]
 
 /**
  * How many lanes a round has: one per string on a string chart.
- * @param round - The song's instrument and the strings the player plays, if any
+ * @param playInstrument - The instrument the player picked
  * @returns The lane count
  */
-export const readLaneCount = (round: RoundInstrument): number => {
-  const stringInstrument = findStringInstrument(round)
+export const readLaneCount = (playInstrument: RgPlayInstrument): number => {
+  const stringInstrument = findStringInstrument(playInstrument)
   return stringInstrument ? INSTRUMENTS[stringInstrument].openStringMidi.length : LANES
 }

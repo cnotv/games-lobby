@@ -11,7 +11,6 @@ import {
   type RgInstrument,
   type RgLane
 } from './config'
-import { findStringInstrument } from './stringInstrument'
 import { formatGuessedNote, formatPlayedNote, mapMidiNoteToLane } from './midiController'
 import type { PlayedNote } from './types'
 
@@ -41,10 +40,6 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
   let handle: BassMidiHandle | null = null
   let isDestroyed = false
   const plugged = deps.plugged ?? 'bass'
-  const stringInstrument = findStringInstrument({
-    instrument: deps.instrument,
-    stringsPlayed: plugged
-  })
   const synthSound = plugged === 'guitar' ? RHYTHM_GUITAR_SYNTH_SOUND : RHYTHM_BASS_SYNTH_SOUND
   const synth = createBassSynthPlayer({
     readSound: () => synthSound,
@@ -72,11 +67,11 @@ export const useBassMidiController = (deps: BassControllerDeps) => {
       },
       onNoteOn: ({ midi, velocity }) => {
         synth.noteOn(midi, velocity)
-        const lane = mapMidiNoteToLane(midi, deps.instrument, stringInstrument)
+        const lane = mapMidiNoteToLane(midi, deps.instrument, plugged)
         lanesByHeldNote.set(midi, lane)
         noteCounter.value++
         lastPlayedNote.value = {
-          label: formatPlayedNote(midi, deps.instrument, stringInstrument),
+          label: formatPlayedNote(midi, deps.instrument, plugged),
           lane,
           midi,
           key: noteCounter.value
