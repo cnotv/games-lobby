@@ -5,8 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 
-// The leading dot allows cnotv.xyz and every subdomain, since a `vite preview` container
-// rejects any Host header it does not list.
+// The leading dot allows cnotv.xyz and every subdomain, since `vite preview` (local `pnpm host`
+// only, production runs Caddy) rejects any Host header it does not list.
 const allowedHosts = ['.cnotv.xyz']
 
 // The device orientation and fullscreen APIs only work in a secure context, so reaching the
@@ -49,7 +49,7 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
-    sourcemap: true,
+    sourcemap: false,
     rollupOptions: {
       treeshake: false
     }

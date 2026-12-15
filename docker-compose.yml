@@ -5,5 +5,5 @@ services:
       NODE_ENV: production
     # games.cnotv.xyz: the host's reverse proxy sends it to 3003
     ports:
-      - 3003:3000
+      - "127.0.0.1:3003:3000"
     restart: unless-stopped
