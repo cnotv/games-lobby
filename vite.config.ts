@@ -4,9 +4,10 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 
-// The leading dot allows cnotv.xyz and every subdomain, since a `vite preview` container
-// rejects any Host header it does not list.
+// The leading dot allows cnotv.xyz and every subdomain, since `vite preview` (local `pnpm host`
+// only, production runs Caddy) rejects any Host header it does not list.
 const allowedHosts = ['.cnotv.xyz']
 
 // The device orientation and fullscreen APIs only work in a secure context, so reaching the
@@ -14,10 +15,38 @@ const allowedHosts = ['.cnotv.xyz']
 // rather than always, since the self-signed certificate costs a browser warning on every start.
 const useHttps = process.env.VITE_HTTPS === '1'
 
+// The Docker build passes these as build secrets. Without all three the maps are not uploaded,
+// so a local build still works; the Dockerfile deletes the maps either way.
+const sentryUploadEnabled = Boolean(
+  process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+)
+if (!sentryUploadEnabled && process.argv.includes('build')) {
+  process.stderr.write(
+    'Sentry source maps not uploaded: SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT must all be set\n'
+  )
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
-  plugins: [vue(), wasm(), ...(useHttps ? [basicSsl()] : [])],
+  plugins: [
+    vue(),
+    wasm(),
+    ...(useHttps ? [basicSsl()] : []),
+    // Reads SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT from the environment itself
+    ...(sentryUploadEnabled
+      ? [
+          sentryVitePlugin({
+            release: { name: process.env.VITE_SENTRY_RELEASE },
+            sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+            telemetry: false,
+            // A Sentry outage or a wrong token should not stop a deploy
+            errorHandler: (error) =>
+              process.stderr.write(`Sentry upload failed: ${error.message}\n`)
+          })
+        ]
+      : [])
+  ],
   resolve: {
     alias: [
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },

@@ -3,7 +3,8 @@ services:
     image: ghcr.io/cnotv/games-lobby:latest
     environment:
       NODE_ENV: production
-    # games.cnotv.xyz: the host's reverse proxy sends it to 3003
+    # games.cnotv.xyz: the reverse proxy runs on another machine, so this port cannot bind to
+    # loopback; restrict it at the cloud firewall instead
     ports:
       - 3003:3000
     restart: unless-stopped

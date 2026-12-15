@@ -1,0 +1,33 @@
+{
+  auto_https off
+  admin off
+}
+
+:3000 {
+  root * /srv
+  encode zstd gzip
+
+  # The file matcher keeps the long cache off a 404, which a CDN or browser would hold for a year.
+  @hashedAssets {
+    path /assets/*
+    file
+  }
+  header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
+
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+  }
+
+  # A missing file under /assets is a real 404; every other unknown path falls back to the
+  # SPA shell, as `vite preview` did. Route HTML is written both as route/index.html and route.html.
+  handle /assets/* {
+    file_server
+  }
+
+  handle {
+    header Cache-Control "no-cache"
+    try_files {path} {path}/index.html {path}.html /index.html
+    file_server
+  }
+}
