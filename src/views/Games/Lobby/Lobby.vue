@@ -606,18 +606,21 @@ onMounted(async () => {
   filter: drop-shadow(2px 2px 0 #000);
 }
 
-/* Fills the picker, and the rows stretch to the height; past the minimums the body scrolls. */
+/* Tiles grow from 14x10rem to twice that, then the grid centres; past the minimums the body scrolls. */
 .lobby__picker-games {
   flex: 1 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  grid-auto-rows: minmax(10rem, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 28rem));
+  grid-auto-rows: minmax(10rem, 20rem);
+  justify-content: center;
+  align-content: center;
   gap: var(--spacing-4);
   width: 100%;
 }
 
 .lobby__game-card {
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
   padding: 0;
   border: 3px solid transparent;
@@ -653,10 +656,10 @@ onMounted(async () => {
 .lobby__game-name {
   position: absolute;
   inset: auto 0 0;
-  padding: var(--spacing-6) var(--spacing-2) var(--spacing-2);
+  padding: 8cqw 3cqw 3cqw;
   background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
   font-family: var(--lui-font);
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-tile);
   font-weight: 900;
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
@@ -777,8 +780,8 @@ onMounted(async () => {
 
   .lobby__picker-games {
     gap: var(--spacing-3);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    grid-auto-rows: minmax(8rem, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 18rem));
+    grid-auto-rows: minmax(8rem, 16rem);
   }
 }
 </style>
