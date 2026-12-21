@@ -349,18 +349,20 @@ onMounted(async () => {
       </div>
 
       <div v-else class="lobby__picker">
-        <div class="lobby__lab" data-nav-row>
-          <span class="lobby__lab-label" aria-hidden="true" @click="setShowLab(!showLab)">
-            <FlaskConical class="lobby__lab-icon" />
-            Lab
-          </span>
-          <LobbyUIPrivateToggle
-            :model-value="showLab"
-            label="Lab"
-            @update:model-value="setShowLab"
-          />
-        </div>
-        <h1 class="lobby__picker-label">Pick a game to create a room</h1>
+        <header class="lobby__picker-header">
+          <h1 class="lobby__picker-label">Pick a game to create a room</h1>
+          <div class="lobby__lab" data-nav-row>
+            <span class="lobby__lab-label" aria-hidden="true" @click="setShowLab(!showLab)">
+              <FlaskConical class="lobby__lab-icon" />
+              Lab
+            </span>
+            <LobbyUIPrivateToggle
+              :model-value="showLab"
+              label="Lab"
+              @update:model-value="setShowLab"
+            />
+          </div>
+        </header>
         <div class="lobby__picker-games" data-nav-row>
           <button
             v-for="game in shownGames"
@@ -532,17 +534,31 @@ onMounted(async () => {
 /* Game picker */
 .lobby__picker {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+
+  /* Safe keeps the top cards reachable once the list is taller than the screen. */
+  justify-content: safe center;
   gap: var(--spacing-4);
   padding: var(--spacing-4);
   padding-top: var(--nav-height);
 }
 
+.lobby__picker-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: min(100%, 60rem);
+}
+
 .lobby__picker-label {
+  grid-column: 2;
   margin: 0;
+  text-align: center;
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
   font-weight: 700;
@@ -553,10 +569,11 @@ onMounted(async () => {
 }
 
 .lobby__lab {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  align-self: flex-end;
 }
 
 .lobby__lab-label {
