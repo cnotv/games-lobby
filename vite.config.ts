@@ -80,7 +80,9 @@ export default defineConfig({
     target: 'esnext',
     sourcemap: true,
     rollupOptions: {
-      treeshake: false
+      // A name of its own lets .size-limit.json hold the entry to a budget; lazy chunks are index-*
+      // as well.
+      output: { entryFileNames: 'assets/entry-[hash].js' }
     }
   },
   optimizeDeps: {

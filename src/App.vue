@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { generatedRoutes } from '@/config/router'
-import {
-  SidebarNav,
-  ConfigPanel,
-  DebugPanel,
-  ElementsPanel,
-  TimelinePanel,
-  SoundPanel,
-  SoundEditorOverlay,
-  PanelContainer
-} from '@/components/panels'
+import SidebarNav from '@/components/panels/SidebarNav.vue'
+import PanelContainer from '@/components/panels/PanelContainer.vue'
+import SoundEditorOverlay from '@/components/panels/SoundEditorOverlay.vue'
 import GlobalNavigation from '@/components/GlobalNavigation.vue'
-import { usePanelsStore } from '@/stores/panels'
-import { useSceneConfigStore } from '@/stores/sceneConfig'
+import { usePanelsStore, type PanelType } from '@/stores/panels'
+
+// The dev panels pull in three.js, Rapier and the Strudel flow editor, which would otherwise
+// sit in the entry chunk that every visitor downloads before the lobby can render.
+const ConfigPanel = defineAsyncComponent(() => import('@/components/panels/ConfigPanel.vue'))
+const DebugPanel = defineAsyncComponent(() => import('@/components/panels/DebugPanel.vue'))
+const ElementsPanel = defineAsyncComponent(() => import('@/components/panels/ElementsPanel.vue'))
+const TimelinePanel = defineAsyncComponent(() => import('@/components/panels/TimelinePanel.vue'))
+const SoundPanel = defineAsyncComponent(() => import('@/components/panels/SoundPanel.vue'))
 
 const router = useRouter()
 const route = useRoute()
@@ -22,10 +22,16 @@ const route = useRoute()
 const panelsStore = usePanelsStore()
 panelsStore.initRouteSync()
 
-const sceneConfigStore = useSceneConfigStore()
-watchEffect(() => {
-  document.body.style.userSelect = sceneConfigStore.getValue('global.textSelection') ? '' : 'none'
-})
+// A panel mounts the first time it opens and then stays mounted, so closing it keeps its state
+// and its closing animation as before.
+const openedPanels = ref<Set<PanelType>>(new Set())
+watch(
+  () => panelsStore.activePanels,
+  (activePanels) => {
+    openedPanels.value = new Set([...openedPanels.value, ...activePanels])
+  },
+  { immediate: true }
+)
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeyPress)
@@ -98,12 +104,13 @@ const handleStopRecording = () => {
   <PanelContainer side="left" />
   <PanelContainer side="right" />
   <SidebarNav />
-  <ConfigPanel />
-  <DebugPanel />
-  <TimelinePanel />
-  <SoundPanel />
+  <ConfigPanel v-if="openedPanels.has('config')" />
+  <DebugPanel v-if="openedPanels.has('debug')" />
+  <TimelinePanel v-if="openedPanels.has('timeline')" />
+  <SoundPanel v-if="openedPanels.has('sound')" />
   <SoundEditorOverlay />
   <ElementsPanel
+    v-if="openedPanels.has('elements')"
     :is-recording="isRecording"
     @start="handleStartRecording"
     @stop="handleStopRecording"

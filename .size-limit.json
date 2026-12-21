@@ -1,5 +1,10 @@
 [
   {
+    "name": "Entry chunk, loaded before the app renders",
+    "path": "dist/assets/entry-*.js",
+    "limit": "250 kB"
+  },
+  {
     "name": "JS bundle (uncompressed)",
     "path": "dist/assets/*.js",
     "limit": "6 MB",

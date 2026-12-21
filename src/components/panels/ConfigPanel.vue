@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import GenericPanel from './GenericPanel.vue'
 import { useViewConfigStore } from '@/stores/viewConfig'
@@ -9,6 +9,13 @@ import SchemaControls from './ConfigControls.vue'
 const route = useRoute()
 const viewStore = useViewConfigStore()
 const sceneStore = useSceneConfigStore()
+
+// Only this panel can change the setting, and its default allows selection, so the body needs no
+// style until the panel has been opened. Keeping it here keeps the scene defaults, and the
+// three.js they come with, out of the entry chunk.
+watchEffect(() => {
+  document.body.style.userSelect = sceneStore.getValue('global.textSelection') ? '' : 'none'
+})
 
 const routeName = computed(() => route.name as string)
 const currentEntry = computed(() => {

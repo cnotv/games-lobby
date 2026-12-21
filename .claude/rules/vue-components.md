@@ -86,6 +86,11 @@ Only a concern that is genuinely shared by unrelated views earns a new root comp
   drag-and-drop zone) into their own component under `src/components/`. The view stays a
   thin wrapper that wires props and emits. Split large components by responsibility and move
   stateful logic into a co-located `use*.ts`.
+- **Keep `App.vue` and what it imports free of 3D code.** That graph is the entry chunk, which
+  every visitor downloads before anything renders, and `.size-limit.json` holds it to 250 kB.
+  `@webgamekit/threejs` declares no `sideEffects`, so importing even one constant from it
+  there brings in all of three.js and Rapier (about 4 MB). The dev panels mount through
+  `defineAsyncComponent` the first time they open; a new panel follows the same pattern.
 
 ## State
 
