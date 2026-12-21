@@ -363,30 +363,32 @@ onMounted(async () => {
             />
           </div>
         </header>
-        <div class="lobby__picker-games" data-nav-row>
-          <button
-            v-for="game in shownGames"
-            :key="game"
-            class="lobby__game-card"
-            type="button"
-            @click="pickGame(game)"
-          >
-            <img
-              class="lobby__game-shot"
-              :src="screenshotUrl(game)"
-              :alt="`${GAME_LABELS[game]} screenshot`"
-              loading="lazy"
-              width="1200"
-              height="630"
-            />
-            <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
-          </button>
-        </div>
-        <div v-if="hasOtherPlayers" data-nav-row>
-          <LobbyUIButton variant="ghost" size="sm" @click="openSettings">
-            Settings
-            <LobbyUIKeyPill :keyboard="['Enter']" :gamepad="['A']" />
-          </LobbyUIButton>
+        <div class="lobby__picker-body">
+          <div class="lobby__picker-games" data-nav-row>
+            <button
+              v-for="game in shownGames"
+              :key="game"
+              class="lobby__game-card"
+              type="button"
+              @click="pickGame(game)"
+            >
+              <img
+                class="lobby__game-shot"
+                :src="screenshotUrl(game)"
+                :alt="`${GAME_LABELS[game]} screenshot`"
+                loading="lazy"
+                width="1200"
+                height="630"
+              />
+              <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
+            </button>
+          </div>
+          <div v-if="hasOtherPlayers" data-nav-row>
+            <LobbyUIButton variant="ghost" size="sm" @click="openSettings">
+              Settings
+              <LobbyUIKeyPill :keyboard="['Enter']" :gamepad="['A']" />
+            </LobbyUIButton>
+          </div>
         </div>
       </div>
     </main>
@@ -535,6 +537,25 @@ onMounted(async () => {
 .lobby__picker {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--nav-height);
+}
+
+/* Stays put while the list scrolls beneath it. */
+.lobby__picker-header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--lb-bg);
+}
+
+.lobby__picker-body {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -544,15 +565,6 @@ onMounted(async () => {
   justify-content: safe center;
   gap: var(--spacing-4);
   padding: var(--spacing-4);
-  padding-top: var(--nav-height);
-}
-
-.lobby__picker-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--spacing-2);
-  width: min(100%, 60rem);
 }
 
 .lobby__picker-label {
