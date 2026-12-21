@@ -85,7 +85,7 @@ Every one is a transparent overlay, never a solid panel. Reference: `MarbleMadne
    every non-modal `useMenuNavigation` handler behind it. Dialog-specific bindings register
    their own `useMenuNavigation(handler, undefined, { modal: true })`. Never leave background
    handlers live behind an open dialog, and never hand-build a dialog-local focus system.
-   Background: [`guides/lobbyui-dialog-focus.md`](https://github.com/cnotv/generative-art/blob/main/documentation/docs/guides/lobbyui-dialog-focus.md) in generative-art.
+   Background: [`documentation/docs/guides/lobbyui-dialog-focus.md`](../../documentation/docs/guides/lobbyui-dialog-focus.md).
 
 ## Game structure
 
@@ -116,4 +116,4 @@ the view.
 - A session reads name and colour at every send, and writes them to its own list entry too.
 - Options that shape a round sit on the page; what is about the player sits in the panel.
 
-Walkthrough: [`guides/adding-game-to-lobby.md`](https://github.com/cnotv/generative-art/blob/main/documentation/docs/guides/adding-game-to-lobby.md) in generative-art.
+Walkthrough: [`documentation/docs/guides/adding-game-to-lobby.md`](../../documentation/docs/guides/adding-game-to-lobby.md).

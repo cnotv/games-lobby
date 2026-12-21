@@ -240,3 +240,23 @@ jobs:
 
     - name: Check bundle size
       run: pnpm run size
+
+  docs:
+    runs-on: ubuntu-latest
+    needs: check-rebase
+    timeout-minutes: 10
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: pnpm/action-setup@v6
+      with:
+        version: 9
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+
+    - name: Build documentation
+      run: pnpm docs:build

@@ -18,3 +18,4 @@ logs
 Dockerfile
 Dockerfile.server
 docker-compose.yml
+documentation
