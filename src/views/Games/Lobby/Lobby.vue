@@ -560,9 +560,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-
-  /* Safe keeps the top cards reachable once the list is taller than the screen. */
-  justify-content: safe center;
   gap: var(--spacing-4);
   padding: var(--spacing-4);
 }
@@ -609,20 +606,20 @@ onMounted(async () => {
   filter: drop-shadow(2px 2px 0 #000);
 }
 
+/* Fills the picker, and the rows stretch to the height; past the minimums the body scrolls. */
 .lobby__picker-games {
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-auto-rows: minmax(10rem, 1fr);
   gap: var(--spacing-4);
-  width: min(100%, 60rem);
+  width: 100%;
 }
 
 .lobby__game-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--spacing-2);
-  padding: var(--spacing-4);
+  position: relative;
+  overflow: hidden;
+  padding: 0;
   border: 3px solid transparent;
   border-radius: 1.25rem;
   background: transparent;
@@ -646,14 +643,18 @@ onMounted(async () => {
 }
 
 .lobby__game-shot {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 630;
+  height: 100%;
   object-fit: cover;
-  border-radius: 0.75rem;
 }
 
 .lobby__game-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--spacing-6) var(--spacing-2) var(--spacing-2);
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
   font-weight: 900;
@@ -776,12 +777,8 @@ onMounted(async () => {
 
   .lobby__picker-games {
     gap: var(--spacing-3);
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    overflow-y: auto;
-  }
-
-  .lobby__game-card {
-    padding: var(--spacing-3);
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    grid-auto-rows: minmax(8rem, 1fr);
   }
 }
 </style>
