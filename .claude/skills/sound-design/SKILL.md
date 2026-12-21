@@ -30,7 +30,7 @@ claim needs tracing.
 
 One line each: what physically happens, how big it is, how far away, and what it must not sound
 like. The "must not" list prevents more mistakes than the rest; the Rock Runner journey
-([`journey/rock-runner-sound.md`](https://github.com/cnotv/generative-art/blob/main/documentation/docs/journey/rock-runner-sound.md) in generative-art) is the model, including what its rejected
+([`documentation/docs/journey/rock-runner-sound.md`](../../../documentation/docs/journey/rock-runner-sound.md)) is the model, including what its rejected
 versions sounded like.
 
 ## 2. Split it into layers

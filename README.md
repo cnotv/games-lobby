@@ -29,5 +29,5 @@ pnpm dev --port 5317 --strictPort
 ```
 
 Checks: `pnpm lint`, `pnpm lint:css`, `pnpm test:unit`, `pnpm build`. The games' journey docs
-and the multiplayer guides live in generative-art's
-[documentation](https://cnotv.github.io/generative-art/docs/docs/guides/adding-game-to-lobby).
+and the multiplayer guides live in [`documentation/`](documentation/docs); `pnpm docs:dev`
+serves them and `pnpm docs:build` checks them.

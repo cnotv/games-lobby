@@ -6,6 +6,7 @@ Rhythm, Marbles, Marble Builder, Rock Runner, Word Runner), played peer to peer 
 `@webgamekit/multiplayer-p2p`. Rhythm and Rock Runner's sound panel use the Strudel editor from npm
 (`@webgamekit/strudel-editor`, built from [cnotv/strudel-node-editor](https://github.com/cnotv/strudel-node-editor)).
 The site was cut out of [cnotv/generative-art](https://github.com/cnotv/generative-art) and uses its packages from npm.
+Its documentation lives here, in `documentation/`.
 
 This file holds the rules that apply to every change. Rules for one area load from
 `.claude/rules/`, procedures from agent-base's `workflow` plugin and `.claude/skills/` — all
@@ -93,15 +94,19 @@ owes them before the pull request is marked ready.
 
 ## Where output goes
 
-Documentation stays in generative-art's Docusaurus site
-([cnotv/generative-art](https://github.com/cnotv/generative-art/tree/main/documentation/docs)); this repository has none of its own. A new
-game gets its journey doc there, and a constraint that will bite the next person here goes
-in the matching `.claude/rules/` file. A PR body links to those homes.
+Documentation is a Docusaurus site in `documentation/`: guides in `documentation/docs/guides/`,
+journeys (the reasoning behind a game or a hard fix) in `documentation/docs/journey/`. A new
+game gets its journey page there, written in the same change as the game, and a constraint that
+will bite the next person goes in the matching `.claude/rules/` file too. A PR body links to
+those homes. The pages written before the site moved here and not about a game (packages,
+generic 3D guides) are still in
+[generative-art](https://github.com/cnotv/generative-art/tree/main/documentation/docs).
 
 ## Project facts
 
 - **Dev server:** `pnpm dev --port 5317 --strictPort`, served at `http://localhost:5317`
 - **Routes:** `/` is the lobby; each game opens inside it at `/games/<Game>`, with `?room=<id>` to join a room
+- **Docs home:** `documentation/docs/` (homes above); **Docs build:** `pnpm docs:build`, which fails on a broken link
 - **Checks:** `pnpm lint`, `pnpm lint:css`, `pnpm test:unit`, `pnpm build`; **Security:** `pnpm audit --prod`, no threat model
 - **Dead code:** `npx knip` (entry points in `knip.json`, including each game's route view); tests are outside its project, so check a file or dependency against the tests before removing it
 - **Deploy:** a push to `main` builds `ghcr.io/cnotv/games-lobby` and runs it on the Hetzner host, port 3003
@@ -114,6 +119,7 @@ in the matching `.claude/rules/` file. A PR body links to those homes.
 - [ ] New game is in `GAME_TYPES` (`src/types/lobby.ts`), `GAME_COMPONENTS` (`src/views/Games/Lobby/constants.ts`), `src/config/viewsMeta.json` and `knip.json`
 - [ ] Touched a 3D scene or asset: `perf-check` ran
 - [ ] A sound change was checked muted, never through the speakers
+- [ ] New game has its own `documentation/docs/journey/<game>.md`, and `pnpm docs:build` passes
 - [ ] Every artifact the issue named exists, not just the ones forced by a deletion
 
 ## Scoped rules

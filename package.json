@@ -15,6 +15,8 @@
     "capture": "node scripts/capture.mjs",
     "check:assets": "node scripts/analyze-assets.mjs --check --glb-only",
     "size": "size-limit",
+    "docs:dev": "cd documentation && pnpm install --ignore-workspace && node node_modules/@docusaurus/core/bin/docusaurus.mjs start",
+    "docs:build": "cd documentation && pnpm install --ignore-workspace --frozen-lockfile && node node_modules/@docusaurus/core/bin/docusaurus.mjs build",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint . --fix",
     "lint:css": "stylelint \"src/**/*.{vue,scss,css}\" --fix",
