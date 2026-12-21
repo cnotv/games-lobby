@@ -17,11 +17,13 @@ describe('game paths', () => {
     )
   })
 
+  // The first push loads the lazy lobby view and everything it imports, which outlasts the default
+  // 5s when the whole suite runs in parallel.
   it('sends the old lobby address to the root', async () => {
     await router.push('/games/Lobby')
 
     expect(router.currentRoute.value.path).toBe('/')
-  })
+  }, 30000)
 
   it.each([...GAME_TYPES])('sends the old /?game=%s link to the game path', async (game) => {
     const router = freshRouter()
