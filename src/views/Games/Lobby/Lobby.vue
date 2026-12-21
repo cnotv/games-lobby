@@ -2,11 +2,13 @@
 import { ref, computed, onMounted, watch, provide, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
+import { FlaskConical } from 'lucide-vue-next'
 import {
   LobbyUINameInput,
   LobbyUIColorSwatches,
   LobbyUIButton,
-  LobbyUIKeyPill
+  LobbyUIKeyPill,
+  LobbyUIPrivateToggle
 } from '@/components/LobbyUI'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { Chat } from '@/components/Chat'
@@ -36,7 +38,8 @@ import LobbyPresence from './LobbyPresence.vue'
 import LobbyRoomList from './LobbyRoomList.vue'
 import { useLobbyStore } from '@/stores/lobby'
 import type { GameType, LobbyRoom } from '@/types/lobby'
-import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS, EXPERIMENTAL_GAMES } from './constants'
+import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS } from './constants'
+import { pickableGames } from './labGames'
 
 const FONT_FACE = '1em "Darumadrop One"'
 const FONT_TIMEOUT_MS = 3000
@@ -92,10 +95,15 @@ provide('setRoomHidden', (hidden: boolean) => {
     toggleRoomVisibility()
   }
 })
-const showExperimental = computed(() => route.query.experimental !== undefined)
-const pickableGames = computed(() =>
-  GAME_TYPES.filter((game) => showExperimental.value || !EXPERIMENTAL_GAMES.includes(game))
-)
+// Kept in the query so a link can open the lobby straight onto the lab games.
+const showLab = computed(() => route.query.experimental !== undefined)
+const setShowLab = (enabled: boolean): void => {
+  const query = Object.fromEntries(
+    Object.entries(route.query).filter(([key]) => key !== 'experimental')
+  )
+  router.replace({ query: enabled ? { ...query, experimental: '1' } : query })
+}
+const shownGames = computed(() => pickableGames(showLab.value))
 const screenshotUrl = (game: GameType): string => `${import.meta.env.BASE_URL}og/games/${game}.jpg`
 const activeGame = computed(() => GAME_TYPES.find((game) => game === route.meta.game))
 const activeComponent = computed(() =>
@@ -315,6 +323,10 @@ useMenuNavigation((action) => {
 onMounted(async () => {
   await nextTick()
   await nextTick()
+  focusRow.value = Math.max(
+    0,
+    queryRows().findIndex((row) => row.querySelector(CARD_SELECTOR))
+  )
   applyFocus()
 })
 </script>
@@ -337,31 +349,46 @@ onMounted(async () => {
       </div>
 
       <div v-else class="lobby__picker">
-        <h1 class="lobby__picker-label">Pick a game to create a room</h1>
-        <div class="lobby__picker-games" data-nav-row>
-          <button
-            v-for="game in pickableGames"
-            :key="game"
-            class="lobby__game-card"
-            type="button"
-            @click="pickGame(game)"
-          >
-            <img
-              class="lobby__game-shot"
-              :src="screenshotUrl(game)"
-              :alt="`${GAME_LABELS[game]} screenshot`"
-              loading="lazy"
-              width="1200"
-              height="630"
+        <header class="lobby__picker-header">
+          <h1 class="lobby__picker-label">Pick a game to create a room</h1>
+          <div class="lobby__lab" data-nav-row>
+            <span class="lobby__lab-label" aria-hidden="true" @click="setShowLab(!showLab)">
+              <FlaskConical class="lobby__lab-icon" />
+              Lab
+            </span>
+            <LobbyUIPrivateToggle
+              :model-value="showLab"
+              label="Lab"
+              @update:model-value="setShowLab"
             />
-            <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
-          </button>
-        </div>
-        <div v-if="hasOtherPlayers" data-nav-row>
-          <LobbyUIButton variant="ghost" size="sm" @click="openSettings">
-            Settings
-            <LobbyUIKeyPill :keyboard="['Enter']" :gamepad="['A']" />
-          </LobbyUIButton>
+          </div>
+        </header>
+        <div class="lobby__picker-body">
+          <div class="lobby__picker-games" data-nav-row>
+            <button
+              v-for="game in shownGames"
+              :key="game"
+              class="lobby__game-card"
+              type="button"
+              @click="pickGame(game)"
+            >
+              <img
+                class="lobby__game-shot"
+                :src="screenshotUrl(game)"
+                :alt="`${GAME_LABELS[game]} screenshot`"
+                loading="lazy"
+                width="1200"
+                height="630"
+              />
+              <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
+            </button>
+          </div>
+          <div v-if="hasOtherPlayers" data-nav-row>
+            <LobbyUIButton variant="ghost" size="sm" @click="openSettings">
+              Settings
+              <LobbyUIKeyPill :keyboard="['Enter']" :gamepad="['A']" />
+            </LobbyUIButton>
+          </div>
         </div>
       </div>
     </main>
@@ -509,17 +536,38 @@ onMounted(async () => {
 /* Game picker */
 .lobby__picker {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-4);
-  padding: var(--spacing-4);
   padding-top: var(--nav-height);
 }
 
+/* Stays put while the list scrolls beneath it. */
+.lobby__picker-header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--lb-bg);
+}
+
+.lobby__picker-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+}
+
 .lobby__picker-label {
+  grid-column: 2;
   margin: 0;
+  text-align: center;
   font-family: var(--lui-font);
   font-size: var(--lui-text-small);
   font-weight: 700;
@@ -529,20 +577,52 @@ onMounted(async () => {
   letter-spacing: 0.05em;
 }
 
+.lobby__lab {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.lobby__lab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-small);
+  font-weight: 900;
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lobby__lab-icon {
+  width: 1.2em;
+  height: 1.2em;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+
+/* Tiles grow from 14x10rem to twice that, then the grid centres; past the minimums the body scrolls. */
 .lobby__picker-games {
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 28rem));
+  grid-auto-rows: minmax(10rem, 20rem);
+  justify-content: center;
+  align-content: center;
   gap: var(--spacing-4);
-  width: min(100%, 60rem);
+  width: 100%;
 }
 
 .lobby__game-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--spacing-2);
-  padding: var(--spacing-4);
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  padding: 0;
   border: 3px solid transparent;
   border-radius: 1.25rem;
   background: transparent;
@@ -566,16 +646,20 @@ onMounted(async () => {
 }
 
 .lobby__game-shot {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1200 / 630;
+  height: 100%;
   object-fit: cover;
-  border-radius: 0.75rem;
 }
 
 .lobby__game-name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 8cqw 3cqw 3cqw;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
   font-family: var(--lui-font);
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-tile);
   font-weight: 900;
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
@@ -696,12 +780,8 @@ onMounted(async () => {
 
   .lobby__picker-games {
     gap: var(--spacing-3);
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    overflow-y: auto;
-  }
-
-  .lobby__game-card {
-    padding: var(--spacing-3);
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 18rem));
+    grid-auto-rows: minmax(8rem, 16rem);
   }
 }
 </style>

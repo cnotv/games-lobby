@@ -47,6 +47,11 @@
   // key-pill letters — where even tiny would overflow the control.
   --lui-text-micro: clamp(0.7rem, 1vw, 0.8rem);
 
+  // Tile: a label laid over a picture that scales with its container, in `cqw` of the nearest
+  // `container-type: inline-size` ancestor, so the name keeps one proportion to the picture
+  // at any tile width (the game picker cards).
+  --lui-text-tile: 9cqw;
+
   // Hand-drawn stroke language matching the Darumadrop lettering: uneven
   // per-corner radii make straight borders wobble, and the squiggle images
   // replace flat underlines/dividers. Pair squiggles with
