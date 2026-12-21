@@ -8,7 +8,8 @@ export const GAME_TYPES = [
   'MarbleMadness',
   'MarbleEditor',
   'RockRunner',
-  'WordRunner'
+  'WordRunner',
+  'TiltMaze'
 ] as const
 
 export type GameType = (typeof GAME_TYPES)[number]

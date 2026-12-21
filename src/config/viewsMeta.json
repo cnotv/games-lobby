@@ -26,6 +26,9 @@
   "Word Runner": {
     "description": "Lane runner that teaches a Spanish phrase as a path: run through the next word, and every word keeps its lane."
   },
+  "Tilt Maze": {
+    "description": "Roll a ball through a maze of pits by tilting your phone; each escape levels up into a finer, deadlier maze."
+  },
   "Squares Multiplayer": {
     "description": "Multiplayer grid-claiming game with real-time opponent moves."
   },
