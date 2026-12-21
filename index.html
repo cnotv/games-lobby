@@ -16,9 +16,95 @@
     <meta name="twitter:title" content="cnotv games" />
     <meta name="twitter:description" content="Multiplayer browser games: drawing, word, puzzle, marble and rhythm games you play with friends, no sign-up." />
     <meta name="twitter:image" content="https://games.cnotv.xyz/og/games/Lobby.jpg" />
+    <style>
+      .app-loading {
+        --app-loading-primary: hsl(0deg 0% 9%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        height: 100dvh;
+        font-family: system-ui, sans-serif;
+        background: #fff7e6;
+        color: #1c1812;
+      }
+      @media (prefers-color-scheme: dark) {
+        .app-loading {
+          --app-loading-primary: hsl(0deg 0% 98%);
+          background: #1c1812;
+          color: #fff7e6;
+        }
+      }
+      .app-loading p {
+        margin: 0;
+        font-weight: 600;
+      }
+      .loader-cube-scene {
+        perspective: 160px;
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      .loader-cube {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        animation: loader-cube-spin 2s linear infinite;
+      }
+      .loader-cube__face {
+        position: absolute;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1.5px solid var(--app-loading-primary);
+        background: color-mix(in srgb, var(--app-loading-primary) 15%, transparent);
+      }
+      .loader-cube__face--front {
+        transform: translateZ(1.25rem);
+      }
+      .loader-cube__face--back {
+        transform: rotateY(180deg) translateZ(1.25rem);
+      }
+      .loader-cube__face--left {
+        transform: rotateY(-90deg) translateZ(1.25rem);
+        filter: brightness(0.6);
+      }
+      .loader-cube__face--right {
+        transform: rotateY(90deg) translateZ(1.25rem);
+        filter: brightness(0.6);
+      }
+      .loader-cube__face--top {
+        transform: rotateX(-90deg) translateZ(1.25rem);
+        filter: brightness(1.5);
+      }
+      @keyframes loader-cube-spin {
+        from {
+          transform: rotateX(-35.264deg) rotateY(45deg);
+        }
+        to {
+          transform: rotateX(-35.264deg) rotateY(405deg);
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Vue replaces this on mount, so it paints before the entry bundle has run. The cube is a
+         static copy of src/components/LoaderCube.vue, which cannot run before the bundle; the text
+         is what counts as the first contentful paint. -->
+    <div id="app">
+      <div class="app-loading" aria-live="polite">
+        <div class="loader-cube-scene" aria-hidden="true">
+          <div class="loader-cube">
+            <div class="loader-cube__face loader-cube__face--front"></div>
+            <div class="loader-cube__face loader-cube__face--back"></div>
+            <div class="loader-cube__face loader-cube__face--left"></div>
+            <div class="loader-cube__face loader-cube__face--right"></div>
+            <div class="loader-cube__face loader-cube__face--top"></div>
+          </div>
+        </div>
+        <p>Loading cnotv games</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
