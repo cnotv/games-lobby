@@ -18,10 +18,15 @@ export const GAME_LABELS: Record<GameType, string> = {
   WordRunner: 'Word Runner'
 }
 
-export const EXPERIMENTAL_GAMES: readonly GameType[] = [
+export const LAB_GAMES: readonly GameType[] = [
   'SquaresMultiplayer',
   'WordleMultiplayer',
-  'MarbleMadness'
+  'Minigolf',
+  'BubbleShooter',
+  'MarbleMadness',
+  'MarbleEditor',
+  'RockRunner',
+  'WordRunner'
 ]
 
 export const GAME_COMPONENTS: Record<GameType, ReturnType<typeof defineAsyncComponent>> = {

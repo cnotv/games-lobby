@@ -1,6 +1,6 @@
 {
   "Lobby": {
-    "description": "Multiplayer games lobby with live chat, player presence and rooms for Pictionary, Minigolf, Bubbles, Rhythm, Marble Builder, Rock Runner and Word Runner."
+    "description": "Multiplayer games lobby with live chat, player presence and rooms for Pictionary and Rhythm, plus a lab of games in progress."
   },
   "Pictionary": {
     "description": "Multiplayer drawing and guessing game with real-time collaboration."
