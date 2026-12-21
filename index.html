@@ -16,9 +16,27 @@
     <meta name="twitter:title" content="cnotv games" />
     <meta name="twitter:description" content="Multiplayer browser games: drawing, word, puzzle, marble and rhythm games you play with friends, no sign-up." />
     <meta name="twitter:image" content="https://games.cnotv.xyz/og/games/Lobby.jpg" />
+    <style>
+      .app-loading {
+        display: grid;
+        place-items: center;
+        height: 100dvh;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #fff7e6;
+        color: #1c1812;
+      }
+      @media (prefers-color-scheme: dark) {
+        .app-loading {
+          background: #1c1812;
+          color: #fff7e6;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- Vue replaces this on mount. It paints before the multi-megabyte entry bundle has run. -->
+    <div id="app"><p class="app-loading">Loading cnotv games</p></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
