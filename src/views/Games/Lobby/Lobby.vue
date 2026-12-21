@@ -69,7 +69,8 @@ const gameStores: Record<GameType, { playerList: { id: string; name: string; col
     MarbleMadness: useMarbleMadnessStore(),
     MarbleEditor: useMarbleEditorStore(),
     RockRunner: useRockRunnerStore(),
-    WordRunner: useWordRunnerStore()
+    WordRunner: useWordRunnerStore(),
+    TiltMaze: { playerList: [] }
   }
 
 const stored = loadProfile()
