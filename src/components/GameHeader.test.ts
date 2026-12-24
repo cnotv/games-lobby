@@ -42,6 +42,28 @@ describe('GameHeader', () => {
     vi.unstubAllGlobals()
   })
 
+  it('opens the share sheet with the room link on a phone', async () => {
+    // Arrange
+    const share = vi.fn().mockResolvedValue(undefined)
+    const writeText = vi.fn()
+    vi.stubGlobal('navigator', { ...navigator, share, clipboard: { writeText } })
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    window.history.replaceState(null, '', '/games/RhythmGame')
+    const wrapper = mountInside(Game)
+
+    // Act
+    await wrapper.find('[aria-label="Share link"]').trigger('click')
+
+    // Assert
+    expect(share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: `${window.location.origin}/games/RhythmGame?speed=100&room=5969305b-room`
+      })
+    )
+    expect(writeText).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
+  })
+
   it('offers no share button outside a room', () => {
     expect(mountInside(GameHeader).find('[aria-label="Share link"]').exists()).toBe(false)
   })

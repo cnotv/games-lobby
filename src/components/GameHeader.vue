@@ -24,12 +24,28 @@ const roomId = inject(ROOM_ID_KEY, undefined)
 const shareParameters = inject(SHARE_PARAMETERS_KEY, undefined)
 
 // The link is made only here: the game's options and the room, even a private one.
-const copyShareLink = async (): Promise<void> => {
+const buildShareLink = (): string => {
   const url = new URL(window.location.href)
   Object.entries({ ...shareParameters?.(), room: roomId?.value ?? '' }).forEach(([key, value]) =>
     url.searchParams.set(key, value)
   )
-  await navigator.clipboard.writeText(url.toString())
+  return url.toString()
+}
+
+// A phone hands the link to the share sheet; elsewhere it goes to the clipboard.
+const isPhone = (): boolean =>
+  typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches
+
+const copyShareLink = async (): Promise<void> => {
+  const url = buildShareLink()
+  if (!isPhone()) {
+    await navigator.clipboard.writeText(url)
+    return
+  }
+  // Closing the sheet rejects with an AbortError, which is a choice, not a failure.
+  await navigator.share({ title: document.title, url }).catch((error: unknown) => {
+    if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+  })
 }
 const confirmOpen = ref(false)
 // Sync, so a game hears the dialog close before it hears the player leave.
