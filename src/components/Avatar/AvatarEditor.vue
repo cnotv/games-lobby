@@ -59,10 +59,20 @@ const parts: { name: string; change: (step: Step) => void }[] = [
       data-nav-row
       data-lui-row
     >
-      <LobbyUIIconButton size="sm" :aria-label="`Previous ${part.name}`" @click="part.change(-1)">
+      <LobbyUIIconButton
+        class="avatar-editor__step"
+        size="sm"
+        :aria-label="`Previous ${part.name}`"
+        @click="part.change(-1)"
+      >
         <ChevronLeft class="avatar-editor__arrow" />
       </LobbyUIIconButton>
-      <LobbyUIIconButton size="sm" :aria-label="`Next ${part.name}`" @click="part.change(1)">
+      <LobbyUIIconButton
+        class="avatar-editor__step"
+        size="sm"
+        :aria-label="`Next ${part.name}`"
+        @click="part.change(1)"
+      >
         <ChevronRight class="avatar-editor__arrow" />
       </LobbyUIIconButton>
     </div>
@@ -75,12 +85,11 @@ const parts: { name: string; change: (step: Step) => void }[] = [
   display: grid;
 
   /* In the units of the face drawing: down to the brow, the eyes, the mouth, then the chin. */
-  grid-template-rows: 42fr 34fr 25fr 25fr;
-  width: 14rem;
+  grid-template-rows: 38fr 32fr 28fr 28fr;
+  width: 12.5rem;
   max-width: 100%;
-  height: 13rem;
+  height: 9.5rem;
   margin: var(--spacing-2) auto;
-  font-size: var(--lui-text-small);
 }
 
 .avatar-editor__face {
@@ -98,11 +107,16 @@ const parts: { name: string; change: (step: Step) => void }[] = [
   pointer-events: none;
 }
 
-.avatar-editor__part > * {
+/* As tall as its row and wider than the arrow, to be easy to hit with a thumb. */
+.avatar-editor__part .avatar-editor__step {
+  width: 2.5rem;
+  height: 100%;
   pointer-events: auto;
 }
 
 .avatar-editor__arrow {
+  width: 1.25rem;
+  height: 1.25rem;
   filter: var(--lui-icon-shadow);
 }
 </style>

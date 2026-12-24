@@ -1,5 +1,31 @@
-export const AVATAR_EYES = ['googly', 'cyclops', 'sleepy', 'dizzy', 'shifty', 'shades'] as const
-export const AVATAR_MOUTHS = ['buck', 'tongue', 'gappy', 'duck', 'moustache', 'wobbly'] as const
+export const AVATAR_EYES = [
+  'googly',
+  'cyclops',
+  'sleepy',
+  'dizzy',
+  'shifty',
+  'shades',
+  'tiny',
+  'three',
+  'hearts',
+  'lashes',
+  'knockout',
+  'monocle'
+] as const
+export const AVATAR_MOUTHS = [
+  'buck',
+  'tongue',
+  'gappy',
+  'duck',
+  'moustache',
+  'wobbly',
+  'kiss',
+  'fangs',
+  'braces',
+  'beard',
+  'shout',
+  'pacifier'
+] as const
 export const AVATAR_HAIRS = [
   'none',
   'propeller',
@@ -8,7 +34,15 @@ export const AVATAR_HAIRS = [
   'banana',
   'egg',
   'party',
-  'chick'
+  'chick',
+  'crown',
+  'tophat',
+  'bunny',
+  'cactus',
+  'antenna',
+  'mushroom',
+  'bow',
+  'horns'
 ] as const
 
 export const AVATAR_INK = '#1431dc'

@@ -15,9 +15,9 @@ const press = async (label: string) => {
 describe('AvatarEditor', () => {
   it.each([
     ['Next hair', { hair: 'propeller' }],
-    ['Previous hair', { hair: 'chick' }],
+    ['Previous hair', { hair: 'horns' }],
     ['Next eyes', { eyes: 'cyclops' }],
-    ['Previous mouth', { mouth: 'wobbly' }]
+    ['Previous mouth', { mouth: 'pacifier' }]
   ])('%s changes only that part', async (label, changed) => {
     const wrapper = await press(label)
 
