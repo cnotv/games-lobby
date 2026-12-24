@@ -2,21 +2,22 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LobbyUIWizardMultiplayer from './LobbyUIWizardMultiplayer.vue'
 
-const mountProfile = () =>
+const mountProfile = (others = [{ id: 'b', name: 'Other', color: '#000' }]) =>
   mount(LobbyUIWizardMultiplayer, {
     props: {
       playerName: 'Player',
       playerColor: '#fff',
-      playerList: [
-        { id: 'a', name: 'Player', color: '#fff' },
-        { id: 'b', name: 'Other', color: '#000' }
-      ]
+      playerList: [{ id: 'a', name: 'Player', color: '#fff' }, ...others]
     }
   })
 
 describe('LobbyUIWizardMultiplayer', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
+
+  it('offers the name field to a player who is alone', () => {
+    expect(mountProfile([]).find('input').exists()).toBe(true)
+  })
 
   it('applies a typed name after one second of quiet', async () => {
     const wrapper = mountProfile()
