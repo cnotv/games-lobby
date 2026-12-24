@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AVATAR_DEFAULT } from '@/config/avatar'
+import { AVATAR_DEFAULT, AVATAR_SKINS } from '@/config/avatar'
+import { PLAYER_COLORS } from '@/utils/playerProfile'
 import { cycleOption, normalizeAvatar } from './avatarConfig'
 
 describe('normalizeAvatar', () => {
@@ -25,5 +26,11 @@ describe('cycleOption', () => {
     ['unknown', -1, 'c']
   ] as const)('steps from %s by %i to %s', (current, step, expected) => {
     expect(cycleOption<string>(['a', 'b', 'c'], current, step)).toBe(expected)
+  })
+})
+
+describe('AVATAR_SKINS', () => {
+  it('has a skin for every player colour', () => {
+    expect(Object.keys(AVATAR_SKINS)).toEqual(PLAYER_COLORS)
   })
 })

@@ -1,46 +1,63 @@
-import { AVATAR_INK } from '@/config/avatar'
+import {
+  AVATAR_CORAL,
+  AVATAR_INK,
+  AVATAR_ORANGE,
+  AVATAR_TEAL,
+  AVATAR_YELLOW
+} from '@/config/avatar'
 import type { AvatarEyes, AvatarHair, AvatarMouth } from '@/types/avatar'
 
 // Each part is SVG markup on the 120 by 126 head drawn by AvatarFace. AvatarEditor lines its rows
-// of arrows up with where the parts sit here.
-const outline = `stroke="${AVATAR_INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"`
-const line = `fill="none" ${outline}`
+// of arrows up with where the parts sit here. The style is flat cut paper: shapes carry no
+// outline, and every line and pupil is the one blue ink.
+const line = `fill="none" stroke="${AVATAR_INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"`
 const ink = `fill="${AVATAR_INK}"`
+const white = 'fill="#fff"'
+const coral = `fill="${AVATAR_CORAL}"`
+const orange = `fill="${AVATAR_ORANGE}"`
+const teal = `fill="${AVATAR_TEAL}"`
+const yellow = `fill="${AVATAR_YELLOW}"`
 
-const eyeball = (x: number, y: number, radius: number): string =>
-  `<circle cx="${x}" cy="${y}" r="${radius}" fill="#fff" ${outline}/>`
-const pupil = (x: number, y: number, radius: number): string =>
-  `<circle cx="${x}" cy="${y}" r="${radius}" ${ink}/>`
-const lid = (x: number): string =>
-  `<path d="M${x - 14} 67 A14 14 0 0 1 ${x + 14} 65 Z" fill="#c9b6e4" ${outline}/>`
-const spiral = (x: number): string =>
-  `<path d="M${x} 65 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a8 8 0 0 1 16 1" ${line}/>`
+// An eye with its pupil pushed to one side as a half moon: -1 looks left, 1 looks right.
+const sideEye = (x: number, y: number, radius: number, look: 1 | -1): string => {
+  const edge = x + look * radius * 0.1
+  const reach = radius * 0.995
+  const bulge = x - look * radius * 0.75
+  return (
+    `<circle cx="${x}" cy="${y}" r="${radius}" ${white}/>` +
+    `<path d="M${edge} ${y - reach} A${radius} ${radius} 0 0 ${look === 1 ? 1 : 0} ${edge} ${y + reach} Q${bulge} ${y} ${edge} ${y - reach} Z" ${ink}/>`
+  )
+}
+const sleepyEye = (x: number): string =>
+  `<path d="M${x - 14} 58 H${x + 14} A14 13 0 0 1 ${x - 14} 58 Z" ${white}/><path d="M${x - 8} 58 H${x + 6} A7 8 0 0 1 ${x - 8} 58 Z" ${ink}/><path d="M${x - 15} 58 H${x + 15}" ${line}/>`
+const dizzyEye = (x: number): string =>
+  `<circle cx="${x}" cy="58" r="15" ${white}/><path d="M${x} 58 a3 3 0 0 1 6 0 a6 6 0 0 1 -12 0 a9 9 0 0 1 17 -3" ${line}/>`
 
 export const EYES_MARKUP: Record<AvatarEyes, string> = {
-  googly: `${eyeball(42, 65, 18)}${pupil(51, 71, 7)}${eyeball(81, 61, 12)}${pupil(76, 55, 5)}`,
-  cyclops: `${eyeball(60, 65, 20)}${pupil(60, 68, 10)}<circle cx="56" cy="63" r="3.5" fill="#fff"/><path d="M38 42 Q60 30 80 45" ${line}/>`,
-  sleepy: `${eyeball(41, 66, 14)}${pupil(43, 73, 5)}${lid(41)}${eyeball(79, 66, 14)}${pupil(77, 73, 5)}${lid(79)}`,
-  dizzy: `${eyeball(41, 65, 15)}${spiral(41)}${eyeball(80, 65, 15)}${spiral(80)}`,
-  shifty: `${eyeball(41, 67, 14)}${pupil(32, 67, 6)}${eyeball(78, 67, 14)}${pupil(69, 67, 6)}<path d="M24 46 L54 54 M64 52 L94 40" ${line}/>`,
-  shades: `<path d="M18 56 H102" ${line}/><path d="M24 54 H57 L54 74 Q40 84 28 73 Z M63 54 H97 L92 73 Q80 84 66 74 Z" ${ink} ${outline}/><path d="M33 60 L41 71 M73 60 L81 71" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`
+  googly: `${sideEye(41, 58, 16, 1)}${sideEye(81, 55, 11, -1)}`,
+  cyclops: `<ellipse cx="60" cy="50" rx="20" ry="17" ${white}/><circle cx="62" cy="52" r="11" ${ink}/><circle cx="58" cy="47" r="3.5" ${white}/>`,
+  sleepy: `${sleepyEye(40)}${sleepyEye(81)}`,
+  dizzy: `${dizzyEye(39)}${dizzyEye(81)}`,
+  shifty: `${sideEye(39, 60, 14, -1)}${sideEye(80, 60, 14, -1)}<path d="M27 41 L49 46 M71 45 L92 36" ${line}/>`,
+  shades: `<path d="M17 50 H102" ${line}/><path d="M22 48 H56 Q57 70 39 71 Q22 70 22 48 Z M64 48 H98 Q98 70 81 71 Q63 70 64 48 Z" ${ink}/><path d="M32 55 L39 64 M74 55 L81 64" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`
 }
 
 export const MOUTH_MARKUP: Record<AvatarMouth, string> = {
-  buck: `<path d="M51 98 V113 H60 V99 M61 99 V116 H71 V96" fill="#fff" ${outline}/><path d="M37 91 Q60 106 84 89" ${line}/>`,
-  tongue: `<path d="M36 90 Q60 97 85 88 Q82 113 60 113 Q40 112 36 90 Z" ${ink} ${outline}/><path d="M56 102 Q66 96 77 101 L80 121 Q73 132 64 123 Z" fill="#f08fa3" ${outline}/><path d="M68 106 L71 117" ${line}/>`,
-  gappy: `<path d="M34 89 Q60 95 87 87 Q84 112 60 113 Q38 112 34 89 Z" fill="#fff" ${outline}/><path d="M48 92 V109 M74 91 V109 M36 100 Q60 105 85 99" ${line}/><path d="M61 93 H74 V103 H61 Z" ${ink}/>`,
-  duck: `<path d="M60 86 Q92 86 95 98 Q78 104 60 102 Q42 104 25 98 Q28 86 60 86 Z" fill="#f5a24b" ${outline}/><path d="M34 102 Q60 122 86 102 Q60 106 34 102 Z" fill="#e0812f" ${outline}/><path d="M53 92 V94 M67 92 V94" ${line}/>`,
-  moustache: `<path d="M60 91 Q48 82 36 92 Q26 101 17 90 Q17 111 38 108 Q53 107 60 98 Q67 107 82 108 Q103 111 103 90 Q94 101 84 92 Q72 82 60 91 Z" fill="#9b6a4a" ${outline}/><path d="M54 113 Q60 117 67 112" ${line}/>`,
-  wobbly: `<path d="M34 97 Q40 86 47 97 T60 97 T73 97 T87 95" ${line}/><path d="M82 101 Q90 114 82 116 Q74 114 82 101 Z" fill="#9fd8ef" ${outline}/>`
+  buck: `<path d="M50 91 L51 105 Q55 108 59 105 V92 Z M61 92 L62 108 Q67 111 71 107 L70 90 Z" ${white}/><path d="M39 86 Q59 98 82 84" ${line}/>`,
+  tongue: `<path d="M38 86 Q60 91 83 84 Q82 108 61 109 Q40 109 38 86 Z" ${ink}/><path d="M55 100 Q65 92 75 98 L78 115 Q71 125 62 117 Z" ${coral}/>`,
+  gappy: `<path d="M38 88 Q42 84 50 87 Q62 91 74 85 Q82 82 83 88 Q80 108 60 108 Q42 107 38 88 Z" ${white}/><path d="M61 89 L74 86 L74 104 L62 107 Z" ${ink}/><path d="M38 88 Q42 84 50 87 Q62 91 74 85 Q82 82 83 88 Q80 108 60 108 Q42 107 38 88 Z M50 88 L48 104 M61 90 V107 M74 87 V103" ${line}/>`,
+  duck: `<path d="M41 96 Q60 114 80 95 Z" ${coral}/><path d="M60 83 Q86 82 89 94 Q74 102 60 98 Q44 103 31 95 Q35 83 60 83 Z" ${orange}/><path d="M54 89 V90 M67 89 V90" ${line}/>`,
+  moustache: `<path d="M60 88 Q50 78 39 87 Q29 96 19 85 Q18 105 39 104 Q53 103 60 95 Q67 103 82 104 Q102 104 102 84 Q91 96 82 87 Q71 78 60 88 Z" ${ink}/><path d="M53 111 Q60 115 68 110" ${line}/>`,
+  wobbly: `<path d="M82 93 Q91 107 82 110 Q73 107 82 93 Z" ${teal}/><path d="M37 92 Q43 81 50 92 T62 92 T74 92 T85 89" ${line}/>`
 }
 
 export const HAIR_MARKUP: Record<AvatarHair, string> = {
-  none: `<path d="M56 34 Q50 20 62 16 M63 34 Q64 24 74 24" ${line}/>`,
-  propeller: `<path d="M27 48 Q30 20 60 20 Q90 20 94 46 Q60 34 27 48 Z" fill="#f3d36b" ${outline}/><path d="M48 40 Q48 24 60 20 Q72 24 74 39 Q60 36 48 40 Z" fill="#ee8a8a" ${outline}/><path d="M60 20 V9" ${line}/><path d="M60 9 Q38 -4 28 7 Q40 17 60 9 Q80 -3 92 8 Q80 18 60 9 Z" fill="#8ecbe8" ${outline}/>`,
-  mohawk: `<path d="M42 40 L30 20 L46 24 L45 4 L59 18 L70 2 L74 21 L92 16 L80 41 Q60 32 42 40 Z" fill="#f28cc0" ${outline}/>`,
-  curls: `<g fill="#e8925b" ${outline}><circle cx="24" cy="50" r="12"/><circle cx="97" cy="48" r="12"/><circle cx="33" cy="32" r="14"/><circle cx="88" cy="31" r="14"/><circle cx="50" cy="20" r="15"/><circle cx="73" cy="20" r="15"/><circle cx="61" cy="32" r="12"/></g>`,
-  banana: `<path d="M20 14 L28 10 Q42 34 88 22 L96 12 L102 18 Q98 44 62 45 Q28 44 20 14 Z" fill="#f7de6b" ${outline}/><path d="M36 31 Q58 42 86 32" ${line}/>`,
-  egg: `<path d="M30 42 Q18 28 38 25 Q46 10 63 18 Q84 9 90 26 Q104 34 91 42 Q90 58 83 44 Q60 34 44 43 Q38 58 30 42 Z" fill="#fff" ${outline}/><ellipse cx="62" cy="25" rx="14" ry="11" fill="#f7b731" ${outline}/>`,
-  party: `<path d="M36 42 L68 5 L88 39 Q62 30 36 42 Z" fill="#a8dcc0" ${outline}/><path d="M49 27 L83 31 M59 15 L76 19" ${line}/><circle cx="68" cy="6" r="7" fill="#f28cc0" ${outline}/>`,
-  chick: `<path d="M32 40 Q30 28 40 32 Q60 42 80 32 Q92 28 88 40 Q60 50 32 40 Z" fill="#b98a5e" ${outline}/><path d="M42 33 Q36 10 60 8 Q84 9 78 33 Q60 40 42 33 Z" fill="#f9e27a" ${outline}/><path d="M56 21 H68 L62 29 Z" fill="#f5a24b" ${outline}/>${pupil(52, 19, 3)}${pupil(71, 19, 3)}<path d="M60 8 Q56 1 63 0" ${line}/>`
+  none: `<path d="M52 27 Q46 16 50 9 M62 26 Q62 14 68 7 M72 28 Q76 18 84 17" ${line}/>`,
+  propeller: `<path d="M62 20 V9" ${line}/><path d="M62 9 Q42 -4 29 5 Q40 18 62 9 Z" ${coral}/><path d="M62 9 Q82 -2 95 7 Q83 19 62 9 Z" ${orange}/><path d="M28 42 Q32 17 63 17 Q92 18 97 42 Q62 32 28 42 Z" ${teal}/><path d="M50 36 Q51 21 63 17 Q75 22 76 36 Q62 34 50 36 Z" ${yellow}/>`,
+  mohawk: `<path d="M41 34 L31 14 L48 21 L49 2 L62 16 L75 1 L77 20 L95 14 L83 35 Q62 25 41 34 Z" ${coral}/>`,
+  curls: `<g ${orange}><circle cx="23" cy="46" r="12"/><circle cx="99" cy="46" r="12"/><circle cx="32" cy="28" r="14"/><circle cx="91" cy="28" r="14"/><circle cx="50" cy="17" r="15"/><circle cx="74" cy="17" r="15"/><circle cx="62" cy="27" r="13"/></g><path d="M44 17 a6 6 0 1 1 6 6 M76 13 a6 6 0 1 1 -5 8 M28 32 a5 5 0 1 1 6 3 M90 33 a5 5 0 1 1 5 -5" ${line}/>`,
+  banana: `<path d="M21 12 L30 8 Q44 27 89 17 L96 7 L104 13 Q101 40 64 41 Q29 40 21 12 Z" ${yellow}/><path d="M39 28 Q60 36 86 27" ${line}/><path d="M21 12 L30 8 L33 13 L23 18 Z M96 7 L104 13 L102 19 L92 13 Z" ${ink}/>`,
+  egg: `<path d="M27 39 Q17 24 37 21 Q45 5 64 14 Q86 4 92 21 Q108 29 96 39 Q94 56 86 41 Q62 30 43 40 Q36 56 27 39 Z" ${white}/><circle cx="64" cy="22" r="11" ${orange}/><path d="M59 19 Q61 16 65 16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  party: `<path d="M36 37 Q50 18 68 5 Q83 18 91 37 Q63 24 36 37 Z" ${coral}/><path d="M50 21 L86 28 M58 12 L77 15" fill="none" stroke="${AVATAR_YELLOW}" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="6" r="7" ${teal}/>`,
+  chick: `<path d="M42 31 Q36 7 62 6 Q87 7 82 31 Q62 38 42 31 Z" ${yellow}/><circle cx="54" cy="17" r="3" ${ink}/><circle cx="73" cy="17" r="3" ${ink}/><path d="M58 20 H70 L63 28 Z" ${coral}/><path d="M62 6 Q58 1 64 -1 M31 31 Q62 43 94 30 M36 37 Q62 46 89 36" ${line}/>`
 }

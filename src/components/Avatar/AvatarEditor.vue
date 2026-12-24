@@ -75,7 +75,7 @@ const parts: { name: string; change: (step: Step) => void }[] = [
   display: grid;
 
   /* In the units of the face drawing: down to the brow, the eyes, the mouth, then the chin. */
-  grid-template-rows: 44fr 40fr 24fr 24fr;
+  grid-template-rows: 42fr 34fr 25fr 25fr;
   width: 14rem;
   max-width: 100%;
   height: 13rem;
@@ -86,7 +86,7 @@ const parts: { name: string; change: (step: Step) => void }[] = [
 .avatar-editor__face {
   position: absolute;
   inset: 0;
-  height: 95.5%;
+  height: 100%;
   margin: 0 auto;
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AVATAR_INK } from '@/config/avatar'
+import { AVATAR_SKINS, AVATAR_TEAL, AVATAR_YELLOW } from '@/config/avatar'
 import type { AvatarConfig } from '@/types/avatar'
 import { normalizeAvatar } from './avatarConfig'
 import { EYES_MARKUP, HAIR_MARKUP, MOUTH_MARKUP } from './avatarParts'
@@ -27,24 +27,23 @@ const markup = computed(() => {
     :aria-hidden="label ? undefined : true"
   >
     <title v-if="label">{{ label }}</title>
-    <g :fill="color" :stroke="AVATAR_INK" stroke-width="3.5" stroke-linecap="round">
-      <circle cx="17" cy="80" r="10" />
-      <circle cx="103" cy="76" r="12" />
-      <path
-        d="M61 34 C86 32 103 50 101 77 C100 106 84 122 59 122 C33 122 18 106 19 78 C20 50 36 35 61 34 Z"
-      />
+    <path
+      :fill="AVATAR_SKINS[color] ?? color"
+      d="M64 27 C92 28 105 49 106 77 C107 105 89 124 59 124 C30 124 14 104 14 74 C14 45 33 26 64 27 Z"
+    />
+    <g :fill="AVATAR_YELLOW">
+      <ellipse cx="27" cy="82" rx="9.5" ry="8.5" />
+      <ellipse cx="93" cy="84" rx="10.5" ry="8.5" transform="rotate(-12 93 84)" />
     </g>
+    <path :fill="AVATAR_TEAL" d="M64 66 Q70 72 66 78 Q59 82 53 77 Q56 71 64 66 Z" />
     <g v-html="markup" />
   </svg>
 </template>
 
 <style scoped>
-/* A white rim, like a sticker, so a dark player colour still stands out on a dark page. */
 .avatar-face {
   display: block;
   flex-shrink: 0;
   overflow: visible;
-  filter: drop-shadow(1px 0 0 var(--lui-stroke)) drop-shadow(-1px 0 0 var(--lui-stroke))
-    drop-shadow(0 1px 0 var(--lui-stroke)) drop-shadow(0 -1px 0 var(--lui-stroke));
 }
 </style>
