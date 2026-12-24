@@ -10,8 +10,6 @@ const props = defineProps<{
   color: string
   /** Read out and shown on hover; leave it out where the name is written beside the face. */
   label?: string
-  /** Draws the body too; a list has room for the head only. */
-  full?: boolean
 }>()
 
 // Fixed strings from avatarParts, picked by a checked key: nothing a player sends gets in here.
@@ -24,17 +22,12 @@ const markup = computed(() => {
 <template>
   <svg
     class="avatar-face"
-    :viewBox="full ? '0 0 120 160' : '0 0 120 126'"
+    viewBox="0 0 120 126"
     :role="label ? 'img' : undefined"
     :aria-hidden="label ? undefined : true"
   >
     <title v-if="label">{{ label }}</title>
     <g :fill="color" :stroke="AVATAR_INK" stroke-width="3.5" stroke-linecap="round">
-      <template v-if="full">
-        <path d="M38 140 Q10 146 14 122 Q22 118 24 126 Q24 134 42 130 Z" />
-        <path d="M80 132 Q104 156 108 134 Q101 128 97 134 Q94 136 84 126 Z" />
-        <path d="M36 158 C32 134 44 116 60 116 C78 116 90 134 85 158 Z" />
-      </template>
       <circle cx="17" cy="80" r="10" />
       <circle cx="103" cy="76" r="12" />
       <path

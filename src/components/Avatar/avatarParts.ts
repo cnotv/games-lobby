@@ -1,8 +1,8 @@
 import { AVATAR_INK } from '@/config/avatar'
 import type { AvatarEyes, AvatarHair, AvatarMouth } from '@/types/avatar'
 
-// Each part is SVG markup on the 120 by 160 figure drawn by AvatarFace: hair sits in the top
-// quarter, eyes in the second, mouth in the third, matching the rows of arrows in AvatarEditor.
+// Each part is SVG markup on the 120 by 126 head drawn by AvatarFace. AvatarEditor lines its rows
+// of arrows up with where the parts sit here.
 const outline = `stroke="${AVATAR_INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"`
 const line = `fill="none" ${outline}`
 const ink = `fill="${AVATAR_INK}"`

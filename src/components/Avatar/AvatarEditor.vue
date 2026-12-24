@@ -50,13 +50,7 @@ const parts: { name: string; change: (step: Step) => void }[] = [
 
 <template>
   <div class="avatar-editor">
-    <AvatarFace
-      class="avatar-editor__face"
-      :avatar="avatar"
-      :color="color"
-      label="Your avatar"
-      full
-    />
+    <AvatarFace class="avatar-editor__face" :avatar="avatar" :color="color" label="Your avatar" />
     <!-- Both row markers: the lobby and the game wizard each move a gamepad by their own. -->
     <div
       v-for="part in parts"
@@ -79,18 +73,20 @@ const parts: { name: string; change: (step: Step) => void }[] = [
 .avatar-editor {
   position: relative;
   display: grid;
-  grid-template-rows: repeat(4, 1fr);
+
+  /* In the units of the face drawing: down to the brow, the eyes, the mouth, then the chin. */
+  grid-template-rows: 44fr 40fr 24fr 24fr;
   width: 14rem;
   max-width: 100%;
   height: 13rem;
   margin: var(--spacing-2) auto;
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-small);
 }
 
 .avatar-editor__face {
   position: absolute;
   inset: 0;
-  height: 100%;
+  height: 95.5%;
   margin: 0 auto;
 }
 
