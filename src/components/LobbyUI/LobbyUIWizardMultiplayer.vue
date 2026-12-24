@@ -34,7 +34,7 @@ onUnmounted(() => clearTimeout(nameTimer))
 </script>
 
 <template>
-  <LobbyUIRow v-if="playerList.length > 1" label="Name">
+  <LobbyUIRow label="Name">
     <LobbyUINameInput
       :model-value="playerName"
       :maxlength="20"
