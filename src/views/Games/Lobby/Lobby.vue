@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch, provide, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
-import { FlaskConical } from 'lucide-vue-next'
+import { FlaskConical, Users } from 'lucide-vue-next'
 import {
   LobbyUINameInput,
   LobbyUIButton,
@@ -11,7 +11,7 @@ import {
 } from '@/components/LobbyUI'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { Chat } from '@/components/Chat'
-import { AvatarEditor, PlayerAvatar } from '@/components/Avatar'
+import { AvatarEditor } from '@/components/Avatar'
 import '@/assets/styles/game-ui.scss'
 import '@/assets/styles/lobby-ui.scss'
 import {
@@ -38,7 +38,7 @@ import LobbyPresence from './LobbyPresence.vue'
 import LobbyRoomList from './LobbyRoomList.vue'
 import { useAvatarStore } from '@/stores/avatar'
 import { useLobbyStore } from '@/stores/lobby'
-import type { GameType, LobbyPlayer, LobbyRoom } from '@/types/lobby'
+import type { GameType, LobbyRoom } from '@/types/lobby'
 import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS } from './constants'
 import { pickableGames } from './labGames'
 
@@ -203,10 +203,18 @@ const {
 } = storeToRefs(lobbyStore)
 const onlineCount = computed(() => Object.keys(lobbyPlayers.value).length)
 const roomCount = computed(() => Object.keys(lobbyRooms.value).length)
-const playersIn = (game: GameType): LobbyPlayer[] =>
+// Players in the open rooms of each game.
+const playerCounts = computed(() =>
   Object.values(lobbyRooms.value)
-    .filter((room) => room.game === game && !room.isHidden)
-    .flatMap((room) => room.players)
+    .filter((room) => !room.isHidden)
+    .reduce<Partial<Record<GameType, number>>>(
+      (counts, room) => ({
+        ...counts,
+        [room.game]: (counts[room.game] ?? 0) + room.players.length
+      }),
+      {}
+    )
+)
 const hasOtherPlayers = computed(() => onlineCount.value > 1)
 
 const profileOpen = ref(false)
@@ -389,15 +397,14 @@ onMounted(async () => {
                 width="1200"
                 height="630"
               />
-              <span class="lobby__game-players">
-                <PlayerAvatar
-                  v-for="player in playersIn(game)"
-                  :key="player.id"
-                  class="lobby__game-avatar"
-                  :player-id="player.id"
-                  :color="player.color"
-                  :label="player.name"
-                />
+              <span
+                v-if="playerCounts[game]"
+                class="lobby__game-players"
+                role="img"
+                :aria-label="`${playerCounts[game]} playing`"
+              >
+                <Users class="lobby__game-players-icon" />
+                {{ playerCounts[game] }}
               </span>
               <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
             </button>
@@ -671,17 +678,24 @@ onMounted(async () => {
   object-fit: cover;
 }
 
-/* Who is in an open room of this game right now. */
 .lobby__game-players {
   position: absolute;
-  inset: var(--spacing-2) var(--spacing-2) auto;
+  top: var(--spacing-2);
+  right: var(--spacing-3);
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-1);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-tile);
+  font-weight: 900;
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
 }
 
-.lobby__game-avatar {
-  width: 26cqw;
+.lobby__game-players-icon {
+  width: 0.9em;
+  height: 0.9em;
+  filter: var(--lui-icon-shadow);
 }
 
 .lobby__game-name {
