@@ -5,6 +5,7 @@ import { ref, computed } from 'vue'
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
 import { dictionaryGetDefinition } from '@webgamekit/dictionary'
 import { CanvasEditor } from '@/components/CanvasEditor'
+import { BRUSH_SIZE_STORAGE_KEY, DEFAULT_BRUSH_SIZE } from './constants'
 
 const props = defineProps<{
   isDrawer: boolean
@@ -24,6 +25,13 @@ const emit = defineEmits<{
 }>()
 
 const canvasEditorReference = ref<InstanceType<typeof CanvasEditor> | null>(null)
+// The editor is recreated every round, so the size has to outlive it
+const brushSize = ref(Number(localStorage.getItem(BRUSH_SIZE_STORAGE_KEY)) || DEFAULT_BRUSH_SIZE)
+
+const keepBrushSize = (size: number): void => {
+  brushSize.value = size
+  localStorage.setItem(BRUSH_SIZE_STORAGE_KEY, String(size))
+}
 
 const wordDefinition = computed(() =>
   props.isDrawer && props.word ? dictionaryGetDefinition(props.word) : undefined
@@ -64,6 +72,8 @@ defineExpose({
       :show-tools="isDrawer"
       :canvas-width="600"
       :canvas-height="400"
+      :size="brushSize"
+      @update:size="keepBrushSize"
       disable-storage
       @stroke="emit('stroke', $event)"
       @fill="emit('fill', $event)"
@@ -86,12 +96,13 @@ defineExpose({
   min-height: 0;
 
   /* Without a width the guesser, who has no tools row, gets a canvas as narrow as the banner */
-  width: min(100%, 600px);
+  width: 100%;
   overflow: hidden;
 
   --canvas-editor-flex: 1;
   --canvas-editor-min-height: 0;
   --canvas-editor-overflow: hidden;
+  --canvas-editor-tools-justify: center;
   --canvas-border: 3px solid var(--game-border);
   --canvas-radius: 1.25rem;
   --canvas-shadow: 3px 3px 0 var(--game-border);
@@ -103,6 +114,7 @@ defineExpose({
   box-sizing: border-box;
   width: 100%;
   max-width: min(600px, 100%);
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -116,6 +116,7 @@ const download = (): void => {
   flex-wrap: wrap;
   gap: var(--spacing-2);
   align-items: center;
+  justify-content: var(--canvas-editor-tools-justify, flex-start);
   padding: var(--spacing-3) var(--spacing-4);
   background: transparent;
   border-radius: var(--radius-md);

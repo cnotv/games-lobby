@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onUnmounted } from 'vue'
 import { PLAYER_COLORS } from '@/utils/playerProfile'
 import type { LobbyPlayer } from '@/types/lobbyWizard'
 import LobbyUIRow from './LobbyUIRow.vue'
@@ -19,6 +20,17 @@ const emit = defineEmits<{
   nameChange: []
   leaveRoom: []
 }>()
+
+const NAME_APPLY_DELAY_MS = 1000
+let nameTimer: ReturnType<typeof setTimeout> | undefined
+
+const handleNameInput = (name: string): void => {
+  emit('update:playerName', name)
+  clearTimeout(nameTimer)
+  nameTimer = setTimeout(() => emit('nameChange'), NAME_APPLY_DELAY_MS)
+}
+
+onUnmounted(() => clearTimeout(nameTimer))
 </script>
 
 <template>
@@ -27,7 +39,7 @@ const emit = defineEmits<{
       :model-value="playerName"
       :maxlength="20"
       placeholder="Your name"
-      @update:model-value="emit('update:playerName', $event)"
+      @update:model-value="handleNameInput"
       @change="emit('nameChange')"
       @blur="emit('nameChange')"
     />
