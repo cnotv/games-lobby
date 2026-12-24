@@ -1,9 +1,11 @@
 import { mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LobbyUIWizardMultiplayer from './LobbyUIWizardMultiplayer.vue'
 
 const mountProfile = (others = [{ id: 'b', name: 'Other', color: '#000' }]) =>
   mount(LobbyUIWizardMultiplayer, {
+    global: { plugins: [createPinia()] },
     props: {
       playerName: 'Player',
       playerColor: '#fff',

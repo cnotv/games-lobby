@@ -1,3 +1,5 @@
+import type { AvatarConfig } from './avatar'
+
 export const GAME_TYPES = [
   'Pictionary',
   'SquaresMultiplayer',
@@ -18,6 +20,8 @@ export type LobbyPlayer = {
   id: string
   name: string
   color: string
+  /** Known only from the player's own hello, so missing on the players listed in a room. */
+  avatar?: AvatarConfig
 }
 
 export type LobbyRoom = {

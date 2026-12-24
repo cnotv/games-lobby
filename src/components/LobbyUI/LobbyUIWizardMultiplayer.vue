@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onUnmounted } from 'vue'
-import { PLAYER_COLORS } from '@/utils/playerProfile'
+import AvatarEditor from '@/components/Avatar/AvatarEditor.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import type { LobbyPlayer } from '@/types/lobbyWizard'
 import LobbyUIRow from './LobbyUIRow.vue'
 import LobbyUINameInput from './LobbyUINameInput.vue'
-import LobbyUIColorSwatches from './LobbyUIColorSwatches.vue'
 import LobbyUIButton from './LobbyUIButton.vue'
 
 defineProps<{
@@ -20,6 +20,8 @@ const emit = defineEmits<{
   nameChange: []
   leaveRoom: []
 }>()
+
+const avatarStore = useAvatarStore()
 
 const NAME_APPLY_DELAY_MS = 1000
 let nameTimer: ReturnType<typeof setTimeout> | undefined
@@ -45,13 +47,12 @@ onUnmounted(() => clearTimeout(nameTimer))
     />
   </LobbyUIRow>
 
-  <LobbyUIRow v-if="playerList.length > 1" label="Color">
-    <LobbyUIColorSwatches
-      :model-value="playerColor"
-      :colors="PLAYER_COLORS"
-      @update:model-value="emit('update:playerColor', $event)"
-    />
-  </LobbyUIRow>
+  <AvatarEditor
+    :avatar="avatarStore.avatar"
+    :color="playerColor"
+    @update:avatar="avatarStore.setAvatar"
+    @update:color="emit('update:playerColor', $event)"
+  />
 
   <LobbyUIButton
     v-if="!isHost && playerList.length > 1"

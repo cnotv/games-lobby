@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PlayerAvatar from '@/components/Avatar/PlayerAvatar.vue'
 import type { LobbyPlayer } from '@/types/lobbyWizard'
 
 defineProps<{
@@ -12,12 +13,13 @@ defineProps<{
     <span class="lui-players__count">
       {{ players.length }} {{ isHost ? 'ready' : 'in room' }}
     </span>
-    <span
+    <PlayerAvatar
       v-for="player in players"
       :key="player.id"
-      class="lui-players__dot"
-      :style="{ background: player.color }"
-      :title="player.name"
+      class="lui-players__avatar"
+      :player-id="player.id"
+      :color="player.color"
+      :label="player.name"
     />
   </div>
 </template>
@@ -40,11 +42,7 @@ defineProps<{
   letter-spacing: 0.05em;
 }
 
-.lui-players__dot {
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  border: 2px solid var(--lui-stroke);
-  flex-shrink: 0;
+.lui-players__avatar {
+  width: 3rem;
 }
 </style>

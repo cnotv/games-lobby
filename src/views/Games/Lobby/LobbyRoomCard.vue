@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PlayerAvatar } from '@/components/Avatar'
 import { LobbyUIButton } from '@/components/LobbyUI'
 import type { LobbyRoom } from '@/types/lobby'
 import { GAME_LABELS } from './constants'
@@ -15,9 +16,18 @@ const emit = defineEmits<{
     <div class="lb-room-card__info">
       <span class="lb-room-card__game">{{ GAME_LABELS[room.game] }}</span>
       <span class="lb-room-card__host">
-        <span class="lb-room-card__dot" :style="{ background: room.players[0]?.color ?? '#888' }" />
         {{ room.hostName }}
         <span class="lb-room-card__count">· {{ room.players.length }}</span>
+      </span>
+      <span class="lb-room-card__players">
+        <PlayerAvatar
+          v-for="player in room.players"
+          :key="player.id"
+          class="lb-room-card__avatar"
+          :player-id="player.id"
+          :color="player.color"
+          :label="player.name"
+        />
       </span>
     </div>
     <div class="lb-room-card__actions">
@@ -79,12 +89,14 @@ const emit = defineEmits<{
   opacity: 0.7;
 }
 
-.lb-room-card__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  border: 1.5px solid var(--lui-stroke-faint);
-  flex-shrink: 0;
+.lb-room-card__players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+}
+
+.lb-room-card__avatar {
+  width: 3rem;
 }
 
 .lb-room-card__count {
