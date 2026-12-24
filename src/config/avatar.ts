@@ -10,21 +10,37 @@ export const AVATAR_EYES = [
   'hearts',
   'lashes',
   'knockout',
-  'monocle'
+  'monocle',
+  'happy',
+  'wink',
+  'angry',
+  'sad',
+  'surprised',
+  'crying',
+  'rolling',
+  'starry'
 ] as const
 export const AVATAR_MOUTHS = [
   'buck',
   'tongue',
   'gappy',
-  'duck',
+  'laugh',
   'moustache',
   'wobbly',
   'kiss',
   'fangs',
   'braces',
-  'beard',
+  'grimace',
   'shout',
-  'pacifier'
+  'pacifier',
+  'smile',
+  'frown',
+  'smirk',
+  'ooh',
+  'blep',
+  'cat',
+  'gum',
+  'pout'
 ] as const
 export const AVATAR_HAIRS = [
   'none',

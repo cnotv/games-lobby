@@ -12,7 +12,7 @@ describe('normalizeAvatar', () => {
   )
 
   it('keeps valid layers and drops anything else', () => {
-    const valid = { eyes: 'dizzy', mouth: 'duck', hair: 'chick' }
+    const valid = { eyes: 'dizzy', mouth: 'cat', hair: 'chick' }
     expect(normalizeAvatar({ ...valid, extra: true })).toEqual(valid)
   })
 })

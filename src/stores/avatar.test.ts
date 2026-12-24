@@ -19,7 +19,7 @@ describe('avatar store', () => {
   })
 
   it('remembers a change', () => {
-    const picked: AvatarConfig = { eyes: 'dizzy', mouth: 'duck', hair: 'egg' }
+    const picked: AvatarConfig = { eyes: 'dizzy', mouth: 'cat', hair: 'egg' }
     freshStore().setAvatar(picked)
 
     expect(freshStore().avatar).toEqual(picked)
