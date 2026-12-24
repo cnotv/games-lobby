@@ -35,6 +35,9 @@ html,
 body {
   overflow: hidden;
   max-height: 100vh;
+
+  /* Quick taps on the game controls must not zoom the page; pinching still does. */
+  touch-action: manipulation;
 }
 
 /* The bar is hidden by default, so the space it reserves is too. */
