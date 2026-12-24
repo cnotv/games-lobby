@@ -5,13 +5,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { FlaskConical } from 'lucide-vue-next'
 import {
   LobbyUINameInput,
-  LobbyUIColorSwatches,
   LobbyUIButton,
   LobbyUIKeyPill,
   LobbyUIPrivateToggle
 } from '@/components/LobbyUI'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { Chat } from '@/components/Chat'
+import { AvatarEditor, PlayerAvatar } from '@/components/Avatar'
 import '@/assets/styles/game-ui.scss'
 import '@/assets/styles/lobby-ui.scss'
 import {
@@ -36,8 +36,9 @@ import { useRockRunnerStore } from '@/stores/rockRunner'
 import { useWordRunnerStore } from '@/stores/wordRunner'
 import LobbyPresence from './LobbyPresence.vue'
 import LobbyRoomList from './LobbyRoomList.vue'
+import { useAvatarStore } from '@/stores/avatar'
 import { useLobbyStore } from '@/stores/lobby'
-import type { GameType, LobbyRoom } from '@/types/lobby'
+import type { GameType, LobbyPlayer, LobbyRoom } from '@/types/lobby'
 import { GAME_LABELS, GAME_TYPES, GAME_COMPONENTS } from './constants'
 import { pickableGames } from './labGames'
 
@@ -193,6 +194,7 @@ const handleJoin = (room: LobbyRoom): void => {
   router.replace({ path: `/games/${room.game}`, query: { room: room.id } })
 }
 
+const avatarStore = useAvatarStore()
 const lobbyStore = useLobbyStore()
 const {
   players: lobbyPlayers,
@@ -201,6 +203,10 @@ const {
 } = storeToRefs(lobbyStore)
 const onlineCount = computed(() => Object.keys(lobbyPlayers.value).length)
 const roomCount = computed(() => Object.keys(lobbyRooms.value).length)
+const playersIn = (game: GameType): LobbyPlayer[] =>
+  Object.values(lobbyRooms.value)
+    .filter((room) => room.game === game && !room.isHidden)
+    .flatMap((room) => room.players)
 const hasOtherPlayers = computed(() => onlineCount.value > 1)
 
 const profileOpen = ref(false)
@@ -301,7 +307,7 @@ const handleNavRight = (rows: HTMLElement[]): void => {
   applyFocus()
 }
 
-useMenuNavigation((action) => {
+useMenuNavigation((action, source) => {
   if (activeComponent.value) return
   const rows = queryRows()
   if (!rows.length) return
@@ -314,6 +320,8 @@ useMenuNavigation((action) => {
     left: () => handleNavLeft(rows),
     right: () => handleNavRight(rows),
     activate: () => {
+      // Enter already clicks a focused button by itself; a second click would step twice.
+      if (source === 'keyboard' && active instanceof HTMLButtonElement) return
       if (active instanceof HTMLElement && !isTextInput(active)) active.click()
     },
     cancel: () => (active as HTMLElement | null)?.blur?.()
@@ -381,6 +389,16 @@ onMounted(async () => {
                 width="1200"
                 height="630"
               />
+              <span class="lobby__game-players">
+                <PlayerAvatar
+                  v-for="player in playersIn(game)"
+                  :key="player.id"
+                  class="lobby__game-avatar"
+                  :player-id="player.id"
+                  :color="player.color"
+                  :label="player.name"
+                />
+              </span>
               <span class="lobby__game-name">{{ GAME_LABELS[game] }}</span>
             </button>
           </div>
@@ -422,13 +440,12 @@ onMounted(async () => {
               @blur="handleNameCommit"
             />
           </div>
-          <div data-nav-row>
-            <LobbyUIColorSwatches
-              :model-value="playerColor"
-              :colors="PLAYER_COLORS"
-              @update:model-value="handleColorPick"
-            />
-          </div>
+          <AvatarEditor
+            :avatar="avatarStore.avatar"
+            :color="playerColor"
+            @update:avatar="avatarStore.setAvatar"
+            @update:color="handleColorPick"
+          />
         </div>
       </div>
 
@@ -654,6 +671,19 @@ onMounted(async () => {
   object-fit: cover;
 }
 
+/* Who is in an open room of this game right now. */
+.lobby__game-players {
+  position: absolute;
+  inset: var(--spacing-2) var(--spacing-2) auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1);
+}
+
+.lobby__game-avatar {
+  width: 16cqw;
+}
+
 .lobby__game-name {
   position: absolute;
   inset: auto 0 0;
@@ -686,7 +716,7 @@ onMounted(async () => {
   grid-area: sidebar;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden auto;
   background: transparent;
   padding-top: var(--nav-height);
   border-left: 2px solid var(--lui-stroke-faint);
@@ -694,6 +724,7 @@ onMounted(async () => {
 }
 
 .lobby__section {
+  flex-shrink: 0;
   border-bottom: 2px solid var(--lui-stroke-faint);
 }
 
@@ -749,9 +780,9 @@ onMounted(async () => {
   gap: var(--spacing-2);
 }
 
+/* Keeps room to read once the sections above are open; the sidebar scrolls instead. */
 .lobby__chat {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 10rem;
   display: flex;
   flex-direction: column;
   overflow: hidden;

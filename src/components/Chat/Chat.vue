@@ -146,7 +146,7 @@ watch(() => props.messages.length, scrollToBottom)
 
 .chat__form {
   display: flex;
-  padding-left: var(--spacing-2);
+  padding: 0 var(--spacing-2) var(--spacing-1);
   align-items: center;
   gap: var(--spacing-2);
 }

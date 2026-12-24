@@ -1,27 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { AVATAR_DEFAULT } from '@/config/avatar'
-import { normalizeAvatar, randomAvatar } from './avatarConfig'
+import { cycleOption, normalizeAvatar } from './avatarConfig'
 
 describe('normalizeAvatar', () => {
-  it('falls back to the default for missing or unknown values', () => {
-    expect(normalizeAvatar(undefined)).toEqual(AVATAR_DEFAULT)
-    expect(normalizeAvatar({ eyes: 'laser', color: 'red' })).toEqual(AVATAR_DEFAULT)
-  })
+  it.each([undefined, null, 'egg', { eyes: '<script>', mouth: 3 }])(
+    'falls back to the default for %o',
+    (input) => {
+      expect(normalizeAvatar(input)).toEqual(AVATAR_DEFAULT)
+    }
+  )
 
-  it('keeps valid values', () => {
-    const valid = { eyes: 'wink', mouth: 'open', hair: 'crown', color: '#8ec5e8' }
-    expect(normalizeAvatar(valid)).toEqual(valid)
+  it('keeps valid layers and drops anything else', () => {
+    const valid = { eyes: 'dizzy', mouth: 'duck', hair: 'chick' }
+    expect(normalizeAvatar({ ...valid, extra: true })).toEqual(valid)
   })
 })
 
-describe('randomAvatar', () => {
-  it('picks the first option at 0 and the last just below 1', () => {
-    expect(randomAvatar(() => 0)).toEqual({
-      eyes: 'dots',
-      mouth: 'smile',
-      hair: 'none',
-      color: '#f4c28d'
-    })
-    expect(randomAvatar(() => 0.999)).toMatchObject({ eyes: 'wink', hair: 'bow' })
+describe('cycleOption', () => {
+  it.each([
+    ['a', 1, 'b'],
+    ['c', 1, 'a'],
+    ['a', -1, 'c'],
+    ['unknown', 1, 'a'],
+    ['unknown', -1, 'c']
+  ] as const)('steps from %s by %i to %s', (current, step, expected) => {
+    expect(cycleOption<string>(['a', 'b', 'c'], current, step)).toBe(expected)
   })
 })

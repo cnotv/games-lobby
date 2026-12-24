@@ -1,4 +1,4 @@
-import { ref, onUnmounted } from 'vue'
+import { ref, onUnmounted, watch } from 'vue'
 import {
   p2pJoin,
   p2pLeave,
@@ -10,7 +10,10 @@ import {
   type P2PSession
 } from '@webgamekit/multiplayer-p2p'
 import { chatMessageCreate, type ChatMessage } from '@webgamekit/chat'
+import { normalizeAvatar } from '@/components/Avatar/avatarConfig'
+import { useAvatarStore } from '@/stores/avatar'
 import { useLobbyStore } from '@/stores/lobby'
+import type { AvatarConfig } from '@/types/avatar'
 import type { LobbyPlayer, LobbyRoom } from '@/types/lobby'
 import { LOBBY_CHANNEL, REANNOUNCE_MS } from './constants'
 import { P2P_CONFIG } from '@/config/p2p'
@@ -20,7 +23,7 @@ const CHAT_CHANNEL = 'lb-chat'
 const ROOM_CHANNEL = 'lb-room'
 const RETRACT_CHANNEL = 'lb-room-retract'
 
-type HelloPayload = { name: string; color: string }
+type HelloPayload = { name: string; color: string; avatar?: AvatarConfig }
 type RetractPayload = { id: string }
 
 /**
@@ -31,6 +34,7 @@ type RetractPayload = { id: string }
  */
 export const useLobbySession = (initialName: string, initialColor: string) => {
   const store = useLobbyStore()
+  const avatarStore = useAvatarStore()
   const session = ref<P2PSession | null>(null)
   const localPeerId = ref('')
   const ownRoom = ref<LobbyRoom | null>(null)
@@ -38,6 +42,17 @@ export const useLobbySession = (initialName: string, initialColor: string) => {
 
   const currentName = ref(initialName)
   const currentColor = ref(initialColor)
+
+  const ownProfile = (): HelloPayload => ({
+    name: currentName.value,
+    color: currentColor.value,
+    avatar: avatarStore.avatar
+  })
+
+  const announceProfile = (): void => {
+    store.upsertPlayer({ id: localPeerId.value, ...ownProfile() })
+    if (session.value) p2pSendData(session.value, HELLO_CHANNEL, ownProfile())
+  }
 
   const announceRoom = (target: P2PSession, room: LobbyRoom): void => {
     if (!room.isHidden) p2pSendData(target, ROOM_CHANNEL, room)
@@ -60,11 +75,10 @@ export const useLobbySession = (initialName: string, initialColor: string) => {
     session.value = joined
     localPeerId.value = joined.peerId
 
-    store.upsertPlayer({ id: joined.peerId, name: currentName.value, color: currentColor.value })
-    p2pSendData(joined, HELLO_CHANNEL, { name: currentName.value, color: currentColor.value })
+    announceProfile()
 
     p2pOnPeerJoin(joined, () => {
-      p2pSendData(joined, HELLO_CHANNEL, { name: currentName.value, color: currentColor.value })
+      p2pSendData(joined, HELLO_CHANNEL, ownProfile())
       if (ownRoom.value) announceRoom(joined, ownRoom.value)
     })
 
@@ -77,7 +91,12 @@ export const useLobbySession = (initialName: string, initialColor: string) => {
 
     p2pOnData<HelloPayload>(joined, HELLO_CHANNEL, (payload, peerId) => {
       const isNew = !store.players[peerId]
-      store.upsertPlayer({ id: peerId, name: payload.name, color: payload.color })
+      store.upsertPlayer({
+        id: peerId,
+        name: payload.name,
+        color: payload.color,
+        avatar: normalizeAvatar(payload.avatar)
+      })
       if (isNew) systemMessage(`${payload.name} joined the lobby`)
     })
 
@@ -109,9 +128,16 @@ export const useLobbySession = (initialName: string, initialColor: string) => {
   const updateProfile = (name: string, color: string): void => {
     currentName.value = name
     currentColor.value = color
-    store.upsertPlayer({ id: localPeerId.value, name, color })
-    if (session.value) p2pSendData(session.value, HELLO_CHANNEL, { name, color })
+    announceProfile()
   }
+
+  // The editor is also inside each game's panel, which knows nothing of the lobby session.
+  watch(
+    () => avatarStore.avatar,
+    () => {
+      if (session.value) announceProfile()
+    }
+  )
 
   const createRoom = (room: LobbyRoom): void => {
     ownRoom.value = room

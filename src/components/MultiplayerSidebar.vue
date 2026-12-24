@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, Pencil } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
+import { PlayerAvatar } from '@/components/Avatar'
 import { Chat } from '@/components/Chat'
 import '@/assets/styles/lobby-ui.scss'
 
@@ -42,7 +43,11 @@ const emit = defineEmits<{
             'multiplayer-sidebar__player--drawer': player.isDrawer
           }"
         >
-          <span class="multiplayer-sidebar__player-dot" :style="{ background: player.color }" />
+          <PlayerAvatar
+            class="multiplayer-sidebar__player-avatar"
+            :player-id="player.id"
+            :color="player.color"
+          />
           <span class="multiplayer-sidebar__player-name">
             {{ player.name }}
             <span v-if="player.detail" class="multiplayer-sidebar__player-detail">{{
@@ -129,12 +134,8 @@ const emit = defineEmits<{
   color: var(--lui-focus-color);
 }
 
-.multiplayer-sidebar__player-dot {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 50%;
-  border: 1.5px solid var(--lui-stroke-faint);
-  flex-shrink: 0;
+.multiplayer-sidebar__player-avatar {
+  width: 2rem;
 }
 
 .multiplayer-sidebar__player-name {

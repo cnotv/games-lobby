@@ -4,7 +4,6 @@ export { default as LobbyUIWizardMultiplayer } from './LobbyUIWizardMultiplayer.
 export { default as LobbyUIWizardMatchmaking } from './LobbyUIWizardMatchmaking.vue'
 export { default as LobbyUIRow } from './LobbyUIRow.vue'
 export { default as LobbyUINameInput } from './LobbyUINameInput.vue'
-export { default as LobbyUIColorSwatches } from './LobbyUIColorSwatches.vue'
 export { default as LobbyUIOptionToggle } from './LobbyUIOptionToggle.vue'
 export { default as LobbyUIImageGrid } from './LobbyUIImageGrid.vue'
 export { default as LobbyUIPrivateToggle } from './LobbyUIPrivateToggle.vue'
