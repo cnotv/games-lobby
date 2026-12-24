@@ -96,7 +96,7 @@ const emit = defineEmits<{
 }
 
 .lb-room-card__avatar {
-  width: 2rem;
+  width: 3rem;
 }
 
 .lb-room-card__count {

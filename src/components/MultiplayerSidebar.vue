@@ -135,7 +135,7 @@ const emit = defineEmits<{
 }
 
 .multiplayer-sidebar__player-avatar {
-  width: 2rem;
+  width: 3rem;
 }
 
 .multiplayer-sidebar__player-name {

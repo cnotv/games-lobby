@@ -681,7 +681,7 @@ onMounted(async () => {
 }
 
 .lobby__game-avatar {
-  width: 16cqw;
+  width: 26cqw;
 }
 
 .lobby__game-name {

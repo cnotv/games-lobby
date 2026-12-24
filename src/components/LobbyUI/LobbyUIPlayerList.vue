@@ -43,6 +43,6 @@ defineProps<{
 }
 
 .lui-players__avatar {
-  width: 2.25rem;
+  width: 3rem;
 }
 </style>
