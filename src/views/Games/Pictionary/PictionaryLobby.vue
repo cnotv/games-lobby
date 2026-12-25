@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyConfigField } from '@/types/lobbyWizard'
+import { lobbyReadOnlyField } from '@/utils/lobbyReadOnlyField'
 import type { DictionaryDifficulty } from '@webgamekit/dictionary'
 import type {
   PictionaryDrawMode,
@@ -51,7 +52,7 @@ const emit = defineEmits<{
   leaveRoom: []
 }>()
 
-const configFields = computed((): LobbyConfigField[] => [
+const hostFields = computed((): LobbyConfigField[] => [
   {
     type: 'select',
     key: 'difficulty',
@@ -125,7 +126,13 @@ const configFields = computed((): LobbyConfigField[] => [
       ])
 ])
 
+// The host runs the room, so everyone else reads the settings and sees the host's changes live
+const configFields = computed((): LobbyConfigField[] =>
+  props.isHost ? hostFields.value : hostFields.value.map(lobbyReadOnlyField)
+)
+
 const handleConfig = (key: string, value: string | number | boolean): void => {
+  if (!props.isHost) return
   if (key === 'difficulty') emit('update:difficulty', value as DictionaryDifficulty)
   else if (key === 'totalRounds') emit('update:totalRounds', value as number)
   else if (key === 'roundDuration') emit('update:roundDuration', value as number)

@@ -398,8 +398,11 @@ const bindPeerEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
       color: payload.color,
       score: existing?.score ?? cachedScore
     })
+    // A guest only takes config from the host it knows, so send it again once it has announced itself
+    if (ctx.isHost.value) broadcastConfig(ctx, joined)
   })
-  p2pOnData<PictionaryConfigPayload>(joined, CONFIG_CHANNEL, (payload) => {
+  p2pOnData<PictionaryConfigPayload>(joined, CONFIG_CHANNEL, (payload, peerId) => {
+    if (peerId !== ctx.store.hostId) return
     ctx.store.totalRounds = payload.totalRounds
     ctx.store.roundDuration = payload.roundDuration
     ctx.store.wordCount = payload.wordCount
@@ -643,6 +646,10 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     restartGameForContext(ctx)
   }
 
+  const shareConfig = (): void => {
+    if (isHost.value && session.value) broadcastConfig(ctx, session.value)
+  }
+
   const init = (): void => initSessionForContext(ctx, options.roomId)
 
   const reconnect = (newRoomId: string): void => {
@@ -677,6 +684,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     endRound,
     updateProfile,
     restartGame,
+    shareConfig,
     init,
     reconnect,
     destroy

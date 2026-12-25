@@ -139,6 +139,23 @@ watch(timeLeft, (seconds) => {
   if (phase.value === 'drawing' && seconds > 0 && seconds <= COUNTDOWN_TICK_SECONDS) play('tick')
 })
 
+// A guest reads the host's settings, so every change the host makes goes out as it happens
+watch(
+  [
+    difficulty,
+    totalRounds,
+    roundDuration,
+    wordCount,
+    hintCount,
+    guessersDraw,
+    drawMode,
+    guessLimit
+  ],
+  () => {
+    if (phase.value === 'lobby') session.shareConfig()
+  }
+)
+
 const handleMatchFound = (gameRoomId: string): void => {
   roomId.value = gameRoomId
   router.replace({ query: { ...route.query, room: gameRoomId } })
