@@ -8,7 +8,7 @@ export const P2P_CONFIG = {
     'wss://relay.satlantis.io',
     'wss://relay.mostro.network',
     'wss://relay.snort.social',
-    'wss://nostr.oxtr.dev'
+    'wss://nos.lol'
   ],
   relayRedundancy: 5
 }
