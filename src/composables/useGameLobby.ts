@@ -1,5 +1,6 @@
 import { ref, computed, onUnmounted, type Ref } from 'vue'
 import { p2pIsSupported, p2pLobbyJoin, type LobbyHandle } from '@webgamekit/multiplayer-p2p'
+import { P2P_CONFIG } from '@/config/p2p'
 import type { LobbyPendingRequest } from '@/types/lobbyWizard'
 
 const PEER_ID_DISPLAY_LENGTH = 8
@@ -31,7 +32,7 @@ export const useGameLobby = ({ matchmakerRoom, getRoomId, getPlayerName }: UseGa
   const startSearching = (): void => {
     if (!p2pIsSupported() || lobbyHandle.value) return
 
-    const handle = p2pLobbyJoin(`${matchmakerRoom}@${window.location.origin}`, undefined, {
+    const handle = p2pLobbyJoin(`${matchmakerRoom}@${window.location.origin}`, P2P_CONFIG, {
       onPeerJoin: (peerId) => {
         handle.sendRequest(peerId, getRoomId())
       },
