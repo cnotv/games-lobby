@@ -214,6 +214,7 @@ onMounted(() => {
 <template>
   <LobbyLayout
     class="pictionary"
+    :class="{ 'pictionary--shared-canvases': drawMode === 'everyone' && phase === 'drawing' }"
     :phase="phase"
     :messages="messages"
     :local-peer-id="localPeerId"
@@ -341,6 +342,8 @@ onMounted(() => {
         :chat-placeholder="isDrawer ? 'Drawer cannot chat' : 'Say something...'"
         :chat-disabled="isDrawer && phase === 'drawing'"
         :compact="drawMode === 'everyone' && phase === 'drawing'"
+        :hide-scores="phase === 'drawing'"
+        :hide-local-player="phase === 'drawing'"
         @send="session.broadcastChat($event)"
       />
     </template>
@@ -359,5 +362,15 @@ onMounted(() => {
 
   background: var(--pic-bg);
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive, system-ui;
+}
+
+@media (width <= 720px) {
+  /* The canvases only need their own height, so the chat takes the rest instead of a gap. */
+  .pictionary--shared-canvases.lobby-layout--chat-under.lobby-layout--chat-open {
+    grid-template:
+      'header' auto
+      'main' minmax(0, max-content)
+      'sidebar' minmax(8rem, 1fr) / minmax(0, 1fr);
+  }
 }
 </style>
