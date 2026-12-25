@@ -87,7 +87,12 @@ defineExpose({
       </span>
     </div>
     <div class="pictionary-everyone__board">
-      <figure v-for="player in orderedPlayers" :key="player.id" class="pictionary-everyone__tile">
+      <figure
+        v-for="player in orderedPlayers"
+        :key="player.id"
+        class="pictionary-everyone__tile"
+        :class="{ 'pictionary-everyone__tile--own': player.id === localPeerId }"
+      >
         <figcaption class="pictionary-everyone__caption">
           <span class="pictionary-everyone__dot" :style="{ background: player.color }" />
           <span class="pictionary-everyone__name">{{ player.name }}</span>
@@ -166,21 +171,28 @@ defineExpose({
 }
 
 .pictionary-everyone__board {
-  flex: 1;
+  /* Auto basis: where the page gives no fixed height, as on a phone, the tiles set it */
+  flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  grid-auto-rows: minmax(16rem, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
   gap: var(--spacing-3);
 }
 
 .pictionary-everyone__tile {
+  /* The canvas measures its box, so the tile needs a height of its own, not a minimum */
+  height: 14rem;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
   min-width: 0;
   margin: 0;
+}
+
+.pictionary-everyone__tile--own {
+  height: 24rem;
 }
 
 .pictionary-everyone__caption {
