@@ -44,6 +44,7 @@ const {
   roundDuration,
   wordCount,
   hintCount,
+  guessersDraw,
   intermissionEndsAt,
   revealedHintIndices,
   difficulty
@@ -76,7 +77,7 @@ const session = usePictionarySession({
   onRemoteClear: () => drawingReference.value?.silentClear()
 })
 
-const { isHost, isDrawer, localPeerId } = session
+const { isHost, isDrawer, canDraw, localPeerId } = session
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
 const COUNTDOWN_TICK_SECONDS = 5
 watch(
@@ -197,6 +198,7 @@ onMounted(() => {
         <li>First correct guess gets a bonus</li>
         <li>The drawer earns points per correct guess, scaled by time remaining</li>
         <li>Hints reveal extra letters (configurable)</li>
+        <li>With Winners draw on, players who guessed can keep drawing to confuse the rest</li>
         <li>Round ends when time runs out or all players guess correctly</li>
       </ul>
     </template>
@@ -213,6 +215,7 @@ onMounted(() => {
       :round-duration="roundDuration"
       :word-count="wordCount"
       :hint-count="hintCount"
+      :guessers-draw="guessersDraw"
       @update:player-name="playerName = $event"
       @update:player-color="handleColorChange"
       @update:difficulty="difficulty = $event"
@@ -220,6 +223,7 @@ onMounted(() => {
       @update:round-duration="roundDuration = $event"
       @update:word-count="wordCount = $event"
       @update:hint-count="hintCount = $event"
+      @update:guessers-draw="guessersDraw = $event"
       @name-change="handleNameChange"
       @start-game="session.startRound()"
       @match-found="handleMatchFound"
@@ -240,6 +244,7 @@ onMounted(() => {
       v-else-if="phase === 'drawing'"
       ref="drawingReference"
       :is-drawer="isDrawer"
+      :can-draw="canDraw"
       :word="round.word"
       :masked-word="maskedWord"
       :round-number="round.number"

@@ -25,6 +25,7 @@ const props = defineProps<{
   roundDuration: number
   wordCount: number
   hintCount: number
+  guessersDraw: boolean
 }>()
 
 const emit = defineEmits<{
@@ -35,6 +36,7 @@ const emit = defineEmits<{
   'update:roundDuration': [value: number]
   'update:wordCount': [value: number]
   'update:hintCount': [value: number]
+  'update:guessersDraw': [value: boolean]
   nameChange: []
   startGame: []
   matchFound: [roomId: string]
@@ -81,15 +83,22 @@ const configFields = computed((): LobbyConfigField[] => [
     label: 'Hints',
     value: props.hintCount,
     options: HINT_COUNT_OPTIONS.map((n) => ({ value: n, label: String(n) }))
+  },
+  {
+    type: 'checkbox',
+    key: 'guessersDraw',
+    label: 'Winners draw',
+    value: props.guessersDraw
   }
 ])
 
-const handleConfig = (key: string, value: string | number): void => {
+const handleConfig = (key: string, value: string | number | boolean): void => {
   if (key === 'difficulty') emit('update:difficulty', value as DictionaryDifficulty)
   else if (key === 'totalRounds') emit('update:totalRounds', value as number)
   else if (key === 'roundDuration') emit('update:roundDuration', value as number)
   else if (key === 'wordCount') emit('update:wordCount', value as number)
   else if (key === 'hintCount') emit('update:hintCount', value as number)
+  else if (key === 'guessersDraw') emit('update:guessersDraw', value as boolean)
 }
 </script>
 

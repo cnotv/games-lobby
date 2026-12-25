@@ -14,6 +14,9 @@ export const HINT_COUNT_OPTIONS = [0, 1, 2, 3, 4, 5]
 
 export const MIN_PLAYERS = 2
 
+// No undo, redo or clear: they replace the whole canvas and would erase the drawer's work
+export const GUESSER_TOOLS = ['brush', 'eraser', 'fill', 'color', 'size'] as const
+
 export const BRUSH_SIZE_STORAGE_KEY = 'pictionary-brush-size'
 export const DEFAULT_BRUSH_SIZE = 10
 

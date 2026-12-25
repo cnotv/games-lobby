@@ -5,10 +5,11 @@ import { ref, computed } from 'vue'
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
 import { dictionaryGetDefinition } from '@webgamekit/dictionary'
 import { CanvasEditor } from '@/components/CanvasEditor'
-import { BRUSH_SIZE_STORAGE_KEY, DEFAULT_BRUSH_SIZE } from './constants'
+import { BRUSH_SIZE_STORAGE_KEY, DEFAULT_BRUSH_SIZE, GUESSER_TOOLS } from './constants'
 
 const props = defineProps<{
   isDrawer: boolean
+  canDraw: boolean
   word: string | null
   maskedWord: string
   roundNumber: number
@@ -68,8 +69,9 @@ defineExpose({
     </div>
     <CanvasEditor
       ref="canvasEditorReference"
-      :interactive="isDrawer"
-      :show-tools="isDrawer"
+      :interactive="canDraw"
+      :show-tools="canDraw"
+      :visible-tools="isDrawer ? undefined : GUESSER_TOOLS"
       :canvas-width="600"
       :canvas-height="400"
       :size="brushSize"

@@ -19,6 +19,7 @@ import { dictionaryPickRandom, type DictionaryDifficulty } from '@webgamekit/dic
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
 import { usePictionaryStore, type PictionaryPlayer } from '@/stores/pictionary'
 import { P2P_CONFIG } from '@/config/p2p'
+import { mayDraw } from './pictionaryDrawingRights'
 
 const INTERMISSION_MS = 10_000
 const CHOICE_DURATION_MS = 10_000
@@ -48,6 +49,7 @@ type PictionaryConfigPayload = {
   roundDuration: number
   wordCount: number
   hintCount: number
+  guessersDraw: boolean
   difficulty: DictionaryDifficulty
 }
 
@@ -97,6 +99,7 @@ type PictionaryContext = {
   scoreCache: Map<string, number>
   hintTimers: Ref<ReturnType<typeof setTimeout>[]>
   isDrawer: ComputedRef<boolean>
+  canDraw: ComputedRef<boolean>
   isHost: ComputedRef<boolean>
   applyRound: (payload: PictionaryRoundPayload) => void
   applyRoundEnd: (intermissionEndsAt?: number | null) => void
@@ -111,6 +114,7 @@ const broadcastConfig = (ctx: PictionaryContext, target: P2PSession): void => {
     roundDuration: ctx.store.roundDuration,
     wordCount: ctx.store.wordCount,
     hintCount: ctx.store.hintCount,
+    guessersDraw: ctx.store.guessersDraw,
     difficulty: ctx.store.difficulty
   }
   p2pSendData(target, CONFIG_CHANNEL, payload)
@@ -333,18 +337,27 @@ const bindPeerEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
     ctx.store.roundDuration = payload.roundDuration
     ctx.store.wordCount = payload.wordCount
     ctx.store.hintCount = payload.hintCount
+    ctx.store.guessersDraw = payload.guessersDraw
     ctx.store.difficulty = payload.difficulty
   })
 }
 
+const peerMayDraw = (ctx: PictionaryContext, peerId: string): boolean =>
+  mayDraw({
+    peerId,
+    drawerId: ctx.store.round.drawerId,
+    guessedPeerIds: ctx.guessedPeers.value,
+    guessersDraw: ctx.store.guessersDraw
+  })
+
 const bindDrawingEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
   p2pOnData<ChatMessage>(joined, CHAT_CHANNEL, (message) => ctx.store.appendMessage(message))
   p2pOnData<PictionaryStrokePayload>(joined, STROKE_CHANNEL, (payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
+    if (!peerMayDraw(ctx, peerId)) return
     ctx.options.onRemoteStroke(payload)
   })
   p2pOnData<FillEvent>(joined, FILL_CHANNEL, (payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
+    if (!peerMayDraw(ctx, peerId)) return
     ctx.options.onRemoteFill(payload)
   })
   p2pOnData<{ dataUrl: string }>(joined, CANVAS_RESTORE_CHANNEL, (payload, peerId) => {
@@ -420,7 +433,7 @@ const bindRoundEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
 }
 
 const broadcastFillForContext = (ctx: PictionaryContext, payload: FillEvent): void => {
-  if (!ctx.session.value || !ctx.isDrawer.value) return
+  if (!ctx.session.value || !ctx.canDraw.value) return
   p2pSendData(ctx.session.value, FILL_CHANNEL, payload)
 }
 
@@ -441,6 +454,14 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
   const guessedPeers = ref<Set<string>>(new Set())
   const isHost = computed(() => store.hostId === localPeerId.value && localPeerId.value !== '')
   const isDrawer = computed(() => store.round.drawerId === localPeerId.value)
+  const canDraw = computed(() =>
+    mayDraw({
+      peerId: localPeerId.value,
+      drawerId: store.round.drawerId,
+      guessedPeerIds: guessedPeers.value,
+      guessersDraw: store.guessersDraw
+    })
+  )
 
   const applyRound = (payload: PictionaryRoundPayload): void => {
     store.round = { ...payload, choices: [] }
@@ -507,6 +528,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     scoreCache,
     hintTimers,
     isDrawer,
+    canDraw,
     isHost,
     applyRound,
     applyRoundEnd,
@@ -518,7 +540,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
   const broadcastChat = (text: string): void => sendChat(ctx, text)
 
   const broadcastStroke = (payload: PictionaryStrokePayload): void => {
-    if (!session.value || !isDrawer.value) return
+    if (!session.value || !canDraw.value) return
     p2pSendData(session.value, STROKE_CHANNEL, payload)
   }
 
@@ -568,6 +590,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     localPeerId,
     isHost,
     isDrawer,
+    canDraw,
     broadcastChat,
     broadcastStroke,
     broadcastFill,

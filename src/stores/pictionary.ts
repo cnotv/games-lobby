@@ -37,6 +37,7 @@ export const usePictionaryStore = defineStore('pictionary', () => {
   const roundDuration = ref(60)
   const wordCount = ref(1)
   const hintCount = ref(2)
+  const guessersDraw = ref(false)
   const difficulty = ref<DictionaryDifficulty>('easy')
   const intermissionEndsAt = ref<number | null>(null)
   const revealedHintIndices = ref<number[]>([])
@@ -87,6 +88,7 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     roundDuration,
     wordCount,
     hintCount,
+    guessersDraw,
     difficulty,
     intermissionEndsAt,
     revealedHintIndices,
