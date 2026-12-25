@@ -9,6 +9,9 @@ import CanvasEditorTools from '@/components/CanvasEditor/CanvasEditorTools.vue'
 import { DEFAULT_BRUSH_SIZE } from './constants'
 import { maskWord } from './pictionaryEveryone'
 
+// Download and redo are left out so the toolbar stays on one row on a phone
+const TOOLS = ['brush', 'eraser', 'fill', 'color', 'size', 'undo', 'clear'] as const
+
 const props = defineProps<{
   playerList: PictionaryPlayer[]
   localPeerId: string
@@ -90,7 +93,12 @@ defineExpose({
       </span>
     </div>
     <div class="pictionary-everyone__board">
-      <figure v-for="player in orderedPlayers" :key="player.id" class="pictionary-everyone__tile">
+      <figure
+        v-for="player in orderedPlayers"
+        :key="player.id"
+        class="pictionary-everyone__tile"
+        :class="{ 'pictionary-everyone__tile--own': player.id === localPeerId }"
+      >
         <figcaption class="pictionary-everyone__caption">
           <span class="pictionary-everyone__dot" :style="{ background: player.color }" />
           <span class="pictionary-everyone__name">{{ player.name }}</span>
@@ -129,6 +137,7 @@ defineExpose({
       v-model:tool="tool"
       v-model:color="color"
       v-model:size="size"
+      :visible-tools="TOOLS"
       :can-undo="ownEditor.canUndo"
       :can-redo="ownEditor.canRedo"
       slot-name="pictionary-everyone"
@@ -218,9 +227,14 @@ defineExpose({
 }
 
 @media (width <= 720px) {
+  /* Your canvas takes the width, the others sit small beneath it */
   .pictionary-everyone__board {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-1) var(--spacing-2);
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--spacing-1);
+  }
+
+  .pictionary-everyone__tile--own {
+    grid-column: 1 / -1;
   }
 }
 
@@ -249,6 +263,10 @@ defineExpose({
 }
 
 .pictionary-everyone__masked {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-mono);
   letter-spacing: 0.1em;
 }

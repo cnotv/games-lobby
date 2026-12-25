@@ -327,7 +327,7 @@ const layoutStyle = computed(() => ({
   }
 
   .lobby-layout--chat-under.lobby-layout--chat-open {
-    grid-template: 'header' auto 'main' minmax(0, auto) 'sidebar' minmax(9rem, 1fr) / minmax(0, 1fr);
+    grid-template: 'header' auto 'main' minmax(0, 1fr) 'sidebar' minmax(8rem, 9rem) / minmax(0, 1fr);
   }
 
   /* The chat is already on screen, so there is nothing to toggle. */
