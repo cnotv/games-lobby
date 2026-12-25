@@ -126,8 +126,11 @@ defineExpose({
   min-width: 0;
   min-height: 0;
   width: 100%;
-  overflow: auto;
+  overflow: hidden;
 
+  --canvas-editor-flex: 1;
+  --canvas-editor-min-height: 0;
+  --canvas-editor-overflow: hidden;
   --canvas-editor-tools-justify: center;
   --canvas-border: 3px solid var(--game-border);
   --canvas-radius: 1.25rem;
@@ -163,8 +166,12 @@ defineExpose({
 }
 
 .pictionary-everyone__board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-auto-rows: minmax(16rem, 1fr);
   gap: var(--spacing-3);
 }
 
@@ -194,7 +201,7 @@ defineExpose({
 }
 
 .pictionary-everyone__name {
-  flex: 1;
+  max-width: 10em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
