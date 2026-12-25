@@ -31,4 +31,8 @@ describe('PictionaryEveryone', () => {
     expect(mountBoard().text()).toContain('___')
     expect(mountBoard({ bob: ['ann'] }).text()).toContain('cat')
   })
+
+  it('shows your own word once, in the banner', () => {
+    expect(mountBoard().text().match(/dog/g)).toHaveLength(1)
+  })
 })

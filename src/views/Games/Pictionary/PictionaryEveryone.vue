@@ -55,9 +55,10 @@ const solvedByMe = computed(() => props.solves[props.localPeerId] ?? [])
 const ownWord = computed(() => props.words[props.localPeerId] ?? '')
 const guessSpent = computed(() => props.guessLimit === 'one' && solvedByMe.value.length > 0)
 
+// The player's own word is in the banner, so only other players' words are captioned
 const captionFor = (ownerId: string): string => {
   const word = props.words[ownerId] ?? ''
-  return ownerId === props.localPeerId || solvedByMe.value.includes(ownerId) ? word : maskWord(word)
+  return solvedByMe.value.includes(ownerId) ? word : maskWord(word)
 }
 
 defineExpose({
@@ -81,15 +82,11 @@ defineExpose({
       </span>
       <span class="pictionary-everyone__word">{{ ownWord }}</span>
       <span class="pictionary-everyone__meta">
-        {{
-          guessSpent
-            ? 'Your guess is spent'
-            : guessLimit === 'one'
-              ? 'Guess one drawing'
-              : 'Guess them all'
-        }}
-        · Round {{ roundNumber }} / {{ totalRounds }} ·
-        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
+        <template v-if="guessLimit === 'one'">
+          {{ guessSpent ? 'Guess spent' : 'Guess one' }} ·
+        </template>
+        {{ roundNumber }} / {{ totalRounds }} · <Timer class="lui-inline-icon" aria-hidden="true" />
+        {{ timeLeft }}s
       </span>
     </div>
     <div class="pictionary-everyone__board">
@@ -97,7 +94,9 @@ defineExpose({
         <figcaption class="pictionary-everyone__caption">
           <span class="pictionary-everyone__dot" :style="{ background: player.color }" />
           <span class="pictionary-everyone__name">{{ player.name }}</span>
-          <span class="pictionary-everyone__masked">{{ captionFor(player.id) }}</span>
+          <span v-if="player.id !== localPeerId" class="pictionary-everyone__masked">{{
+            captionFor(player.id)
+          }}</span>
           <Check
             v-if="solvedByMe.includes(player.id)"
             class="lui-inline-icon"
@@ -146,7 +145,7 @@ defineExpose({
   grid-area: main;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-2);
+  gap: var(--spacing-1);
   min-width: 0;
   min-height: 0;
   width: 100%;
@@ -168,7 +167,7 @@ defineExpose({
   flex-flow: row wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-2);
+  gap: var(--spacing-1) var(--spacing-2);
   font-family: var(--lui-font);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
@@ -183,7 +182,7 @@ defineExpose({
 }
 
 .pictionary-everyone__word {
-  font-size: var(--lui-text-important);
+  font-size: var(--lui-text-medium);
   letter-spacing: 0.1em;
   color: var(--lui-focus-color);
   text-transform: uppercase;
@@ -197,13 +196,13 @@ defineExpose({
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   align-content: start;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
 }
 
 .pictionary-everyone__tile {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
+  gap: 0;
   min-width: 0;
   margin: 0;
 }
@@ -221,6 +220,7 @@ defineExpose({
 @media (width <= 720px) {
   .pictionary-everyone__board {
     grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-1) var(--spacing-2);
   }
 }
 
