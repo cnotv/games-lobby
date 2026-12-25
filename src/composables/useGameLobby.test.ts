@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import type { LobbyCallbacks } from '@webgamekit/multiplayer-p2p'
+import { P2P_CONFIG } from '@/config/p2p'
 import { useGameLobby } from './useGameLobby'
 
 const handle = {
@@ -13,10 +14,14 @@ const handle = {
   stop: vi.fn()
 }
 let callbacks: LobbyCallbacks
+let joinedRoom = ''
+let joinedConfig: unknown
 
 vi.mock('@webgamekit/multiplayer-p2p', () => ({
   p2pIsSupported: () => true,
-  p2pLobbyJoin: (_room: string, _config: unknown, given: LobbyCallbacks) => {
+  p2pLobbyJoin: (room: string, config: unknown, given: LobbyCallbacks) => {
+    joinedRoom = room
+    joinedConfig = config
     callbacks = given
     return handle
   }
@@ -43,6 +48,18 @@ const search = () => {
 
 describe('useGameLobby', () => {
   beforeEach(() => vi.clearAllMocks())
+
+  it('searches a room named for the page origin, so local, preview and production stay apart', () => {
+    search()
+
+    expect(joinedRoom).toBe(`matchmaker@${window.location.origin}`)
+  })
+
+  it('searches over the pinned relays the game rooms use', () => {
+    search()
+
+    expect(joinedConfig).toBe(P2P_CONFIG)
+  })
 
   it('keeps looking after a match, so a third player can still find the room', () => {
     const { lobby } = search()
