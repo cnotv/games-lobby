@@ -31,7 +31,7 @@ export const useGameLobby = ({ matchmakerRoom, getRoomId, getPlayerName }: UseGa
   const startSearching = (): void => {
     if (!p2pIsSupported() || lobbyHandle.value) return
 
-    const handle = p2pLobbyJoin(matchmakerRoom, undefined, {
+    const handle = p2pLobbyJoin(`${matchmakerRoom}@${window.location.origin}`, undefined, {
       onPeerJoin: (peerId) => {
         handle.sendRequest(peerId, getRoomId())
       },
