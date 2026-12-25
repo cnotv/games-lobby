@@ -1,0 +1,207 @@
+<script setup lang="ts">
+import { Check, Pencil, Timer } from 'lucide-vue-next'
+import '@/assets/styles/lobby-ui.scss'
+import { computed, type ComponentPublicInstance } from 'vue'
+import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
+import type { PictionaryGuessLimit, PictionaryPlayer } from '@/stores/pictionary'
+import { CanvasEditor } from '@/components/CanvasEditor'
+import { DEFAULT_BRUSH_SIZE } from './constants'
+import { maskWord } from './pictionaryEveryone'
+
+const props = defineProps<{
+  playerList: PictionaryPlayer[]
+  localPeerId: string
+  words: Record<string, string>
+  solves: Record<string, string[]>
+  guessLimit: PictionaryGuessLimit
+  roundNumber: number
+  totalRounds: number
+  timeLeft: number
+}>()
+
+const emit = defineEmits<{
+  stroke: [event: StrokeEvent]
+  fill: [event: FillEvent]
+  undo: [dataUrl: string]
+  redo: [dataUrl: string]
+  clear: []
+}>()
+
+type EditorHandle = InstanceType<typeof CanvasEditor>
+
+const editors = new Map<string, EditorHandle>()
+
+const registerEditor = (
+  ownerId: string,
+  element: Element | ComponentPublicInstance | null
+): void => {
+  if (element) editors.set(ownerId, element as EditorHandle)
+  else editors.delete(ownerId)
+}
+
+// The local player first, so their own canvas and tools are where they look
+const orderedPlayers = computed(() => [
+  ...props.playerList.filter(({ id }) => id === props.localPeerId),
+  ...props.playerList.filter(({ id }) => id !== props.localPeerId)
+])
+
+const solvedByMe = computed(() => props.solves[props.localPeerId] ?? [])
+const ownWord = computed(() => props.words[props.localPeerId] ?? '')
+const guessSpent = computed(() => props.guessLimit === 'one' && solvedByMe.value.length > 0)
+
+const captionFor = (ownerId: string): string => {
+  const word = props.words[ownerId] ?? ''
+  return ownerId === props.localPeerId || solvedByMe.value.includes(ownerId) ? word : maskWord(word)
+}
+
+defineExpose({
+  renderSegment: (ownerId: string, payload: StrokeEvent) =>
+    editors.get(ownerId)?.renderSegment(payload),
+  renderFill: (ownerId: string, payload: FillEvent) => editors.get(ownerId)?.renderFill(payload),
+  silentRestore: (ownerId: string, dataUrl: string) => editors.get(ownerId)?.silentRestore(dataUrl),
+  silentClear: (ownerId?: string) =>
+    ownerId
+      ? editors.get(ownerId)?.silentClear()
+      : editors.forEach((editor) => editor.silentClear())
+})
+</script>
+
+<template>
+  <section class="pictionary-everyone">
+    <div class="pictionary-everyone__banner">
+      <span class="pictionary-everyone__label">
+        <Pencil class="lui-inline-icon" aria-hidden="true" />
+        Draw this
+      </span>
+      <span class="pictionary-everyone__word">{{ ownWord }}</span>
+      <span class="pictionary-everyone__meta">
+        {{
+          guessSpent
+            ? 'Your guess is spent'
+            : guessLimit === 'one'
+              ? 'Guess one drawing'
+              : 'Guess them all'
+        }}
+        · Round {{ roundNumber }} / {{ totalRounds }} ·
+        <Timer class="lui-inline-icon" aria-hidden="true" /> {{ timeLeft }}s
+      </span>
+    </div>
+    <div class="pictionary-everyone__board">
+      <figure v-for="player in orderedPlayers" :key="player.id" class="pictionary-everyone__tile">
+        <figcaption class="pictionary-everyone__caption">
+          <span class="pictionary-everyone__dot" :style="{ background: player.color }" />
+          <span class="pictionary-everyone__name">{{ player.name }}</span>
+          <span class="pictionary-everyone__masked">{{ captionFor(player.id) }}</span>
+          <Check
+            v-if="solvedByMe.includes(player.id)"
+            class="lui-inline-icon"
+            aria-label="Solved"
+          />
+        </figcaption>
+        <CanvasEditor
+          :ref="(element) => registerEditor(player.id, element)"
+          :interactive="player.id === localPeerId"
+          :show-tools="player.id === localPeerId"
+          :canvas-width="600"
+          :canvas-height="400"
+          :size="DEFAULT_BRUSH_SIZE"
+          disable-storage
+          @stroke="emit('stroke', $event)"
+          @fill="emit('fill', $event)"
+          @undo="emit('undo', $event)"
+          @redo="emit('redo', $event)"
+          @clear="emit('clear')"
+        />
+      </figure>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.pictionary-everyone {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+
+  --canvas-editor-tools-justify: center;
+  --canvas-border: 3px solid var(--game-border);
+  --canvas-radius: 1.25rem;
+  --canvas-shadow: 3px 3px 0 var(--game-border);
+  --btn-radius: 999px;
+  --swatch-radius: 50%;
+}
+
+.pictionary-everyone__banner {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-align: center;
+}
+
+.pictionary-everyone__label,
+.pictionary-everyone__meta {
+  font-size: var(--lui-text-small);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.pictionary-everyone__word {
+  font-size: var(--lui-text-important);
+  letter-spacing: 0.1em;
+  color: var(--lui-focus-color);
+  text-transform: uppercase;
+}
+
+.pictionary-everyone__board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--spacing-3);
+}
+
+.pictionary-everyone__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+  margin: 0;
+}
+
+.pictionary-everyone__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-tiny);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+}
+
+.pictionary-everyone__dot {
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+}
+
+.pictionary-everyone__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pictionary-everyone__masked {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+}
+</style>

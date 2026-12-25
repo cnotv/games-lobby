@@ -11,6 +11,10 @@ export type PictionaryPlayer = {
   score: number
 }
 
+export type PictionaryDrawMode = 'single' | 'everyone'
+
+export type PictionaryGuessLimit = 'one' | 'many'
+
 export type PictionaryPhase = 'lobby' | 'choosing' | 'drawing' | 'intermission' | 'summary'
 
 export type PictionaryRound = {
@@ -19,6 +23,8 @@ export type PictionaryRound = {
   word: string | null
   endsAt: number | null
   choices: string[]
+  // Everyone draws: each player's own word, by player id
+  words: Record<string, string>
 }
 
 export const usePictionaryStore = defineStore('pictionary', () => {
@@ -30,7 +36,8 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     drawerId: '',
     word: null,
     endsAt: null,
-    choices: []
+    choices: [],
+    words: {}
   })
   const winnerId = ref<string | null>(null)
   const totalRounds = ref(5)
@@ -38,6 +45,10 @@ export const usePictionaryStore = defineStore('pictionary', () => {
   const wordCount = ref(1)
   const hintCount = ref(2)
   const guessersDraw = ref(false)
+  const drawMode = ref<PictionaryDrawMode>('single')
+  const guessLimit = ref<PictionaryGuessLimit>('many')
+  // Everyone draws: the drawings each player has solved this round, by guesser id
+  const solves = ref<Record<string, string[]>>({})
   const difficulty = ref<DictionaryDifficulty>('easy')
   const intermissionEndsAt = ref<number | null>(null)
   const revealedHintIndices = ref<number[]>([])
@@ -64,6 +75,10 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     upsertPlayer({ ...player, score: player.score + points })
   }
 
+  const addSolve = (guesserId: string, ownerId: string): void => {
+    solves.value = { ...solves.value, [guesserId]: [...(solves.value[guesserId] ?? []), ownerId] }
+  }
+
   const appendMessage = (message: ChatMessage): void => {
     messages.value = [...messages.value, message].slice(-200)
   }
@@ -72,10 +87,11 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     players.value = {}
     messages.value = []
     phase.value = 'lobby'
-    round.value = { number: 0, drawerId: '', word: null, endsAt: null, choices: [] }
+    round.value = { number: 0, drawerId: '', word: null, endsAt: null, choices: [], words: {} }
     winnerId.value = null
     intermissionEndsAt.value = null
     revealedHintIndices.value = []
+    solves.value = {}
   }
 
   return {
@@ -89,6 +105,9 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     wordCount,
     hintCount,
     guessersDraw,
+    drawMode,
+    guessLimit,
+    solves,
     difficulty,
     intermissionEndsAt,
     revealedHintIndices,
@@ -97,6 +116,7 @@ export const usePictionaryStore = defineStore('pictionary', () => {
     upsertPlayer,
     removePlayer,
     addScore,
+    addSolve,
     appendMessage,
     reset
   }

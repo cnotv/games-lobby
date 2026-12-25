@@ -4,7 +4,11 @@ import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyConfigField } from '@/types/lobbyWizard'
 import type { DictionaryDifficulty } from '@webgamekit/dictionary'
-import type { PictionaryPlayer } from '@/stores/pictionary'
+import type {
+  PictionaryDrawMode,
+  PictionaryGuessLimit,
+  PictionaryPlayer
+} from '@/stores/pictionary'
 import {
   ROUND_DURATION_OPTIONS,
   WORD_COUNT_OPTIONS,
@@ -26,6 +30,8 @@ const props = defineProps<{
   wordCount: number
   hintCount: number
   guessersDraw: boolean
+  drawMode: PictionaryDrawMode
+  guessLimit: PictionaryGuessLimit
 }>()
 
 const emit = defineEmits<{
@@ -37,6 +43,8 @@ const emit = defineEmits<{
   'update:wordCount': [value: number]
   'update:hintCount': [value: number]
   'update:guessersDraw': [value: boolean]
+  'update:drawMode': [value: PictionaryDrawMode]
+  'update:guessLimit': [value: PictionaryGuessLimit]
   nameChange: []
   startGame: []
   matchFound: [roomId: string]
@@ -85,11 +93,36 @@ const configFields = computed((): LobbyConfigField[] => [
     options: HINT_COUNT_OPTIONS.map((n) => ({ value: n, label: String(n) }))
   },
   {
-    type: 'checkbox',
-    key: 'guessersDraw',
-    label: 'Winners draw',
-    value: props.guessersDraw
-  }
+    type: 'select',
+    key: 'drawMode',
+    label: 'Drawers',
+    value: props.drawMode,
+    options: [
+      { value: 'single', label: 'One per round' },
+      { value: 'everyone', label: 'Everyone' }
+    ]
+  },
+  ...(props.drawMode === 'everyone'
+    ? [
+        {
+          type: 'select' as const,
+          key: 'guessLimit',
+          label: 'Guesses',
+          value: props.guessLimit,
+          options: [
+            { value: 'one', label: 'Just one' },
+            { value: 'many', label: 'As many as you can' }
+          ]
+        }
+      ]
+    : [
+        {
+          type: 'checkbox' as const,
+          key: 'guessersDraw',
+          label: 'Winners draw',
+          value: props.guessersDraw
+        }
+      ])
 ])
 
 const handleConfig = (key: string, value: string | number | boolean): void => {
@@ -98,6 +131,8 @@ const handleConfig = (key: string, value: string | number | boolean): void => {
   else if (key === 'roundDuration') emit('update:roundDuration', value as number)
   else if (key === 'wordCount') emit('update:wordCount', value as number)
   else if (key === 'hintCount') emit('update:hintCount', value as number)
+  else if (key === 'drawMode') emit('update:drawMode', value as PictionaryDrawMode)
+  else if (key === 'guessLimit') emit('update:guessLimit', value as PictionaryGuessLimit)
   else if (key === 'guessersDraw') emit('update:guessersDraw', value as boolean)
 }
 </script>
