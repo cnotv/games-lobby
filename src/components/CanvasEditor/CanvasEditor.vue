@@ -135,6 +135,12 @@ const clear = (): void => {
 }
 
 defineExpose({
+  undo,
+  redo,
+  clear,
+  canUndo,
+  canRedo,
+  getSnapshot,
   snapshot: (): string => canvasEditorCanvasReference.value?.snapshot() ?? '',
   restore: (dataUrl: string, options?: { silent?: boolean }): Promise<void> =>
     canvasEditorCanvasReference.value?.restore(dataUrl, options) ?? Promise.resolve(),

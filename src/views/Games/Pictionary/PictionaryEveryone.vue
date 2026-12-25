@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Check, Pencil, Timer } from 'lucide-vue-next'
 import '@/assets/styles/lobby-ui.scss'
-import { computed, type ComponentPublicInstance } from 'vue'
-import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
+import { computed, ref, shallowRef, type ComponentPublicInstance } from 'vue'
+import type { StrokeEvent, FillEvent, DrawingTool } from '@webgamekit/canvas-editor'
 import type { PictionaryGuessLimit, PictionaryPlayer } from '@/stores/pictionary'
 import { CanvasEditor } from '@/components/CanvasEditor'
+import CanvasEditorTools from '@/components/CanvasEditor/CanvasEditorTools.vue'
 import { DEFAULT_BRUSH_SIZE } from './constants'
 import { maskWord } from './pictionaryEveryone'
 
@@ -30,6 +31,10 @@ const emit = defineEmits<{
 type EditorHandle = InstanceType<typeof CanvasEditor>
 
 const editors = new Map<string, EditorHandle>()
+const ownEditor = shallowRef<EditorHandle | null>(null)
+const tool = ref<DrawingTool>('brush')
+const color = ref('#000000')
+const size = ref(DEFAULT_BRUSH_SIZE)
 
 const registerEditor = (
   ownerId: string,
@@ -37,6 +42,7 @@ const registerEditor = (
 ): void => {
   if (element) editors.set(ownerId, element as EditorHandle)
   else editors.delete(ownerId)
+  if (ownerId === props.localPeerId) ownEditor.value = (element as EditorHandle | null) ?? null
 }
 
 // The local player first, so their own canvas and tools are where they look
@@ -87,12 +93,7 @@ defineExpose({
       </span>
     </div>
     <div class="pictionary-everyone__board">
-      <figure
-        v-for="player in orderedPlayers"
-        :key="player.id"
-        class="pictionary-everyone__tile"
-        :class="{ 'pictionary-everyone__tile--own': player.id === localPeerId }"
-      >
+      <figure v-for="player in orderedPlayers" :key="player.id" class="pictionary-everyone__tile">
         <figcaption class="pictionary-everyone__caption">
           <span class="pictionary-everyone__dot" :style="{ background: player.color }" />
           <span class="pictionary-everyone__name">{{ player.name }}</span>
@@ -103,22 +104,40 @@ defineExpose({
             aria-label="Solved"
           />
         </figcaption>
-        <CanvasEditor
-          :ref="(element) => registerEditor(player.id, element)"
-          :interactive="player.id === localPeerId"
-          :show-tools="player.id === localPeerId"
-          :canvas-width="600"
-          :canvas-height="400"
-          :size="DEFAULT_BRUSH_SIZE"
-          disable-storage
-          @stroke="emit('stroke', $event)"
-          @fill="emit('fill', $event)"
-          @undo="emit('undo', $event)"
-          @redo="emit('redo', $event)"
-          @clear="emit('clear')"
-        />
+        <div class="pictionary-everyone__canvas">
+          <CanvasEditor
+            :ref="(element) => registerEditor(player.id, element)"
+            :interactive="player.id === localPeerId"
+            :show-tools="false"
+            :tool="tool"
+            :color="color"
+            :size="size"
+            :canvas-width="600"
+            :canvas-height="400"
+            disable-storage
+            @stroke="emit('stroke', $event)"
+            @fill="emit('fill', $event)"
+            @undo="emit('undo', $event)"
+            @redo="emit('redo', $event)"
+            @clear="emit('clear')"
+          />
+        </div>
       </figure>
     </div>
+    <CanvasEditorTools
+      v-if="ownEditor"
+      class="pictionary-everyone__tools"
+      v-model:tool="tool"
+      v-model:color="color"
+      v-model:size="size"
+      :can-undo="ownEditor.canUndo"
+      :can-redo="ownEditor.canRedo"
+      slot-name="pictionary-everyone"
+      :get-snapshot="ownEditor.getSnapshot"
+      @undo="ownEditor.undo()"
+      @redo="ownEditor.redo()"
+      @clear="ownEditor.clear()"
+    />
   </section>
 </template>
 
@@ -171,19 +190,17 @@ defineExpose({
 }
 
 .pictionary-everyone__board {
-  /* Auto basis: where the page gives no fixed height, as on a phone, the tiles set it */
-  flex: 1 1 auto;
+  /* Sized by its tiles, so the toolbar sits right under the canvases */
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  align-content: start;
   gap: var(--spacing-3);
 }
 
 .pictionary-everyone__tile {
-  /* The canvas measures its box, so the tile needs a height of its own, not a minimum */
-  height: 14rem;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-1);
@@ -191,8 +208,20 @@ defineExpose({
   margin: 0;
 }
 
-.pictionary-everyone__tile--own {
-  height: 24rem;
+.pictionary-everyone__canvas {
+  /* The canvas measures its box, so the box takes its height from the canvas ratio */
+  aspect-ratio: 3 / 2;
+  display: flex;
+}
+
+.pictionary-everyone__tools {
+  flex: none;
+}
+
+@media (width <= 720px) {
+  .pictionary-everyone__board {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .pictionary-everyone__caption {
