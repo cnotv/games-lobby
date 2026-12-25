@@ -6,6 +6,8 @@ defineProps<{
   isOwn: boolean
   groupedWithPrevious?: boolean
   groupedWithNext?: boolean
+  /** Sender and text on one line, for a chat given a few rows. */
+  compact?: boolean
 }>()
 </script>
 
@@ -14,6 +16,7 @@ defineProps<{
     class="chat-message"
     :class="{
       'chat-message--own': isOwn,
+      'chat-message--compact': compact,
       'chat-message--system': message.kind === 'system',
       'chat-message--success': message.kind === 'success',
       'chat-message--grouped': groupedWithPrevious,
@@ -40,6 +43,13 @@ defineProps<{
   font-size: inherit;
   text-shadow: var(--lui-text-shadow);
   overflow-wrap: break-word;
+}
+
+.chat-message--compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-1);
+  padding-block: 0;
 }
 
 .chat-message--own {

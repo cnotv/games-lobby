@@ -81,6 +81,15 @@ withDefaults(
   padding-inline: var(--spacing-5, 1.5rem);
 }
 
+/* The game header is a row of these, so on a phone they shrink to leave the room to the game. */
+@media (width <= 720px) {
+  .lui-btn--icon {
+    font-size: var(--lui-text-small);
+    padding-block: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+  }
+}
+
 /* Icon tile: svg/icon stacked above a micro label, borderless — focus and
    hover feedback comes from the text/icon color alone. */
 .lui-btn--stacked {

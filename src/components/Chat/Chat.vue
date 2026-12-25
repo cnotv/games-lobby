@@ -21,6 +21,8 @@ const props = defineProps<{
   localPeerId: string
   placeholder?: string
   disabled?: boolean
+  /** A chat given a few rows: no zoom buttons, one line per message. */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -58,8 +60,8 @@ watch(() => props.messages.length, scrollToBottom)
 </script>
 
 <template>
-  <div class="chat" :style="fontScaleStyle">
-    <div class="chat__zoom">
+  <div class="chat" :class="{ 'chat--compact': compact }" :style="fontScaleStyle">
+    <div v-if="!compact" class="chat__zoom">
       <LobbyUIIconButton
         size="sm"
         title="Decrease chat font"
@@ -87,6 +89,7 @@ watch(() => props.messages.length, scrollToBottom)
         :is-own="message.senderId === localPeerId"
         :grouped-with-previous="index > 0 && isSameUser(messages[index - 1], message)"
         :grouped-with-next="index < messages.length - 1 && isSameUser(messages[index + 1], message)"
+        :compact="compact"
       />
     </div>
     <form class="chat__form" @submit.prevent="submit">
@@ -119,6 +122,14 @@ watch(() => props.messages.length, scrollToBottom)
   height: 100%;
   min-height: 0;
   font-size: calc(var(--font-size-md, 1rem) * var(--chat-font-scale));
+}
+
+.chat--compact {
+  gap: var(--spacing-1);
+}
+
+.chat--compact .chat__form {
+  padding-inline: 0;
 }
 
 .chat__zoom {

@@ -22,6 +22,7 @@ import LobbyLayout from '@/layout/LobbyLayout.vue'
 import PictionaryLobby from './PictionaryLobby.vue'
 import PictionaryChoosing from './PictionaryChoosing.vue'
 import PictionaryDrawing from './PictionaryDrawing.vue'
+import PictionaryEveryone from './PictionaryEveryone.vue'
 import PictionaryIntermission from './PictionaryIntermission.vue'
 import PictionarySummary from './PictionarySummary.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
@@ -44,6 +45,10 @@ const {
   roundDuration,
   wordCount,
   hintCount,
+  guessersDraw,
+  drawMode,
+  guessLimit,
+  solves,
   intermissionEndsAt,
   revealedHintIndices,
   difficulty
@@ -56,6 +61,7 @@ const playerName = ref(
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
 const backgroundStyle = { backgroundImage: buildRandomGradient() }
 const drawingReference = ref<InstanceType<typeof PictionaryDrawing> | null>(null)
+const everyoneReference = ref<InstanceType<typeof PictionaryEveryone> | null>(null)
 
 const { roomId, resolvedRoomId } = useRoomId()
 
@@ -70,13 +76,25 @@ const session = usePictionarySession({
   name: playerName.value,
   color: playerColor.value,
   roomId: resolvedRoomId,
-  onRemoteStroke: (payload) => drawingReference.value?.renderSegment(payload),
-  onRemoteFill: (payload) => drawingReference.value?.renderFill(payload),
-  onRemoteRestore: (dataUrl) => drawingReference.value?.silentRestore(dataUrl),
-  onRemoteClear: () => drawingReference.value?.silentClear()
+  onRemoteStroke: (payload, ownerId) =>
+    store.drawMode === 'everyone'
+      ? everyoneReference.value?.renderSegment(ownerId, payload)
+      : drawingReference.value?.renderSegment(payload),
+  onRemoteFill: (payload, ownerId) =>
+    store.drawMode === 'everyone'
+      ? everyoneReference.value?.renderFill(ownerId, payload)
+      : drawingReference.value?.renderFill(payload),
+  onRemoteRestore: (dataUrl, ownerId) =>
+    store.drawMode === 'everyone'
+      ? everyoneReference.value?.silentRestore(ownerId, dataUrl)
+      : drawingReference.value?.silentRestore(dataUrl),
+  onRemoteClear: (ownerId) =>
+    store.drawMode === 'everyone'
+      ? everyoneReference.value?.silentClear(ownerId)
+      : drawingReference.value?.silentClear()
 })
 
-const { isHost, isDrawer, localPeerId } = session
+const { isHost, isDrawer, canDraw, localPeerId } = session
 const hasOtherPlayers = computed(() => playerList.value.length > 1)
 const COUNTDOWN_TICK_SECONDS = 5
 watch(
@@ -120,6 +138,23 @@ const { timeLeft, intermissionLeft } = usePictionaryTimer({
 watch(timeLeft, (seconds) => {
   if (phase.value === 'drawing' && seconds > 0 && seconds <= COUNTDOWN_TICK_SECONDS) play('tick')
 })
+
+// A guest reads the host's settings, so every change the host makes goes out as it happens
+watch(
+  [
+    difficulty,
+    totalRounds,
+    roundDuration,
+    wordCount,
+    hintCount,
+    guessersDraw,
+    drawMode,
+    guessLimit
+  ],
+  () => {
+    if (phase.value === 'lobby') session.shareConfig()
+  }
+)
 
 const handleMatchFound = (gameRoomId: string): void => {
   roomId.value = gameRoomId
@@ -197,6 +232,11 @@ onMounted(() => {
         <li>First correct guess gets a bonus</li>
         <li>The drawer earns points per correct guess, scaled by time remaining</li>
         <li>Hints reveal extra letters (configurable)</li>
+        <li>With Winners draw on, players who guessed can keep drawing to confuse the rest</li>
+        <li>
+          With Drawers set to Everyone, all draw their own word at once and guess each other's,
+          either one drawing each or as many as they can
+        </li>
         <li>Round ends when time runs out or all players guess correctly</li>
       </ul>
     </template>
@@ -213,6 +253,9 @@ onMounted(() => {
       :round-duration="roundDuration"
       :word-count="wordCount"
       :hint-count="hintCount"
+      :guessers-draw="guessersDraw"
+      :draw-mode="drawMode"
+      :guess-limit="guessLimit"
       @update:player-name="playerName = $event"
       @update:player-color="handleColorChange"
       @update:difficulty="difficulty = $event"
@@ -220,6 +263,9 @@ onMounted(() => {
       @update:round-duration="roundDuration = $event"
       @update:word-count="wordCount = $event"
       @update:hint-count="hintCount = $event"
+      @update:guessers-draw="guessersDraw = $event"
+      @update:draw-mode="drawMode = $event"
+      @update:guess-limit="guessLimit = $event"
       @name-change="handleNameChange"
       @start-game="session.startRound()"
       @match-found="handleMatchFound"
@@ -236,10 +282,29 @@ onMounted(() => {
       @pick-word="handlePickWord"
     />
 
+    <PictionaryEveryone
+      v-else-if="phase === 'drawing' && drawMode === 'everyone'"
+      ref="everyoneReference"
+      :player-list="playerList"
+      :local-peer-id="localPeerId"
+      :words="round.words"
+      :solves="solves"
+      :guess-limit="guessLimit"
+      :round-number="round.number"
+      :total-rounds="totalRounds"
+      :time-left="timeLeft"
+      @stroke="handleStroke"
+      @fill="handleFill"
+      @undo="handleUndoRedo"
+      @redo="handleUndoRedo"
+      @clear="handleClear"
+    />
+
     <PictionaryDrawing
       v-else-if="phase === 'drawing'"
       ref="drawingReference"
       :is-drawer="isDrawer"
+      :can-draw="canDraw"
       :word="round.word"
       :masked-word="maskedWord"
       :round-number="round.number"
@@ -275,6 +340,7 @@ onMounted(() => {
         :messages="messages"
         :chat-placeholder="isDrawer ? 'Drawer cannot chat' : 'Say something...'"
         :chat-disabled="isDrawer && phase === 'drawing'"
+        :compact="drawMode === 'everyone' && phase === 'drawing'"
         @send="session.broadcastChat($event)"
       />
     </template>

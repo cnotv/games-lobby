@@ -23,6 +23,8 @@ defineProps<{
   messages: ChatMessage[]
   chatPlaceholder?: string
   chatDisabled?: boolean
+  /** Players in one wrapping row over a short chat, for a game that needs the room. */
+  compact?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -31,7 +33,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <aside class="multiplayer-sidebar">
+  <aside class="multiplayer-sidebar" :class="{ 'multiplayer-sidebar--compact': compact }">
     <div class="multiplayer-sidebar__players">
       <ul class="multiplayer-sidebar__player-list">
         <li
@@ -72,6 +74,7 @@ const emit = defineEmits<{
         :local-peer-id="localPeerId"
         :placeholder="chatPlaceholder"
         :disabled="chatDisabled"
+        :compact="compact"
         @send="emit('send', $event)"
       />
     </div>
@@ -168,6 +171,41 @@ const emit = defineEmits<{
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   flex-shrink: 0;
+}
+
+.multiplayer-sidebar--compact {
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__players {
+  max-height: none;
+  flex-shrink: 0;
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__player-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-3);
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__player {
+  padding: 0;
+  background-image: none;
+  gap: var(--spacing-1);
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__player-avatar {
+  width: 1.5rem;
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__player-name {
+  flex: none;
+  max-width: 7em;
+}
+
+.multiplayer-sidebar--compact .multiplayer-sidebar__chat {
+  min-height: 0;
 }
 
 .multiplayer-sidebar__chat {

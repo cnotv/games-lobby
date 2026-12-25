@@ -17,8 +17,15 @@ import {
 } from '@webgamekit/chat'
 import { dictionaryPickRandom, type DictionaryDifficulty } from '@webgamekit/dictionary'
 import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
-import { usePictionaryStore, type PictionaryPlayer } from '@/stores/pictionary'
+import {
+  usePictionaryStore,
+  type PictionaryDrawMode,
+  type PictionaryGuessLimit,
+  type PictionaryPlayer
+} from '@/stores/pictionary'
 import { P2P_CONFIG } from '@/config/p2p'
+import { mayDraw } from './pictionaryDrawingRights'
+import { guessableWords, isEveryoneRoundComplete } from './pictionaryEveryone'
 
 const INTERMISSION_MS = 10_000
 const CHOICE_DURATION_MS = 10_000
@@ -48,6 +55,9 @@ type PictionaryConfigPayload = {
   roundDuration: number
   wordCount: number
   hintCount: number
+  guessersDraw: boolean
+  drawMode: PictionaryDrawMode
+  guessLimit: PictionaryGuessLimit
   difficulty: DictionaryDifficulty
 }
 
@@ -62,6 +72,7 @@ export type PictionaryRoundPayload = {
   drawerId: string
   word: string
   endsAt: number
+  words?: Record<string, string>
 }
 
 export type PictionaryChoicesPayload = {
@@ -82,10 +93,11 @@ type UsePictionarySessionOptions = {
   name: string
   color: string
   roomId: string
-  onRemoteStroke: (payload: PictionaryStrokePayload) => void
-  onRemoteFill: (payload: FillEvent) => void
-  onRemoteRestore: (dataUrl: string) => void
-  onRemoteClear: () => void
+  onRemoteStroke: (payload: PictionaryStrokePayload, ownerId: string) => void
+  onRemoteFill: (payload: FillEvent, ownerId: string) => void
+  onRemoteRestore: (dataUrl: string, ownerId: string) => void
+  // No owner clears every canvas, as a new round does
+  onRemoteClear: (ownerId?: string) => void
 }
 
 type PictionaryContext = {
@@ -97,6 +109,7 @@ type PictionaryContext = {
   scoreCache: Map<string, number>
   hintTimers: Ref<ReturnType<typeof setTimeout>[]>
   isDrawer: ComputedRef<boolean>
+  canDraw: ComputedRef<boolean>
   isHost: ComputedRef<boolean>
   applyRound: (payload: PictionaryRoundPayload) => void
   applyRoundEnd: (intermissionEndsAt?: number | null) => void
@@ -111,6 +124,9 @@ const broadcastConfig = (ctx: PictionaryContext, target: P2PSession): void => {
     roundDuration: ctx.store.roundDuration,
     wordCount: ctx.store.wordCount,
     hintCount: ctx.store.hintCount,
+    guessersDraw: ctx.store.guessersDraw,
+    drawMode: ctx.store.drawMode,
+    guessLimit: ctx.store.guessLimit,
     difficulty: ctx.store.difficulty
   }
   p2pSendData(target, CONFIG_CHANNEL, payload)
@@ -138,7 +154,7 @@ const revealHint = (ctx: PictionaryContext): void => {
 
 const scheduleHints = (ctx: PictionaryContext): void => {
   clearHintTimers(ctx)
-  if (!ctx.isHost.value) return
+  if (!ctx.isHost.value || ctx.store.drawMode === 'everyone') return
   const totalMs = ctx.store.roundDuration * 1000
   const count = ctx.store.hintCount
   if (count <= 0) return
@@ -146,6 +162,22 @@ const scheduleHints = (ctx: PictionaryContext): void => {
   ctx.hintTimers.value = Array.from({ length: count }, (_, i) =>
     setTimeout(() => revealHint(ctx), Math.round(interval * (i + 1)))
   )
+}
+
+const startEveryoneRound = (
+  ctx: PictionaryContext,
+  number: number,
+  buildWord: () => string
+): void => {
+  const payload: PictionaryRoundPayload = {
+    number,
+    drawerId: '',
+    word: '',
+    endsAt: Date.now() + ctx.store.roundDuration * 1000,
+    words: Object.fromEntries(Object.keys(ctx.store.players).map((id) => [id, buildWord()]))
+  }
+  ctx.applyRound(payload)
+  if (ctx.session.value) p2pSendData(ctx.session.value, ROUND_CHANNEL, payload)
 }
 
 const startRoundForContext = (ctx: PictionaryContext): void => {
@@ -158,6 +190,10 @@ const startRoundForContext = (ctx: PictionaryContext): void => {
     Array.from({ length: ctx.store.wordCount }, () =>
       dictionaryPickRandom(ctx.store.difficulty)
     ).join(' ')
+  if (ctx.store.drawMode === 'everyone') {
+    startEveryoneRound(ctx, nextNumber, buildChoice)
+    return
+  }
   const choices = [...new Set(Array.from({ length: WORD_CHOICE_COUNT * 3 }, buildChoice))].slice(
     0,
     WORD_CHOICE_COUNT
@@ -228,10 +264,31 @@ const computeTimePoints = (ctx: PictionaryContext, base: number): number => {
   return Math.max(POINTS_MINIMUM, Math.round(base * fraction))
 }
 
-const handleCorrectGuess = (ctx: PictionaryContext): void => {
+const isFirstSolveOf = (ctx: PictionaryContext, ownerId: string): boolean =>
+  ctx.store.drawMode === 'everyone'
+    ? !Object.values(ctx.store.solves).some((owners) => owners.includes(ownerId))
+    : ctx.guessedPeers.value.size === 0
+
+const isRoundComplete = (ctx: PictionaryContext): boolean => {
+  const playerIds = Object.keys(ctx.store.players)
+  return ctx.store.drawMode === 'everyone'
+    ? isEveryoneRoundComplete({
+        playerIds,
+        solves: ctx.store.solves,
+        guessLimit: ctx.store.guessLimit
+      })
+    : ctx.guessedPeers.value.size >= playerIds.length - 1
+}
+
+const recordSolve = (ctx: PictionaryContext, guesserId: string, ownerId: string): void => {
+  ctx.guessedPeers.value.add(guesserId)
+  ctx.store.addSolve(guesserId, ownerId)
+}
+
+const handleCorrectGuess = (ctx: PictionaryContext, ownerId: string): void => {
   if (!ctx.session.value) return
-  ctx.guessedPeers.value.add(ctx.localPeerId.value)
-  const isFirst = ctx.guessedPeers.value.size === 1
+  const isFirst = isFirstSolveOf(ctx, ownerId)
+  recordSolve(ctx, ctx.localPeerId.value, ownerId)
   const guesserPoints = computeTimePoints(ctx, POINTS_BASE) + (isFirst ? POINTS_FIRST_BONUS : 0)
   const drawerPoints = computeTimePoints(ctx, POINTS_DRAWER_PER_GUESS)
   const systemMessage: ChatMessage = {
@@ -246,32 +303,46 @@ const handleCorrectGuess = (ctx: PictionaryContext): void => {
   p2pSendData(ctx.session.value, CHAT_CHANNEL, systemMessage)
   p2pSendData(ctx.session.value, SCORE_CHANNEL, {
     guesserId: ctx.localPeerId.value,
-    drawerId: ctx.store.round.drawerId,
+    drawerId: ownerId,
     points: guesserPoints,
     drawerPoints
   })
   ctx.store.addScore(ctx.localPeerId.value, guesserPoints)
-  ctx.store.addScore(ctx.store.round.drawerId, drawerPoints)
-  if (ctx.isHost.value) {
-    const guesserCount = Object.keys(ctx.store.players).length - 1
-    if (ctx.guessedPeers.value.size >= guesserCount) ctx.endRound()
+  ctx.store.addScore(ownerId, drawerPoints)
+  if (ctx.isHost.value && isRoundComplete(ctx)) ctx.endRound()
+}
+
+const guessTargets = (ctx: PictionaryContext): { ownerId: string; word: string }[] => {
+  const targetWord = ctx.store.round.word
+  if (ctx.store.drawMode === 'single') {
+    const alreadyGuessed = ctx.guessedPeers.value.has(ctx.localPeerId.value)
+    return !ctx.isDrawer.value && !!targetWord && !alreadyGuessed
+      ? [{ ownerId: ctx.store.round.drawerId, word: targetWord }]
+      : []
   }
+  return ctx.store.phase === 'drawing'
+    ? guessableWords({
+        words: ctx.store.round.words,
+        guesserId: ctx.localPeerId.value,
+        solvedOwnerIds: ctx.store.solves[ctx.localPeerId.value] ?? [],
+        guessLimit: ctx.store.guessLimit
+      })
+    : []
 }
 
 const sendChat = (ctx: PictionaryContext, text: string): void => {
   if (!ctx.session.value) return
   const message = chatMessageCreate(ctx.localPeerId.value, ctx.options.name, text)
   if (!message) return
-  const targetWord = ctx.store.round.word
-  const alreadyGuessed = ctx.guessedPeers.value.has(ctx.localPeerId.value)
-  const canGuess = !ctx.isDrawer.value && !!targetWord && !alreadyGuessed
-  if (canGuess && chatGuessMatches(text, targetWord)) {
-    handleCorrectGuess(ctx)
+  const targets = guessTargets(ctx)
+  const solved = targets.find(({ word }) => chatGuessMatches(text, word))
+  if (solved) {
+    handleCorrectGuess(ctx, solved.ownerId)
     return
   }
   ctx.store.appendMessage(message)
   p2pSendData(ctx.session.value, CHAT_CHANNEL, message)
-  if (canGuess && chatGuessIsClose(text, targetWord)) {
+  if (targets.some(({ word }) => chatGuessIsClose(text, word))) {
     const closeMessage: ChatMessage = {
       id: crypto.randomUUID(),
       senderId: 'system',
@@ -327,33 +398,52 @@ const bindPeerEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
       color: payload.color,
       score: existing?.score ?? cachedScore
     })
+    // A guest only takes config from the host it knows, so send it again once it has announced itself
+    if (ctx.isHost.value) broadcastConfig(ctx, joined)
   })
-  p2pOnData<PictionaryConfigPayload>(joined, CONFIG_CHANNEL, (payload) => {
+  p2pOnData<PictionaryConfigPayload>(joined, CONFIG_CHANNEL, (payload, peerId) => {
+    if (peerId !== ctx.store.hostId) return
     ctx.store.totalRounds = payload.totalRounds
     ctx.store.roundDuration = payload.roundDuration
     ctx.store.wordCount = payload.wordCount
     ctx.store.hintCount = payload.hintCount
+    ctx.store.guessersDraw = payload.guessersDraw
+    ctx.store.drawMode = payload.drawMode
+    ctx.store.guessLimit = payload.guessLimit
     ctx.store.difficulty = payload.difficulty
   })
 }
 
+const peerMayDraw = (ctx: PictionaryContext, peerId: string): boolean =>
+  ctx.store.drawMode === 'everyone' ||
+  mayDraw({
+    peerId,
+    drawerId: ctx.store.round.drawerId,
+    guessedPeerIds: ctx.guessedPeers.value,
+    guessersDraw: ctx.store.guessersDraw
+  })
+
+// Undo and clear replace a whole canvas, so only its owner may send them
+const ownsCanvas = (ctx: PictionaryContext, peerId: string): boolean =>
+  ctx.store.drawMode === 'everyone' || peerId === ctx.store.round.drawerId
+
 const bindDrawingEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
   p2pOnData<ChatMessage>(joined, CHAT_CHANNEL, (message) => ctx.store.appendMessage(message))
   p2pOnData<PictionaryStrokePayload>(joined, STROKE_CHANNEL, (payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
-    ctx.options.onRemoteStroke(payload)
+    if (!peerMayDraw(ctx, peerId)) return
+    ctx.options.onRemoteStroke(payload, peerId)
   })
   p2pOnData<FillEvent>(joined, FILL_CHANNEL, (payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
-    ctx.options.onRemoteFill(payload)
+    if (!peerMayDraw(ctx, peerId)) return
+    ctx.options.onRemoteFill(payload, peerId)
   })
   p2pOnData<{ dataUrl: string }>(joined, CANVAS_RESTORE_CHANNEL, (payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
-    ctx.options.onRemoteRestore(payload.dataUrl)
+    if (!ownsCanvas(ctx, peerId)) return
+    ctx.options.onRemoteRestore(payload.dataUrl, peerId)
   })
   p2pOnData<{ ts: number }>(joined, CLEAR_CHANNEL, (_payload, peerId) => {
-    if (peerId !== ctx.store.round.drawerId) return
-    ctx.options.onRemoteClear()
+    if (!ownsCanvas(ctx, peerId)) return
+    ctx.options.onRemoteClear(peerId)
   })
 }
 
@@ -406,10 +496,8 @@ const bindRoundEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
   p2pOnData<ScorePayload>(joined, SCORE_CHANNEL, (payload) => {
     ctx.store.addScore(payload.guesserId, payload.points)
     ctx.store.addScore(payload.drawerId, payload.drawerPoints)
-    ctx.guessedPeers.value.add(payload.guesserId)
-    const guesserCount = Object.keys(ctx.store.players).length - 1
-    const allGuessed = ctx.guessedPeers.value.size >= guesserCount
-    if (allGuessed && ctx.isHost.value) ctx.endRound()
+    recordSolve(ctx, payload.guesserId, payload.drawerId)
+    if (isRoundComplete(ctx) && ctx.isHost.value) ctx.endRound()
   })
   p2pOnData<HintPayload>(joined, HINT_CHANNEL, (payload) => {
     if (!ctx.store.revealedHintIndices.includes(payload.index)) {
@@ -420,12 +508,12 @@ const bindRoundEvents = (ctx: PictionaryContext, joined: P2PSession): void => {
 }
 
 const broadcastFillForContext = (ctx: PictionaryContext, payload: FillEvent): void => {
-  if (!ctx.session.value || !ctx.isDrawer.value) return
+  if (!ctx.session.value || !ctx.canDraw.value) return
   p2pSendData(ctx.session.value, FILL_CHANNEL, payload)
 }
 
 const broadcastCanvasRestoreForContext = (ctx: PictionaryContext, dataUrl: string): void => {
-  if (!ctx.session.value || !ctx.isDrawer.value) return
+  if (!ctx.session.value || !(ctx.isDrawer.value || ctx.store.drawMode === 'everyone')) return
   p2pSendData(ctx.session.value, CANVAS_RESTORE_CHANNEL, { dataUrl })
 }
 
@@ -441,9 +529,19 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
   const guessedPeers = ref<Set<string>>(new Set())
   const isHost = computed(() => store.hostId === localPeerId.value && localPeerId.value !== '')
   const isDrawer = computed(() => store.round.drawerId === localPeerId.value)
+  const canDraw = computed(
+    () =>
+      mayDraw({
+        peerId: localPeerId.value,
+        drawerId: store.round.drawerId,
+        guessedPeerIds: guessedPeers.value,
+        guessersDraw: store.guessersDraw
+      }) || store.drawMode === 'everyone'
+  )
 
   const applyRound = (payload: PictionaryRoundPayload): void => {
-    store.round = { ...payload, choices: [] }
+    store.round = { ...payload, choices: [], words: payload.words ?? {} }
+    store.solves = {}
     store.phase = 'drawing'
     store.revealedHintIndices = []
     guessedPeers.value = new Set()
@@ -457,7 +555,8 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
       drawerId: payload.drawerId,
       word: null,
       endsAt: payload.endsAt,
-      choices: payload.choices
+      choices: payload.choices,
+      words: {}
     }
     store.phase = 'choosing'
   }
@@ -484,7 +583,8 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     )
     store.$patch({
       players: preserved,
-      round: { number: 0, drawerId: '', word: null, endsAt: null, choices: [] },
+      round: { number: 0, drawerId: '', word: null, endsAt: null, choices: [], words: {} },
+      solves: {},
       winnerId: null,
       intermissionEndsAt: null,
       revealedHintIndices: [],
@@ -507,6 +607,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     scoreCache,
     hintTimers,
     isDrawer,
+    canDraw,
     isHost,
     applyRound,
     applyRoundEnd,
@@ -518,7 +619,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
   const broadcastChat = (text: string): void => sendChat(ctx, text)
 
   const broadcastStroke = (payload: PictionaryStrokePayload): void => {
-    if (!session.value || !isDrawer.value) return
+    if (!session.value || !canDraw.value) return
     p2pSendData(session.value, STROKE_CHANNEL, payload)
   }
 
@@ -528,7 +629,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     broadcastCanvasRestoreForContext(ctx, dataUrl)
 
   const broadcastClear = (): void => {
-    if (!session.value || !isDrawer.value) return
+    if (!session.value || !(isDrawer.value || store.drawMode === 'everyone')) return
     p2pSendData(session.value, CLEAR_CHANNEL, { ts: Date.now() })
   }
 
@@ -543,6 +644,10 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
   const restartGame = (): void => {
     if (!isHost.value) return
     restartGameForContext(ctx)
+  }
+
+  const shareConfig = (): void => {
+    if (isHost.value && session.value) broadcastConfig(ctx, session.value)
   }
 
   const init = (): void => initSessionForContext(ctx, options.roomId)
@@ -568,6 +673,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     localPeerId,
     isHost,
     isDrawer,
+    canDraw,
     broadcastChat,
     broadcastStroke,
     broadcastFill,
@@ -578,6 +684,7 @@ export const usePictionarySession = (options: UsePictionarySessionOptions) => {
     endRound,
     updateProfile,
     restartGame,
+    shareConfig,
     init,
     reconnect,
     destroy
