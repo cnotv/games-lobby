@@ -208,7 +208,7 @@ onMounted(() => {
           </template>
         </LobbyUIWizardForm>
 
-        <LobbyUIRow label="Private" inline>
+        <LobbyUIRow label="Private">
           <LobbyUIPrivateToggle v-model="isPrivate" label="Private" />
         </LobbyUIRow>
 

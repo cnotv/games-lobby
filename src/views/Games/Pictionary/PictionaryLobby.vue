@@ -99,7 +99,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     label: 'Drawers',
     value: props.drawMode,
     options: [
-      { value: 'single', label: 'One per round' },
+      { value: 'single', label: 'One' },
       { value: 'everyone', label: 'Everyone' }
     ]
   },
@@ -111,8 +111,8 @@ const hostFields = computed((): LobbyConfigField[] => [
           label: 'Guesses',
           value: props.guessLimit,
           options: [
-            { value: 'one', label: 'Just one' },
-            { value: 'many', label: 'As many as you can' }
+            { value: 'one', label: 'One' },
+            { value: 'many', label: 'Many' }
           ]
         }
       ]
