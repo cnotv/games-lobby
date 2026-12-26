@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gameBackground } from '@/utils/gameBackground'
 import type { RhythmLiveSong } from './types'
 import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -17,8 +18,7 @@ import {
   randomPick,
   NAME_ADJECTIVES,
   NAME_ANIMALS,
-  PLAYER_COLORS,
-  buildRandomGradient
+  PLAYER_COLORS
 } from '@/utils/playerProfile'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
@@ -89,7 +89,7 @@ const playerName = ref(
   storedProfile?.name ?? `${randomPick(NAME_ADJECTIVES)}${randomPick(NAME_ANIMALS)}`
 )
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
-const backgroundStyle = { backgroundImage: buildRandomGradient() }
+const backgroundStyle = { backgroundImage: gameBackground('RhythmGame') }
 
 const { roomId, resolvedRoomId } = useRoomId()
 

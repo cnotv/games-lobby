@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gameBackground } from '@/utils/gameBackground'
 import '@/assets/styles/game-ui.scss'
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import * as THREE from 'three'
@@ -15,8 +16,7 @@ import {
   randomPick,
   NAME_ADJECTIVES,
   NAME_ANIMALS,
-  PLAYER_COLORS,
-  buildRandomGradient
+  PLAYER_COLORS
 } from '@/utils/playerProfile'
 import { TRACKS, MARBLE_OPTIONS, DEFAULT_MARBLE } from './config'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
@@ -37,7 +37,7 @@ const playerName = ref(
 )
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
 const playerMarble = ref(DEFAULT_MARBLE.id)
-const backgroundStyle = { backgroundImage: buildRandomGradient() }
+const backgroundStyle = { backgroundImage: gameBackground('MarbleMadness') }
 
 const { roomId, resolvedRoomId } = useRoomId()
 

@@ -43,6 +43,9 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
 - **One row per option**: every input, slider, toggle or number sits on the same row as its option
   name, at any screen width, with any labels underneath the input. `LobbyUIRow` never stacks the
   control under the name.
+- **Backgrounds**: every game view shares one dark, cold pastel blue from
+  `src/config/gameBackgrounds.ts`, drawn by `gameBackground` as a single linear gradient, lighter
+  at the top and darker at the bottom. No radial blobs, no random colours, no hue per game.
 - **Text sizing**: every string uses one of the `--lui-text-*` presets. Never a raw `rem`,
   `px` or `clamp()` font size. If none fits, add a new token to `lobby-ui.scss` and document
   it there.

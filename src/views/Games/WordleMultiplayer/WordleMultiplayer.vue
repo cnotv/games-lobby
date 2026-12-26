@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gameBackground } from '@/utils/gameBackground'
 import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { ref, computed, onUnmounted, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -7,7 +8,6 @@ import { useWordleMultiplayerStore } from '@/stores/wordleMultiplayer'
 import { useWordleMultiplayerSession } from './useWordleMultiplayerSession'
 import { INTERMISSION_MS } from './constants'
 import {
-  buildRandomGradient,
   randomPick,
   loadProfile,
   saveProfile,
@@ -53,7 +53,7 @@ const playerName = ref(
   storedProfile?.name ?? `${randomPick(NAME_ADJECTIVES)}${randomPick(NAME_ANIMALS)}`
 )
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
-const backgroundStyle = { backgroundImage: buildRandomGradient() }
+const backgroundStyle = { backgroundImage: gameBackground('WordleMultiplayer') }
 const { roomId, resolvedRoomId } = useRoomId()
 
 const session = useWordleMultiplayerSession({
