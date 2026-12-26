@@ -23,36 +23,47 @@ const emit = defineEmits<{
   capture: []
   cancelCalibration: []
   reset: []
+  restart: []
 }>()
 
 const calibrateReference = ref<InstanceType<typeof LobbyUIButton> | null>(null)
 const dialogReference = ref<HTMLElement | null>(null)
 const { focusedHint, inputSource } = useDialogFocusTrap(dialogReference)
 
-const STEP_PROMPTS: Record<Exclude<CalibrationStep, 'idle'>, string> = {
+const STEP_PROMPTS: Record<'level' | 'tilt', string> = {
   level: 'Hold the device the way you like to play, then set level.',
   tilt: 'Roll the ball to the top or the bottom edge as far as you will go, then set.'
 }
 
-const STEP_NUMBERS: Record<Exclude<CalibrationStep, 'idle'>, number> = {
+const STEP_NUMBERS: Record<'level' | 'tilt', number> = {
   level: 1,
   tilt: 2
 }
 
 const STEP_ICONS = { level: Smartphone, tilt: MoveVertical }
 
-const stepNumber = computed(() => (props.step === 'idle' ? 0 : STEP_NUMBERS[props.step]))
-const stepIcon = computed(() => (props.step === 'idle' ? null : STEP_ICONS[props.step]))
+const isMeasuring = computed(() => props.step === 'level' || props.step === 'tilt')
+const stepNumber = computed(() =>
+  isMeasuring.value ? STEP_NUMBERS[props.step as 'level' | 'tilt'] : 0
+)
+const stepIcon = computed(() =>
+  isMeasuring.value ? STEP_ICONS[props.step as 'level' | 'tilt'] : null
+)
 
 const ballStyle = computed(() => {
   const { x, y } = getPreviewBallOffset(props.liveTilt, MAX_TILT_DEGREES)
   return { left: `${50 + x * 42}%`, top: `${50 + y * 42}%` }
 })
 
-const isCalibrating = computed(() => props.step !== 'idle')
+const isCalibrating = computed(() => isMeasuring.value)
+const isReviewing = computed(() => props.step === 'review')
 
 const summary = computed(() => {
-  if (props.step !== 'idle') return STEP_PROMPTS[props.step]
+  if (props.step === 'review') return 'Calibrated. Start this round again, or keep playing?'
+  if (props.step === 'level' || props.step === 'tilt') return STEP_PROMPTS[props.step]
+  if (!props.isCalibrated && props.canCalibrate) {
+    return 'Calibrate before you play, so the tilt feels right for how you hold the phone.'
+  }
   return props.canCalibrate
     ? 'Calibrate to set level, then how far you tip. It counts the same every way.'
     : 'Calibration needs a tilt sensor, and none is reporting.'
@@ -97,8 +108,13 @@ useMenuNavigation(
         <span class="tm-options__ball" :style="ballStyle"></span>
       </div>
 
+      <div v-if="isReviewing" class="tm-options__actions tm-options__actions--column" data-lui-row>
+        <LobbyUIButton variant="cta" size="sm" @click="emit('restart')">Restart</LobbyUIButton>
+        <LobbyUIButton variant="ghost" size="sm" @click="emit('close')">Keep playing</LobbyUIButton>
+      </div>
+
       <div
-        v-if="isCalibrating"
+        v-else-if="isCalibrating"
         class="tm-options__actions tm-options__actions--column"
         data-lui-row
       >
@@ -123,11 +139,13 @@ useMenuNavigation(
         </LobbyUIButton>
       </div>
 
-      <div class="tm-options__actions" data-lui-row>
+      <div v-if="!isReviewing" class="tm-options__actions" data-lui-row>
         <GameSoundToggles />
       </div>
 
-      <LobbyUIButton variant="ghost" size="sm" @click="emit('close')">Done</LobbyUIButton>
+      <LobbyUIButton v-if="!isReviewing" variant="ghost" size="sm" @click="emit('close')">
+        {{ isCalibrated ? 'Done' : 'Skip' }}
+      </LobbyUIButton>
     </div>
     <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
   </div>

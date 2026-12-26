@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Settings } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { createTimelineManager } from '@webgamekit/animation'
@@ -330,6 +330,14 @@ const settleRound = (reachedGoal: boolean): void => {
 
 const CALIBRATION_ORDER: CalibrationStep[] = ['level', 'tilt']
 
+// A first sensor reading after the start tap is the earliest the game knows calibration is
+// possible, so that is when someone who never calibrated is asked to.
+const stopWatchingForFirstReading = watch([isTilting, hasStarted], ([isReceiving, isStarted]) => {
+  if (!isReceiving || !isStarted) return
+  stopWatchingForFirstReading()
+  if (!isCalibrated.value) isOptionsOpen.value = true
+})
+
 const handleStartCalibration = (): void => {
   capturedPoses.value = []
   calibrationStep.value = 'level'
@@ -358,7 +366,12 @@ const handleCapturePose = (): void => {
   const [level, extreme] = capturedPoses.value
   calibration.value = buildCalibration(level, extreme)
   saveCalibration(calibration.value)
-  calibrationStep.value = 'idle'
+  calibrationStep.value = 'review'
+}
+
+const handleRestartRound = (): void => {
+  closeOptions()
+  startNextRound()
 }
 
 const handleResetCalibration = (): void => {
@@ -705,6 +718,7 @@ onUnmounted(() => {
       @capture="handleCapturePose"
       @cancel-calibration="handleCancelCalibration"
       @reset="handleResetCalibration"
+      @restart="handleRestartRound"
       @close="closeOptions"
     />
 

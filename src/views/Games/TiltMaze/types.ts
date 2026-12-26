@@ -21,7 +21,8 @@ export interface TiltCalibration {
   reach: number
 }
 
-export type CalibrationStep = 'idle' | 'level' | 'tilt'
+/** `review` is the pause after the last pose, where the player decides about the running round. */
+export type CalibrationStep = 'idle' | 'level' | 'tilt' | 'review'
 
 export interface GravityVector {
   x: number
