@@ -15,6 +15,8 @@ const props = defineProps<{
   isCalibrated: boolean
   step: CalibrationStep
   liveTilt: ScreenTilt
+  stageColor: string
+  inkColor: string
 }>()
 
 const emit = defineEmits<{
@@ -84,7 +86,11 @@ useMenuNavigation(
 </script>
 
 <template>
-  <div class="tm-options__backdrop" @click.self="emit('close')">
+  <div
+    class="tm-options__backdrop"
+    :style="{ backgroundColor: stageColor, color: inkColor }"
+    @click.self="emit('close')"
+  >
     <div
       ref="dialogReference"
       class="tm-options lui-slide-in"
@@ -160,8 +166,18 @@ useMenuNavigation(
   align-items: center;
   justify-content: center;
   padding: var(--spacing-4);
-  background: rgb(0 0 0 / 70%);
-  backdrop-filter: blur(4px);
+  animation: tm-options-cover 0.5s ease-out both;
+}
+
+/* The iris the start screen and level change cover the board with, so options open the same way. */
+@keyframes tm-options-cover {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+
+  to {
+    clip-path: circle(120% at 50% 50%);
+  }
 }
 
 .tm-options {
@@ -177,7 +193,7 @@ useMenuNavigation(
   margin: 0;
   font-family: var(--lui-font);
   font-size: var(--lui-text-medium);
-  color: var(--lui-focus-color);
+  color: inherit;
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
 }

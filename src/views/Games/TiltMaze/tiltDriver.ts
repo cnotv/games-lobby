@@ -15,6 +15,8 @@ export interface TiltDriver {
   apply: (cameraHeight: number, ball: { userData: { body: RAPIER.RigidBody } }) => void
   /** Hold the board still, for a round that has already been decided. */
   park: (cameraHeight: number) => void
+  /** Stop the ball where it is and level the camera, for a round held open behind a dialog. */
+  pause: (cameraHeight: number, ball: { userData: { body: RAPIER.RigidBody } }) => void
 }
 
 /**
@@ -77,5 +79,13 @@ export const createTiltDriver = (options: {
     aimCamera(cameraHeight, getSettings().cameraLeanPerDegree)
   }
 
-  return { apply, park }
+  // Parking only removes gravity, so a ball already rolling would coast on behind the dialog.
+  const pause: TiltDriver['pause'] = (cameraHeight, ball) => {
+    setGravity(0, 0, 0)
+    ball.userData.body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    ball.userData.body.setAngvel({ x: 0, y: 0, z: 0 }, true)
+    aimCamera(cameraHeight, 0)
+  }
+
+  return { apply, park, pause }
 }

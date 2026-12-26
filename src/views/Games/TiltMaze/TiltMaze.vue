@@ -345,6 +345,9 @@ const handleStartCalibration = (): void => {
 
 const closeOptions = (): void => {
   isOptionsOpen.value = false
+  // The dialog covered the board with a solid stage, so closing it pulls the cover back the way
+  // starting a round does.
+  playStartWipe()
   calibrationStep.value = 'idle'
 }
 
@@ -552,7 +555,7 @@ onMounted(async () => {
         // into a trap.
         if (isOptionsOpen.value) {
           previewTilt.value = readTargetTilt()
-          driver.park(height)
+          driver.pause(height, built.board.ball)
           return
         }
 
@@ -714,6 +717,8 @@ onUnmounted(() => {
       :is-calibrated="isCalibrated"
       :step="calibrationStep"
       :live-tilt="previewTilt"
+      :stage-color="stageColor"
+      :ink-color="verdictInk"
       @calibrate="handleStartCalibration"
       @capture="handleCapturePose"
       @cancel-calibration="handleCancelCalibration"
