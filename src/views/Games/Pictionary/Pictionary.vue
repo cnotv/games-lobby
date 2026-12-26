@@ -322,6 +322,7 @@ onMounted(() => {
       :round-number="round.number"
       :total-rounds="totalRounds"
       :intermission-left="intermissionLeft"
+      :player-list="playerList"
       :word="round.word"
     />
 
