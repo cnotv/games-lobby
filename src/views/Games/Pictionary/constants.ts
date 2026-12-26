@@ -2,7 +2,6 @@ export {
   PLAYER_COLORS,
   NAME_ADJECTIVES,
   NAME_ANIMALS,
-  buildRandomGradient,
   randomPick,
   loadProfile,
   saveProfile

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gameBackground } from '@/utils/gameBackground'
 import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { onMounted, onUnmounted, ref, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -13,8 +14,7 @@ import {
   randomPick,
   NAME_ADJECTIVES,
   NAME_ANIMALS,
-  PLAYER_COLORS,
-  buildRandomGradient
+  PLAYER_COLORS
 } from '@/utils/playerProfile'
 import '@/assets/styles/lobby-ui.scss'
 import GameHeader from '@/components/GameHeader.vue'
@@ -39,7 +39,7 @@ const playerName = ref(
   storedProfile?.name ?? `${randomPick(NAME_ADJECTIVES)}${randomPick(NAME_ANIMALS)}`
 )
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
-const backgroundStyle = { backgroundImage: buildRandomGradient() }
+const backgroundStyle = { backgroundImage: gameBackground('Minigolf') }
 
 const { roomId, resolvedRoomId } = useRoomId()
 

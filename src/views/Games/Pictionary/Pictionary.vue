@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gameBackground } from '@/utils/gameBackground'
 import { createRoomId, useRoomId } from '@/composables/useRoomId'
 import { ref, computed, watch, onUnmounted, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -8,7 +9,6 @@ import type { StrokeEvent, FillEvent } from '@webgamekit/canvas-editor'
 import { usePictionarySession } from './usePictionarySession'
 import { usePictionaryTimer } from './usePictionaryTimer'
 import {
-  buildRandomGradient,
   randomPick,
   loadProfile,
   saveProfile,
@@ -59,7 +59,7 @@ const playerName = ref(
   storedProfile?.name ?? `${randomPick(NAME_ADJECTIVES)}${randomPick(NAME_ANIMALS)}`
 )
 const playerColor = ref(storedProfile?.color ?? randomPick(PLAYER_COLORS))
-const backgroundStyle = { backgroundImage: buildRandomGradient() }
+const backgroundStyle = { backgroundImage: gameBackground('Pictionary') }
 const drawingReference = ref<InstanceType<typeof PictionaryDrawing> | null>(null)
 const everyoneReference = ref<InstanceType<typeof PictionaryEveryone> | null>(null)
 
