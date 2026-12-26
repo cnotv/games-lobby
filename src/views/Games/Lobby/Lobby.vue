@@ -98,8 +98,25 @@ provide('setRoomHidden', (hidden: boolean) => {
   }
 })
 // Kept in the query so a link can open the lobby straight onto the lab games.
-const showLab = computed(() => route.query.experimental !== undefined)
+const LAB_STORAGE_KEY = 'lobby-show-lab'
+const readStoredLab = (): boolean => {
+  try {
+    return window.localStorage.getItem(LAB_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+// The query wins so a shared link still opens the lab; otherwise the last choice holds, which
+// is what keeps the switch where it was after a game or a reload.
+const storedLab = ref(readStoredLab())
+const showLab = computed(() => route.query.experimental !== undefined || storedLab.value)
 const setShowLab = (enabled: boolean): void => {
+  storedLab.value = enabled
+  try {
+    window.localStorage.setItem(LAB_STORAGE_KEY, enabled ? '1' : '0')
+  } catch {
+    // Private mode: the choice then lasts only until the page closes.
+  }
   const query = Object.fromEntries(
     Object.entries(route.query).filter(([key]) => key !== 'experimental')
   )

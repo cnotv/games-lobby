@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import type { CoordinateTuple } from '@webgamekit/animation'
 import {
+  applyCalibration,
+  getPreviewBallOffset,
   applyTiltInversion,
   findNearestHole,
   getActiveLean,
@@ -22,6 +24,7 @@ import {
 } from './config'
 import { getLevelConfig, getNextLevel } from './levels'
 import { isNewBest, loadBestLevel } from './record'
+import { buildCalibration } from './calibration'
 import { getSecureUrl, getSensorGuidance, getSensorPlatform } from './sensorGuidance'
 import type { MazeHole, SensorPlatform, SensorState } from './types'
 
@@ -595,5 +598,61 @@ describe('lean by input device', () => {
 
     expect(sensorHasHeadroom).toBe(sensorLeans)
     expect(keysHaveHeadroom).toBe(keysLean)
+  })
+})
+
+describe('applyCalibration', () => {
+  const calibration = { level: { tiltX: 12, tiltZ: -5 }, reach: 19 }
+
+  it('reads the calibrated pose as level', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: -5 }, calibration, 38)).toEqual({
+      tiltX: 0,
+      tiltZ: 0
+    })
+  })
+
+  it('reads the furthest the player will tip as a full lean, either way up', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: 14 }, calibration, 38).tiltZ).toBe(38)
+    expect(applyCalibration({ tiltX: 12, tiltZ: -24 }, calibration, 38).tiltZ).toBe(-38)
+  })
+
+  it('stretches left and right by the same amount as top and bottom', () => {
+    expect(applyCalibration({ tiltX: 21.5, tiltZ: -5 }, calibration, 38).tiltX).toBe(19)
+    expect(applyCalibration({ tiltX: 12, tiltZ: 4.5 }, calibration, 38).tiltZ).toBe(19)
+  })
+
+  it('never reads past a full lean', () => {
+    const lean = applyCalibration({ tiltX: 120, tiltZ: 90 }, calibration, 38)
+    expect(lean).toEqual({ tiltX: 38, tiltZ: 38 })
+  })
+
+  it('leaves the lean unscaled when it was not calibrated', () => {
+    const levelOnly = { level: { tiltX: 0, tiltZ: 0 }, reach: 0 }
+    expect(applyCalibration({ tiltX: 3, tiltZ: 7 }, levelOnly, 38)).toEqual({ tiltX: 3, tiltZ: 7 })
+  })
+})
+
+describe('buildCalibration', () => {
+  it('takes the reach from the top or the bottom, whichever the player tipped to', () => {
+    const level = { tiltX: 0, tiltZ: 4 }
+    expect(buildCalibration(level, { tiltX: 0, tiltZ: -6 })).toEqual({ level, reach: 10 })
+    expect(buildCalibration(level, { tiltX: 0, tiltZ: 14 })).toEqual({ level, reach: 10 })
+  })
+})
+
+describe('getPreviewBallOffset', () => {
+  it('rests in the middle of the box when level', () => {
+    expect(getPreviewBallOffset({ tiltX: 0, tiltZ: 0 }, 38)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('reaches an edge at a full lean and goes no further', () => {
+    expect(getPreviewBallOffset({ tiltX: 38, tiltZ: -19 }, 38)).toEqual({ x: 1, y: -0.5 })
+    expect(getPreviewBallOffset({ tiltX: 90, tiltZ: -90 }, 38)).toEqual({ x: 1, y: -1 })
+  })
+
+  it('follows a calibrated small tilt to the far edge', () => {
+    const calibration = { level: { tiltX: 0, tiltZ: 10 }, reach: 8 }
+    const lean = applyCalibration({ tiltX: 0, tiltZ: 18 }, calibration, 38)
+    expect(getPreviewBallOffset(lean, 38).y).toBe(1)
   })
 })

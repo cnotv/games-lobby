@@ -2,6 +2,84 @@ import type { GameAudioId, MusicTrack, SfxDefinition } from '@/types/gameAudio'
 
 // Written by ear: tones are (wave, start Hz, end Hz, seconds, volume, optional delay).
 export const GAME_SFX: Partial<Record<GameAudioId, Record<string, SfxDefinition>>> = {
+  tiltMaze: {
+    start: [
+      {
+        waveType: 'triangle',
+        startFrequency: 330,
+        endFrequency: 440,
+        durationSeconds: 0.14,
+        volume: 0.16
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 494,
+        endFrequency: 587,
+        durationSeconds: 0.16,
+        volume: 0.16,
+        delaySeconds: 0.1
+      }
+    ],
+    win: [
+      {
+        waveType: 'triangle',
+        startFrequency: 523,
+        endFrequency: 523,
+        durationSeconds: 0.18,
+        volume: 0.2
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 659,
+        endFrequency: 659,
+        durationSeconds: 0.18,
+        volume: 0.2,
+        delaySeconds: 0.09
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 784,
+        endFrequency: 784,
+        durationSeconds: 0.18,
+        volume: 0.2,
+        delaySeconds: 0.18
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 1047,
+        endFrequency: 1047,
+        durationSeconds: 0.3,
+        volume: 0.2,
+        delaySeconds: 0.27
+      }
+    ],
+    trap: [
+      {
+        waveType: 'sine',
+        startFrequency: 440,
+        endFrequency: 110,
+        durationSeconds: 0.45,
+        volume: 0.22
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 220,
+        endFrequency: 70,
+        durationSeconds: 0.4,
+        volume: 0.14,
+        delaySeconds: 0.08
+      }
+    ],
+    calibrate: [
+      {
+        waveType: 'square',
+        startFrequency: 660,
+        endFrequency: 880,
+        durationSeconds: 0.08,
+        volume: 0.1
+      }
+    ]
+  },
   pictionary: {
     start: [
       {

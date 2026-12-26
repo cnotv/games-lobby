@@ -13,6 +13,7 @@ export type GameAudioId =
   | 'marbles'
   | 'marbleBuilder'
   | 'wordRunner'
+  | 'tiltMaze'
 
 /** One synthesized effect: a tone swept from one pitch to another, optionally layered. */
 export type SfxTone = {

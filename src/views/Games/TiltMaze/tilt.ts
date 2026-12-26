@@ -1,6 +1,6 @@
 import type { CoordinateTuple } from '@webgamekit/animation'
-import type { GravityVector, MazeHole, ScreenTilt } from './types'
-import { DEGREES_TO_RADIANS } from './config'
+import type { GravityVector, MazeHole, ScreenTilt, TiltCalibration } from './types'
+import { DEGREES_TO_RADIANS, MINIMUM_CALIBRATION_REACH } from './config'
 
 /**
  * Flip both axes, for players whose device reports the opposite sense to the specification.
@@ -13,6 +13,47 @@ import { DEGREES_TO_RADIANS } from './config'
  */
 export const applyTiltInversion = (tilt: ScreenTilt, inverted: boolean): ScreenTilt =>
   inverted ? { tiltX: -tilt.tiltX, tiltZ: -tilt.tiltZ } : tilt
+
+/**
+ * Treat the calibrated pose as level, and stretch the lean on both axes so the furthest the
+ * player will tip reads as a full lean.
+ *
+ * The same stretch applies in every direction: the player measured one edge, and a board that
+ * responded differently left and right than top and bottom would be unplayable.
+ * @param tilt The lean read from the sensor
+ * @param calibration What the player calibrated
+ * @param fullLeanDegrees The lean a fully tipped board should read as
+ * @returns The lean relative to the calibrated pose
+ */
+export const applyCalibration = (
+  tilt: ScreenTilt,
+  calibration: TiltCalibration,
+  fullLeanDegrees: number
+): ScreenTilt => {
+  const stretch =
+    calibration.reach >= MINIMUM_CALIBRATION_REACH ? fullLeanDegrees / calibration.reach : 1
+  const clamp = (value: number): number =>
+    Math.max(-fullLeanDegrees, Math.min(fullLeanDegrees, value))
+  return {
+    tiltX: clamp((tilt.tiltX - calibration.level.tiltX) * stretch),
+    tiltZ: clamp((tilt.tiltZ - calibration.level.tiltZ) * stretch)
+  }
+}
+
+/**
+ * Where a ball sits in a flat, edge-only box for a given lean, so a player can try a calibration
+ * before going back to the maze.
+ * @param tilt The lean to show
+ * @param fullLeanDegrees The lean that sends the ball to the edge
+ * @returns Offset from the centre on each axis, from -1 at one edge to 1 at the other
+ */
+export const getPreviewBallOffset = (
+  tilt: ScreenTilt,
+  fullLeanDegrees: number
+): { x: number; y: number } => {
+  const clamp = (value: number): number => Math.max(-1, Math.min(1, value))
+  return { x: clamp(tilt.tiltX / fullLeanDegrees), y: clamp(tilt.tiltZ / fullLeanDegrees) }
+}
 
 /**
  * Convert a screen-space tilt into the gravity vector of a board leaning by those angles.
