@@ -30,7 +30,9 @@ defineProps<{
 .lui-row {
   display: grid;
   grid-template-columns: minmax(var(--lui-label-column), auto) 1fr;
-  align-items: center;
+
+  /* Top aligned so labels drawn under a slider's track push the next row down, not the name. */
+  align-items: start;
   gap: var(--spacing-3);
   width: 100%;
 }
@@ -39,6 +41,7 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);
+  min-height: 1.5rem;
   font-family: var(--lui-font);
   font-weight: 900;
   font-size: var(--lui-text-small);
@@ -58,7 +61,7 @@ defineProps<{
 
 .lui-row__control {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   gap: var(--spacing-2);
   flex-wrap: wrap;

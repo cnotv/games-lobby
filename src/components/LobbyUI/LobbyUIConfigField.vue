@@ -124,6 +124,7 @@ const showArrows = computed(() => canGoPrevious.value || canGoNext.value)
 
 .lui-field__control--number {
   width: 4rem;
+  padding-block: 0;
 }
 
 .lui-field__control:focus,
