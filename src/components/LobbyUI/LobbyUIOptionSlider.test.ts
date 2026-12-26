@@ -32,6 +32,23 @@ describe('LobbyUIOptionSlider', () => {
     expect(wrapper.get('input').attributes('aria-valuetext')).toBe('Label 1')
   })
 
+  it('sizes itself to the longest label and the number of steps', () => {
+    const wrapper = mountSlider(3)
+
+    const style = wrapper.get('.lui-option-slider').attributes('style')
+    expect(style).toContain('--lui-option-chars: 7')
+    expect(style).toContain('--lui-option-count: 3')
+  })
+
+  it('draws the labels after the track, so they sit below it', () => {
+    const face = mountSlider(3).get('.lui-option-slider__face').element
+    const [track, labels] = [
+      face.querySelector('.lui-option-slider__rail'),
+      face.querySelector('.lui-option-slider__labels')
+    ]
+    expect(track?.compareDocumentPosition(labels as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('reports the option the slider moves to', async () => {
     const wrapper = mountSlider(3)
 

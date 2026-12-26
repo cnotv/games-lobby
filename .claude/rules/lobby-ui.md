@@ -37,6 +37,12 @@ hand-drawn tokens (`--lui-radius-sketch*`); dividers use the `--lui-squiggle*` i
   values it also gets an icon button listing all of them in `LobbyUIOptionDialog`; `showAll` forces
   that on or off. On its slider, either X button (PlayStation cross, Xbox X) or Enter opens it too.
 
+- **Sliders fit their labels**: a `LobbyUIOptionSlider` is as wide as its longest label plus a gap
+  for each step, never the full row. Its labels sit below the track, and the track ends flush
+  with the knob at the first and last stop, never poking past it.
+- **One row per option**: every input, slider, toggle or number sits on the same row as its option
+  name, at any screen width, with any labels underneath the input. `LobbyUIRow` never stacks the
+  control under the name.
 - **Text sizing**: every string uses one of the `--lui-text-*` presets. Never a raw `rem`,
   `px` or `clamp()` font size. If none fits, add a new token to `lobby-ui.scss` and document
   it there.

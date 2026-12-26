@@ -42,19 +42,23 @@ const handleInput = (event: Event): void => {
   appearance: none;
 }
 
-/* The bar is a single rounded white stroke, with nothing to fill. */
+/* The bar runs from the middle of the first stop to the middle of the last, drawn as a white
+   stroke over its black shadow inside a track that is still as wide as the input, so the knob
+   reaches both edges and the bar never pokes out past it. */
 .lui-slider::-webkit-slider-runnable-track {
   height: var(--lui-slider-stroke);
-  border-radius: var(--lui-slider-stroke);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  background:
+    linear-gradient(var(--lui-stroke), var(--lui-stroke)) 0.75rem 0 / calc(100% - 1.5rem) 100%
+      no-repeat,
+    linear-gradient(#000, #000) calc(0.75rem + 3px) 3px / calc(100% - 1.5rem) 100% no-repeat;
 }
 
 .lui-slider::-moz-range-track {
   height: var(--lui-slider-stroke);
-  border-radius: var(--lui-slider-stroke);
-  box-shadow: var(--lui-border-shadow);
-  background: var(--lui-stroke);
+  background:
+    linear-gradient(var(--lui-stroke), var(--lui-stroke)) 0.75rem 0 / calc(100% - 1.5rem) 100%
+      no-repeat,
+    linear-gradient(#000, #000) calc(0.75rem + 3px) 3px / calc(100% - 1.5rem) 100% no-repeat;
 }
 
 .lui-slider::-webkit-slider-thumb {

@@ -34,6 +34,9 @@ const selectedIndex = computed(() =>
     props.options.findIndex((option) => option.value === props.modelValue)
   )
 )
+const longestLabelLength = computed(() =>
+  Math.max(1, ...props.options.map((option) => option.label.length))
+)
 const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?? '')
 // A lone option has no steps to stand between, so it reads as text.
 const isStepped = computed(
@@ -80,6 +83,10 @@ const pick = (index: number): void => {
   <div
     class="lui-option-slider"
     :class="[`lui-option-slider--${size}`, { 'lui-option-slider--stepped': isStepped }]"
+    :style="{
+      '--lui-option-chars': longestLabelLength,
+      '--lui-option-count': options.length
+    }"
     v-on="{ [RANGE_SELECT_EVENT]: openList }"
   >
     <button
@@ -95,18 +102,7 @@ const pick = (index: number): void => {
     </button>
 
     <div class="lui-option-slider__face">
-      <span v-if="isStepped" class="lui-option-slider__labels" aria-hidden="true">
-        <span
-          v-for="(option, index) in options"
-          :key="option.value"
-          class="lui-option-slider__label"
-          :class="{ 'lui-option-slider__label--picked': index === selectedIndex }"
-          :style="{ left: stepPosition(index) }"
-        >
-          {{ option.label }}
-        </span>
-      </span>
-      <span v-else class="lui-option-slider__window">
+      <span v-if="!isStepped" class="lui-option-slider__window">
         <Transition :name="`lui-option-slider-${slideDirection}`">
           <span :key="selectedIndex" class="lui-option-slider__value">{{ selectedLabel }}</span>
         </Transition>
@@ -134,6 +130,17 @@ const pick = (index: number): void => {
           />
         </template>
       </div>
+      <span v-if="isStepped" class="lui-option-slider__labels" aria-hidden="true">
+        <span
+          v-for="(option, index) in options"
+          :key="option.value"
+          class="lui-option-slider__label"
+          :class="{ 'lui-option-slider__label--picked': index === selectedIndex }"
+          :style="{ left: stepPosition(index) }"
+        >
+          {{ option.label }}
+        </span>
+      </span>
     </div>
 
     <button
@@ -174,7 +181,7 @@ const pick = (index: number): void => {
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
-  width: min(21rem, 80vw);
+  width: fit-content;
   min-width: 0;
   max-width: 100%;
   color: var(--lui-text-color);
@@ -191,24 +198,43 @@ const pick = (index: number): void => {
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+
+  /* The longest label plus a gap for each step, so neighbouring labels never touch. */
+  width: calc(
+    var(--lui-option-count) * (max(var(--lui-option-chars) * 1.1ch, 1.5rem) + var(--spacing-2))
+  );
+  max-width: 100%;
+  font-size: var(--lui-text-micro);
+}
+
+.lui-option-slider:not(.lui-option-slider--stepped) .lui-option-slider__face {
+  width: calc(var(--lui-option-chars) * 1.1ch + var(--spacing-4));
+  font-size: inherit;
 }
 
 .lui-option-slider__face:focus-within .lui-option-slider__value,
-.lui-option-slider__face:focus-within .lui-option-slider__label--picked {
+.lui-option-slider__face:focus-within .lui-option-slider__label:first-child {
+  transform: translateX(-0.75rem);
+}
+
+.lui-option-slider__label:last-child {
+  transform: translateX(calc(-100% + 0.75rem));
+}
+
+.lui-option-slider__label--picked {
   color: var(--lui-focus-color);
 }
 
 .lui-option-slider__labels {
   position: relative;
   height: 1.6em;
-  font-size: var(--lui-text-micro);
 }
 
 .lui-option-slider__label {
   position: absolute;
-  bottom: 0;
+  top: 0.2em;
   white-space: nowrap;
   text-shadow: var(--lui-text-shadow);
   transform: translateX(-50%);

@@ -3,15 +3,13 @@ import { Music } from 'lucide-vue-next'
 
 defineProps<{
   label?: string
-  /** Keeps the label and a short control side by side on a narrow screen instead of stacking. */
-  inline?: boolean
   /** Blinks a note beside the label. */
   busy?: boolean
 }>()
 </script>
 
 <template>
-  <div class="lui-row" :class="{ 'lui-row--inline': inline }" data-lui-row>
+  <div class="lui-row" data-lui-row>
     <slot name="label">
       <span v-if="label" class="lui-row__label">
         {{ label }}
@@ -68,17 +66,6 @@ defineProps<{
 @keyframes lui-row-blink {
   50% {
     opacity: 1;
-  }
-}
-
-@media (width <= 480px) {
-  .lui-row:not(.lui-row--inline) {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-1);
-  }
-
-  .lui-row:not(.lui-row--inline) .lui-row__control {
-    justify-content: flex-start;
   }
 }
 </style>
