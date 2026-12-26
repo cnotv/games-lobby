@@ -19,6 +19,7 @@ const emit = defineEmits<{
     v-for="field in configFields"
     :key="field.key"
     :label="field.label"
+    :icon="field.icon"
     :busy="field.type === 'select' && field.isLoading"
   >
     <LobbyUIConfigField :field="field" @change="(key, value) => emit('configChange', key, value)" />

@@ -1,11 +1,14 @@
-import type { Ref } from 'vue'
+import type { Component, Ref } from 'vue'
 import type { MatchRequest } from '@webgamekit/multiplayer-p2p'
 
 export type LobbyConfigValue = string | number | boolean
 
 export type LobbyConfigSelectOption = { value: string | number; label: string }
 
-export type LobbyConfigField = {} & (
+export type LobbyConfigField = {
+  /** Drawn before the label, so a row can be told apart at a glance. */
+  icon?: Component
+} & (
   | {
       type: 'select'
       key: string

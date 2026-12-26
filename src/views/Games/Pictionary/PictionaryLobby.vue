@@ -1,5 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import {
+  Gauge,
+  Lightbulb,
+  Pencil,
+  Repeat,
+  Timer,
+  Trophy,
+  Type,
+  MessageCircle
+} from 'lucide-vue-next'
 import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyConfigField } from '@/types/lobbyWizard'
@@ -57,6 +67,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'select',
     key: 'difficulty',
     label: 'Difficulty',
+    icon: Gauge,
     value: props.difficulty,
     options: [
       { value: 'easy', label: 'Easy' },
@@ -68,6 +79,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'number',
     key: 'totalRounds',
     label: 'Rounds',
+    icon: Repeat,
     value: props.totalRounds,
     min: 1,
     max: 20
@@ -76,6 +88,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'select',
     key: 'roundDuration',
     label: 'Round time',
+    icon: Timer,
     value: props.roundDuration,
     options: ROUND_DURATION_OPTIONS.map((s) => ({ value: s, label: `${s}s` }))
   },
@@ -83,6 +96,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'select',
     key: 'wordCount',
     label: 'Words',
+    icon: Type,
     value: props.wordCount,
     options: WORD_COUNT_OPTIONS.map((n) => ({ value: n, label: String(n) }))
   },
@@ -90,6 +104,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'select',
     key: 'hintCount',
     label: 'Hints',
+    icon: Lightbulb,
     value: props.hintCount,
     options: HINT_COUNT_OPTIONS.map((n) => ({ value: n, label: String(n) }))
   },
@@ -97,6 +112,7 @@ const hostFields = computed((): LobbyConfigField[] => [
     type: 'select',
     key: 'drawMode',
     label: 'Drawers',
+    icon: Pencil,
     value: props.drawMode,
     options: [
       { value: 'single', label: 'One' },
@@ -109,6 +125,7 @@ const hostFields = computed((): LobbyConfigField[] => [
           type: 'select' as const,
           key: 'guessLimit',
           label: 'Guesses',
+          icon: MessageCircle,
           value: props.guessLimit,
           options: [
             { value: 'one', label: 'One' },
@@ -121,6 +138,7 @@ const hostFields = computed((): LobbyConfigField[] => [
           type: 'checkbox' as const,
           key: 'guessersDraw',
           label: 'Winners draw',
+          icon: Trophy,
           value: props.guessersDraw
         }
       ])

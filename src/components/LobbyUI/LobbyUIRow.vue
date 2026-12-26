@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { Music } from 'lucide-vue-next'
 
 defineProps<{
   label?: string
+  /** Drawn before the label. */
+  icon?: Component
   /** Blinks a note beside the label. */
   busy?: boolean
 }>()
@@ -12,6 +15,7 @@ defineProps<{
   <div class="lui-row" data-lui-row>
     <slot name="label">
       <span v-if="label" class="lui-row__label">
+        <component :is="icon" v-if="icon" class="lui-row__icon" aria-hidden="true" />
         {{ label }}
         <Music v-if="busy" class="lui-row__loader" aria-hidden="true" />
       </span>
@@ -32,6 +36,9 @@ defineProps<{
 }
 
 .lui-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
   font-family: var(--lui-font);
   font-weight: 900;
   font-size: var(--lui-text-small);
@@ -40,6 +47,13 @@ defineProps<{
   text-transform: uppercase;
   letter-spacing: 0.05em;
   text-align: left;
+}
+
+.lui-row__icon {
+  flex-shrink: 0;
+  width: 1.4em;
+  height: 1.4em;
+  filter: var(--lui-icon-shadow);
 }
 
 .lui-row__control {
