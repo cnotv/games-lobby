@@ -53,7 +53,7 @@ useMenuNavigation(
         }}
       </p>
 
-      <div class="tm-options__actions" data-lui-row>
+      <div class="tm-options__actions tm-options__actions--column" data-lui-row>
         <LobbyUIButton
           ref="calibrateReference"
           variant="cta"
@@ -70,8 +70,9 @@ useMenuNavigation(
 
       <div class="tm-options__actions" data-lui-row>
         <GameSoundToggles />
-        <LobbyUIButton variant="ghost" size="sm" @click="emit('close')">Done</LobbyUIButton>
       </div>
+
+      <LobbyUIButton variant="ghost" size="sm" @click="emit('close')">Done</LobbyUIButton>
     </div>
     <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
   </div>
@@ -114,6 +115,10 @@ useMenuNavigation(
   font-size: var(--lui-text-small);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
+}
+
+.tm-options__actions--column {
+  flex-direction: column;
 }
 
 .tm-options__actions {
