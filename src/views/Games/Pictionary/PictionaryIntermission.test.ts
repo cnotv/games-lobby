@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it } from 'vitest'
 import PictionaryIntermission from './PictionaryIntermission.vue'
 
 const players = [
@@ -13,12 +14,20 @@ const mountIntermission = (playerList = players) =>
   })
 
 describe('PictionaryIntermission', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
   it('recaps every score in the order given', () => {
     const wrapper = mountIntermission()
     const names = wrapper.findAll('.pictionary-intermission__name').map((name) => name.text())
     const points = wrapper.findAll('.pictionary-intermission__points').map((score) => score.text())
     expect(names).toEqual(['Swift Koala', 'Bold Cat'])
     expect(points).toEqual(['262', '140'])
+  })
+
+  it('shows an avatar for each player and no skip icon', () => {
+    const wrapper = mountIntermission()
+    expect(wrapper.findAll('.pictionary-intermission__avatar')).toHaveLength(2)
+    expect(wrapper.find('.lui-inline-icon').exists()).toBe(false)
   })
 
   it('shows no recap when nobody has joined', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SkipForward } from 'lucide-vue-next'
+import { PlayerAvatar } from '@/components/Avatar'
 import type { PictionaryPlayer } from '@/stores/pictionary'
 import '@/assets/styles/lobby-ui.scss'
 
@@ -15,7 +15,6 @@ defineProps<{
 <template>
   <section class="pictionary-intermission">
     <p class="pictionary-intermission__title">
-      <SkipForward class="lui-inline-icon" aria-hidden="true" />
       Round {{ Math.min(roundNumber + 1, totalRounds) }} of {{ totalRounds }} starting...
     </p>
     <div class="pictionary-intermission__timer">{{ intermissionLeft }}</div>
@@ -24,7 +23,11 @@ defineProps<{
     </p>
     <ol v-if="playerList.length > 0" class="pictionary-intermission__scores">
       <li v-for="player in playerList" :key="player.id" class="pictionary-intermission__score">
-        <span class="pictionary-intermission__dot" :style="{ background: player.color }" />
+        <PlayerAvatar
+          class="pictionary-intermission__avatar"
+          :player-id="player.id"
+          :color="player.color"
+        />
         <span class="pictionary-intermission__name">{{ player.name }}</span>
         <span class="pictionary-intermission__points">{{ player.score }}</span>
       </li>
@@ -37,7 +40,7 @@ defineProps<{
   grid-area: main;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
+  gap: var(--spacing-5);
   align-items: center;
   justify-content: center;
   min-width: 0;
@@ -74,17 +77,17 @@ defineProps<{
 .pictionary-intermission__scores {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-1);
-  margin: var(--spacing-3) 0 0;
+  gap: var(--spacing-3);
+  margin: var(--spacing-4) 0 0;
   padding: 0;
   list-style: none;
-  min-width: min(20rem, 100%);
+  min-width: min(22rem, 100%);
   max-width: 100%;
 }
 
 .pictionary-intermission__score {
   display: flex;
-  gap: var(--spacing-2);
+  gap: var(--spacing-3);
   align-items: center;
   font-size: var(--lui-text-small);
   font-family: var(--lui-font);
@@ -92,11 +95,10 @@ defineProps<{
   text-shadow: var(--lui-text-shadow);
 }
 
-.pictionary-intermission__dot {
+.pictionary-intermission__avatar {
   flex: none;
-  width: 0.9em;
-  height: 0.9em;
-  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .pictionary-intermission__name {
