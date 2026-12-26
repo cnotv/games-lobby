@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Check, Pencil } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
 import { PlayerAvatar } from '@/components/Avatar'
@@ -17,7 +18,7 @@ export type MultiplayerPlayer = {
   detail?: string
 }
 
-defineProps<{
+const props = defineProps<{
   players: MultiplayerPlayer[]
   localPeerId: string
   messages: ChatMessage[]
@@ -25,11 +26,18 @@ defineProps<{
   chatDisabled?: boolean
   /** Players in one wrapping row over a short chat, for a game that needs the room. */
   compact?: boolean
+  hideScores?: boolean
+  /** Leaves the local player out of the list, for a round where they need not read their own name. */
+  hideLocalPlayer?: boolean
 }>()
 
 const emit = defineEmits<{
   send: [text: string]
 }>()
+
+const listedPlayers = computed(() =>
+  props.hideLocalPlayer ? props.players.filter(({ id }) => id !== props.localPeerId) : props.players
+)
 </script>
 
 <template>
@@ -37,7 +45,7 @@ const emit = defineEmits<{
     <div class="multiplayer-sidebar__players">
       <ul class="multiplayer-sidebar__player-list">
         <li
-          v-for="player in players"
+          v-for="player in listedPlayers"
           :key="player.id"
           class="multiplayer-sidebar__player"
           :class="{
@@ -64,7 +72,9 @@ const emit = defineEmits<{
             role="img"
             aria-label="Solved"
           />
-          <span class="multiplayer-sidebar__player-score">{{ player.score }}</span>
+          <span v-if="!hideScores" class="multiplayer-sidebar__player-score">{{
+            player.score
+          }}</span>
         </li>
       </ul>
     </div>
