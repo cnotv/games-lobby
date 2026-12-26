@@ -108,6 +108,9 @@ export const LEVEL_VERDICT_DURATION_SECONDS = 0.55
 export const SILENT_SENSOR_TIMEOUT_MS = 2500
 
 export const MAX_TILT_DEGREES = 38
+
+/** A reach smaller than this is a mis-tap rather than a range, and would stretch a wobble to a full lean. */
+export const MINIMUM_CALIBRATION_REACH = 4
 export const GRAVITY_STRENGTH = 72
 /**
  * Per-frame lerp factor smoothing raw sensor noise out of the gravity vector. Higher reaches

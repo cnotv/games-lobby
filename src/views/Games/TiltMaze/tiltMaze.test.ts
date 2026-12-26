@@ -23,6 +23,7 @@ import {
 } from './config'
 import { getLevelConfig, getNextLevel } from './levels'
 import { isNewBest, loadBestLevel } from './record'
+import { buildCalibration } from './calibration'
 import { getSecureUrl, getSensorGuidance, getSensorPlatform } from './sensorGuidance'
 import type { MazeHole, SensorPlatform, SensorState } from './types'
 
@@ -600,17 +601,44 @@ describe('lean by input device', () => {
 })
 
 describe('applyCalibration', () => {
+  const calibration = {
+    level: { tiltX: 12, tiltZ: -5 },
+    reachForward: 10,
+    reachBack: 19
+  }
+
   it('reads the calibrated pose as level', () => {
-    expect(applyCalibration({ tiltX: 12, tiltZ: -5 }, { tiltX: 12, tiltZ: -5 })).toEqual({
+    expect(applyCalibration({ tiltX: 12, tiltZ: -5 }, calibration, 38)).toEqual({
       tiltX: 0,
       tiltZ: 0
     })
   })
 
-  it('measures lean from the calibrated pose', () => {
-    expect(applyCalibration({ tiltX: 20, tiltZ: 3 }, { tiltX: 12, tiltZ: -5 })).toEqual({
-      tiltX: 8,
-      tiltZ: 8
-    })
+  it('reads the furthest forward the player will go as a full lean', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: -15 }, calibration, 38).tiltZ).toBe(-38)
+  })
+
+  it('stretches each side by its own reach', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: 14 }, calibration, 38).tiltZ).toBe(38)
+    expect(applyCalibration({ tiltX: 12, tiltZ: -10 }, calibration, 38).tiltZ).toBe(-19)
+  })
+
+  it('never reads past a full lean', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: 90 }, calibration, 38).tiltZ).toBe(38)
+  })
+
+  it('leaves a side unscaled when it was not calibrated', () => {
+    const levelOnly = { level: { tiltX: 0, tiltZ: 0 }, reachForward: 0, reachBack: 0 }
+    expect(applyCalibration({ tiltX: 3, tiltZ: 7 }, levelOnly, 38)).toEqual({ tiltX: 3, tiltZ: 7 })
+  })
+})
+
+describe('buildCalibration', () => {
+  it('takes each reach from its side of level whatever order the extremes came in', () => {
+    const level = { tiltX: 0, tiltZ: 4 }
+    const forwardFirst = buildCalibration(level, { tiltX: 0, tiltZ: -6 }, { tiltX: 0, tiltZ: 20 })
+    const backFirst = buildCalibration(level, { tiltX: 0, tiltZ: 20 }, { tiltX: 0, tiltZ: -6 })
+    expect(forwardFirst).toEqual({ level, reachForward: 10, reachBack: 16 })
+    expect(backFirst).toEqual(forwardFirst)
   })
 })

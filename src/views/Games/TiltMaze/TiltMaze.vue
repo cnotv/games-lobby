@@ -29,7 +29,12 @@ import { createTiltDriver, type TiltDriver } from './tiltDriver'
 import { commitRecord, loadBestLevel } from './record'
 import { createHoleBurst } from './holeBurst'
 import type { VictoryBurst } from './holeBurst'
-import { loadCalibration, saveCalibration, LEVEL_CALIBRATION } from './calibration'
+import {
+  buildCalibration,
+  loadCalibration,
+  saveCalibration,
+  LEVEL_CALIBRATION
+} from './calibration'
 import TiltMazeOptionsDialog from './TiltMazeOptionsDialog.vue'
 import {
   applyCalibration,
@@ -43,7 +48,7 @@ import { useFullscreen } from './useFullscreen'
 import TiltMazeSensorDialog from './TiltMazeSensorDialog.vue'
 import { createBoardDecorations } from './decorations'
 import { getSensorGuidance, getSensorPlatform } from './sensorGuidance'
-import type { ScreenTilt, TiltMazeOutcome } from './types'
+import type { CalibrationStep, ScreenTilt, TiltMazeOutcome } from './types'
 import {
   CAMERA_LEAN_MARGIN,
   CAMERA_LEAN_PER_DEGREE,
@@ -99,7 +104,11 @@ const reactiveConfig = createReactiveConfig({
 const outcome = ref<TiltMazeOutcome>('playing')
 const isOptionsOpen = ref(false)
 const calibration = ref(loadCalibration())
-const isCalibrated = computed(() => calibration.value.tiltX !== 0 || calibration.value.tiltZ !== 0)
+const isCalibrated = computed(
+  () => calibration.value.reachForward > 0 || calibration.value.reachBack > 0
+)
+const calibrationStep = ref<CalibrationStep>('idle')
+const capturedPoses = ref<ScreenTilt[]>([])
 const hasStarted = ref(false)
 /** Covers the board and pulls back to reveal it, so a round opens the way a level change closes. */
 const isRevealing = ref(false)
@@ -320,13 +329,37 @@ const settleRound = (reachedGoal: boolean): void => {
   bestLevel.value = loadBestLevel()
 }
 
-/** Takes the pose the device is held in right now as level. */
-const handleCalibrate = (): void => {
+const CALIBRATION_ORDER: CalibrationStep[] = ['level', 'forward', 'back']
+
+const handleStartCalibration = (): void => {
+  capturedPoses.value = []
+  calibrationStep.value = 'level'
+}
+
+const closeOptions = (): void => {
+  isOptionsOpen.value = false
+  calibrationStep.value = 'idle'
+}
+
+const handleCancelCalibration = (): void => {
+  calibrationStep.value = 'idle'
+}
+
+/** Takes the pose held right now for the current step; the last step seals the calibration. */
+const handleCapturePose = (): void => {
   if (!motion.isReceiving()) return
   const lean = motion.getTilt()
-  calibration.value = { tiltX: lean.x, tiltZ: lean.y }
-  saveCalibration(calibration.value)
+  capturedPoses.value = [...capturedPoses.value, { tiltX: lean.x, tiltZ: lean.y }]
   playGameSound('tiltMaze', 'calibrate')
+  const nextStep = CALIBRATION_ORDER[capturedPoses.value.length]
+  if (nextStep) {
+    calibrationStep.value = nextStep
+    return
+  }
+  const [level, firstExtreme, secondExtreme] = capturedPoses.value
+  calibration.value = buildCalibration(level, firstExtreme, secondExtreme)
+  saveCalibration(calibration.value)
+  calibrationStep.value = 'idle'
 }
 
 const handleResetCalibration = (): void => {
@@ -345,7 +378,7 @@ const readTargetTilt = (): ScreenTilt => {
   }
   const lean = motion.getTilt()
   return applyTiltInversion(
-    applyCalibration({ tiltX: lean.x, tiltZ: lean.y }, calibration.value),
+    applyCalibration({ tiltX: lean.x, tiltZ: lean.y }, calibration.value, MAX_TILT_DEGREES),
     reactiveConfig.value.tilt.inverted
   )
 }
@@ -500,6 +533,13 @@ onMounted(async () => {
         if (outcome.value !== 'playing') {
           driver.park(height)
           advanceFinishedRound()
+          return
+        }
+
+        // The board holds still while options are open, so calibrating cannot roll the ball
+        // into a trap.
+        if (isOptionsOpen.value) {
+          driver.park(height)
           return
         }
 
@@ -658,9 +698,12 @@ onUnmounted(() => {
       v-if="isOptionsOpen"
       :can-calibrate="isTilting"
       :is-calibrated="isCalibrated"
-      @calibrate="handleCalibrate"
+      :step="calibrationStep"
+      @calibrate="handleStartCalibration"
+      @capture="handleCapturePose"
+      @cancel-calibration="handleCancelCalibration"
       @reset="handleResetCalibration"
-      @close="isOptionsOpen = false"
+      @close="closeOptions"
     />
 
     <TiltMazeSensorDialog

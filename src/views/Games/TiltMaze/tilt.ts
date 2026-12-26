@@ -1,6 +1,6 @@
 import type { CoordinateTuple } from '@webgamekit/animation'
-import type { GravityVector, MazeHole, ScreenTilt } from './types'
-import { DEGREES_TO_RADIANS } from './config'
+import type { GravityVector, MazeHole, ScreenTilt, TiltCalibration } from './types'
+import { DEGREES_TO_RADIANS, MINIMUM_CALIBRATION_REACH } from './config'
 
 /**
  * Flip both axes, for players whose device reports the opposite sense to the specification.
@@ -15,15 +15,28 @@ export const applyTiltInversion = (tilt: ScreenTilt, inverted: boolean): ScreenT
   inverted ? { tiltX: -tilt.tiltX, tiltZ: -tilt.tiltZ } : tilt
 
 /**
- * Treat the calibrated pose as level by subtracting the lean it was captured at.
+ * Treat the calibrated pose as level, and stretch each side of the front to back axis so the
+ * furthest the player will tip reads as a full lean.
+ *
+ * Only that axis is scaled: it is the one a hand holding a phone upright cannot swing far on.
  * @param tilt The lean read from the sensor
- * @param offset The lean the player calibrated at
+ * @param calibration What the player calibrated
+ * @param fullLeanDegrees The lean a fully tipped board should read as
  * @returns The lean relative to the calibrated pose
  */
-export const applyCalibration = (tilt: ScreenTilt, offset: ScreenTilt): ScreenTilt => ({
-  tiltX: tilt.tiltX - offset.tiltX,
-  tiltZ: tilt.tiltZ - offset.tiltZ
-})
+export const applyCalibration = (
+  tilt: ScreenTilt,
+  calibration: TiltCalibration,
+  fullLeanDegrees: number
+): ScreenTilt => {
+  const front = tilt.tiltZ - calibration.level.tiltZ
+  const reach = front < 0 ? calibration.reachForward : calibration.reachBack
+  const stretched = reach >= MINIMUM_CALIBRATION_REACH ? (front * fullLeanDegrees) / reach : front
+  return {
+    tiltX: tilt.tiltX - calibration.level.tiltX,
+    tiltZ: Math.max(-fullLeanDegrees, Math.min(fullLeanDegrees, stretched))
+  }
+}
 
 /**
  * Convert a screen-space tilt into the gravity vector of a board leaning by those angles.

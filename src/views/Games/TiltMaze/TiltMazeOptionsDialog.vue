@@ -1,25 +1,44 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { useDialogFocusTrap } from '@/composables/useDialogFocusTrap'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import LobbyUIButton from '@/components/LobbyUI/LobbyUIButton.vue'
 import LobbyUIFocusHint from '@/components/LobbyUI/LobbyUIFocusHint.vue'
+import type { CalibrationStep } from './types'
 
-defineProps<{
+const props = defineProps<{
   canCalibrate: boolean
   isCalibrated: boolean
+  step: CalibrationStep
 }>()
 
 const emit = defineEmits<{
   close: []
   calibrate: []
+  capture: []
+  cancelCalibration: []
   reset: []
 }>()
 
 const calibrateReference = ref<InstanceType<typeof LobbyUIButton> | null>(null)
 const dialogReference = ref<HTMLElement | null>(null)
 const { focusedHint, inputSource } = useDialogFocusTrap(dialogReference)
+
+const STEP_PROMPTS: Record<Exclude<CalibrationStep, 'idle'>, string> = {
+  level: 'Hold the device the way you like to play, then set level.',
+  forward: 'Tip it forward as far as you will go, then set.',
+  back: 'Now tip it back as far as you will go, then set.'
+}
+
+const isCalibrating = computed(() => props.step !== 'idle')
+
+const summary = computed(() => {
+  if (props.step !== 'idle') return STEP_PROMPTS[props.step]
+  return props.canCalibrate
+    ? 'Calibrate to set level, then how far forward and back you tip.'
+    : 'Calibration needs a tilt sensor, and none is reporting.'
+})
 
 onMounted(() => {
   const element = calibrateReference.value?.$el as HTMLElement | undefined
@@ -45,15 +64,20 @@ useMenuNavigation(
       aria-labelledby="tm-options-title"
     >
       <h2 id="tm-options-title" class="tm-options__title">Options</h2>
-      <p class="tm-options__summary">
-        {{
-          canCalibrate
-            ? 'Hold the device the way you like to play, then calibrate. That angle becomes level.'
-            : 'Calibration needs a tilt sensor, and none is reporting.'
-        }}
-      </p>
+      <p class="tm-options__summary">{{ summary }}</p>
 
-      <div class="tm-options__actions tm-options__actions--column" data-lui-row>
+      <div
+        v-if="isCalibrating"
+        class="tm-options__actions tm-options__actions--column"
+        data-lui-row
+      >
+        <LobbyUIButton variant="cta" size="sm" @click="emit('capture')">Set</LobbyUIButton>
+        <LobbyUIButton variant="ghost" size="sm" @click="emit('cancelCalibration')">
+          Cancel
+        </LobbyUIButton>
+      </div>
+
+      <div v-else class="tm-options__actions tm-options__actions--column" data-lui-row>
         <LobbyUIButton
           ref="calibrateReference"
           variant="cta"

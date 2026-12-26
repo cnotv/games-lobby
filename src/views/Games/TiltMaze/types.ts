@@ -11,6 +11,18 @@ export interface ScreenTilt {
   tiltZ: number
 }
 
+/**
+ * What the player calibrated: the pose that counts as level, and how far they will tip forward
+ * and back from it. A reach of zero means that side was never calibrated and stays unscaled.
+ */
+export interface TiltCalibration {
+  level: ScreenTilt
+  reachForward: number
+  reachBack: number
+}
+
+export type CalibrationStep = 'idle' | 'level' | 'forward' | 'back'
+
 export interface GravityVector {
   x: number
   y: number
