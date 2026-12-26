@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { ArrowDown, ArrowUp, Smartphone } from 'lucide-vue-next'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { useDialogFocusTrap } from '@/composables/useDialogFocusTrap'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import LobbyUIButton from '@/components/LobbyUI/LobbyUIButton.vue'
 import LobbyUIFocusHint from '@/components/LobbyUI/LobbyUIFocusHint.vue'
-import type { CalibrationStep } from './types'
+import { MAX_TILT_DEGREES } from './config'
+import { getPreviewBallOffset } from './tilt'
+import type { CalibrationStep, ScreenTilt } from './types'
 
 const props = defineProps<{
   canCalibrate: boolean
   isCalibrated: boolean
   step: CalibrationStep
+  liveTilt: ScreenTilt
 }>()
 
 const emit = defineEmits<{
@@ -27,16 +31,32 @@ const { focusedHint, inputSource } = useDialogFocusTrap(dialogReference)
 
 const STEP_PROMPTS: Record<Exclude<CalibrationStep, 'idle'>, string> = {
   level: 'Hold the device the way you like to play, then set level.',
-  forward: 'Tip it forward as far as you will go, then set.',
-  back: 'Now tip it back as far as you will go, then set.'
+  forward: 'Roll the ball to the top edge as far as you will go, then set.',
+  back: 'Now roll it to the bottom edge as far as you will go, then set.'
 }
+
+const STEP_NUMBERS: Record<Exclude<CalibrationStep, 'idle'>, number> = {
+  level: 1,
+  forward: 2,
+  back: 3
+}
+
+const STEP_ICONS = { level: Smartphone, forward: ArrowUp, back: ArrowDown }
+
+const stepNumber = computed(() => (props.step === 'idle' ? 0 : STEP_NUMBERS[props.step]))
+const stepIcon = computed(() => (props.step === 'idle' ? null : STEP_ICONS[props.step]))
+
+const ballStyle = computed(() => {
+  const { x, y } = getPreviewBallOffset(props.liveTilt, MAX_TILT_DEGREES)
+  return { left: `${50 + x * 42}%`, top: `${50 + y * 42}%` }
+})
 
 const isCalibrating = computed(() => props.step !== 'idle')
 
 const summary = computed(() => {
   if (props.step !== 'idle') return STEP_PROMPTS[props.step]
   return props.canCalibrate
-    ? 'Calibrate to set level, then how far forward and back you tip.'
+    ? 'Calibrate to set level, then how far you tip to the top and bottom.'
     : 'Calibration needs a tilt sensor, and none is reporting.'
 })
 
@@ -64,7 +84,20 @@ useMenuNavigation(
       aria-labelledby="tm-options-title"
     >
       <h2 id="tm-options-title" class="tm-options__title">Options</h2>
+      <p v-if="stepIcon" class="tm-options__step">
+        <component :is="stepIcon" class="tm-options__step-icon" aria-hidden="true" />
+        Step {{ stepNumber }} of 3
+      </p>
       <p class="tm-options__summary">{{ summary }}</p>
+
+      <div
+        v-if="canCalibrate"
+        class="tm-options__preview"
+        role="img"
+        aria-label="Test the ball with your tilt"
+      >
+        <span class="tm-options__ball" :style="ballStyle"></span>
+      </div>
 
       <div
         v-if="isCalibrating"
@@ -111,8 +144,8 @@ useMenuNavigation(
   align-items: center;
   justify-content: center;
   padding: var(--spacing-4);
-  background: var(--lui-backdrop-tint);
-  backdrop-filter: blur(var(--lui-backdrop-blur));
+  background: rgb(0 0 0 / 70%);
+  backdrop-filter: blur(4px);
 }
 
 .tm-options {
@@ -131,6 +164,45 @@ useMenuNavigation(
   color: var(--lui-focus-color);
   text-shadow: var(--lui-text-shadow);
   text-transform: uppercase;
+}
+
+.tm-options__step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-small);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-options__step-icon {
+  width: 1.6em;
+  height: 1.6em;
+  filter: var(--lui-icon-shadow);
+}
+
+/* An empty box with only edges, so the ball is the one thing to read the calibration from. */
+.tm-options__preview {
+  position: relative;
+  width: 9rem;
+  height: 9rem;
+  border: 3px solid var(--lui-text-color);
+  border-radius: var(--lui-radius-sketch);
+  box-shadow: var(--lui-border-shadow);
+}
+
+.tm-options__ball {
+  position: absolute;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--lui-focus-color);
+  box-shadow: var(--lui-border-shadow);
+  transform: translate(-50%, -50%);
 }
 
 .tm-options__summary {

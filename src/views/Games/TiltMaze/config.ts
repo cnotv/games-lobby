@@ -109,6 +109,13 @@ export const SILENT_SENSOR_TIMEOUT_MS = 2500
 
 export const MAX_TILT_DEGREES = 38
 
+/**
+ * What the sensor may report before it is clamped. Wider than the game's own limit because a
+ * phone held upright already reads past it, and a calibration needs to see where the player
+ * actually rests and tips; the game clamps to its own limit after calibrating.
+ */
+export const SENSOR_RANGE_DEGREES = 90
+
 /** A reach smaller than this is a mis-tap rather than a range, and would stretch a wobble to a full lean. */
 export const MINIMUM_CALIBRATION_REACH = 4
 export const GRAVITY_STRENGTH = 72

@@ -12,7 +12,6 @@ import type { MotionReading } from '@webgamekit/controls'
 import type { LoadProgress } from '@webgamekit/threejs'
 import LoadingOverlay from '@/components/LoadingOverlay.vue'
 import { LobbyUIButton, LobbyUIKeyPill } from '@/components/LobbyUI'
-import LobbyUIIconButton from '@/components/LobbyUI/LobbyUIIconButton.vue'
 import { playGameSound } from '@/utils/gameAudio'
 import '@/assets/styles/lobby-ui.scss'
 import { reportInputSource } from '@/composables/useInputDevice'
@@ -68,6 +67,7 @@ import {
   MILLISECONDS_PER_SECOND,
   LEVEL_VERDICT_STAGGER_SECONDS,
   MAX_TILT_DEGREES,
+  SENSOR_RANGE_DEGREES,
   SILENT_SENSOR_TIMEOUT_MS,
   TILT_SMOOTHING,
   configControls,
@@ -109,6 +109,7 @@ const isCalibrated = computed(
 )
 const calibrationStep = ref<CalibrationStep>('idle')
 const capturedPoses = ref<ScreenTilt[]>([])
+const previewTilt = ref<ScreenTilt>({ tiltX: 0, tiltZ: 0 })
 const hasStarted = ref(false)
 /** Covers the board and pulls back to reveal it, so a round opens the way a level change closes. */
 const isRevealing = ref(false)
@@ -160,7 +161,7 @@ const { isFullscreen, isFullscreenSupported, toggleFullscreen } = useFullscreen(
 
 const { destroyControls, currentActions, motion } = createControls({
   mapping: CONTROL_MAPPING,
-  motionMaxDegrees: MAX_TILT_DEGREES,
+  motionMaxDegrees: SENSOR_RANGE_DEGREES,
   onInput: (_action, _trigger, device) => reportInputSource(device)
 })
 
@@ -539,6 +540,7 @@ onMounted(async () => {
         // The board holds still while options are open, so calibrating cannot roll the ball
         // into a trap.
         if (isOptionsOpen.value) {
+          previewTilt.value = readTargetTilt()
           driver.park(height)
           return
         }
@@ -641,16 +643,17 @@ onUnmounted(() => {
 
     <p v-if="hasStarted && bestLevel" class="tilt-maze__level">Best {{ bestLevel }}</p>
 
-    <LobbyUIIconButton
+    <LobbyUIButton
       v-if="hasStarted && outcome === 'playing'"
       class="tilt-maze__gear"
-      size="sm"
+      variant="ghost"
+      icon
       title="Options"
       aria-label="Options"
       @click="isOptionsOpen = true"
     >
       <Settings aria-hidden="true" />
-    </LobbyUIIconButton>
+    </LobbyUIButton>
 
     <div v-if="hasStarted && outcome === 'playing'" class="tilt-maze__chrome">
       <LobbyUIButton
@@ -699,6 +702,7 @@ onUnmounted(() => {
       :can-calibrate="isTilting"
       :is-calibrated="isCalibrated"
       :step="calibrationStep"
+      :live-tilt="previewTilt"
       @calibrate="handleStartCalibration"
       @capture="handleCapturePose"
       @cancel-calibration="handleCancelCalibration"

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import type { CoordinateTuple } from '@webgamekit/animation'
 import {
   applyCalibration,
+  getPreviewBallOffset,
   applyTiltInversion,
   findNearestHole,
   getActiveLean,
@@ -627,6 +628,10 @@ describe('applyCalibration', () => {
     expect(applyCalibration({ tiltX: 12, tiltZ: 90 }, calibration, 38).tiltZ).toBe(38)
   })
 
+  it('clamps sideways lean to a full lean too, since the sensor now reports a wider range', () => {
+    expect(applyCalibration({ tiltX: 70, tiltZ: -5 }, calibration, 38).tiltX).toBe(38)
+  })
+
   it('leaves a side unscaled when it was not calibrated', () => {
     const levelOnly = { level: { tiltX: 0, tiltZ: 0 }, reachForward: 0, reachBack: 0 }
     expect(applyCalibration({ tiltX: 3, tiltZ: 7 }, levelOnly, 38)).toEqual({ tiltX: 3, tiltZ: 7 })
@@ -640,5 +645,22 @@ describe('buildCalibration', () => {
     const backFirst = buildCalibration(level, { tiltX: 0, tiltZ: 20 }, { tiltX: 0, tiltZ: -6 })
     expect(forwardFirst).toEqual({ level, reachForward: 10, reachBack: 16 })
     expect(backFirst).toEqual(forwardFirst)
+  })
+})
+
+describe('getPreviewBallOffset', () => {
+  it('rests in the middle of the box when level', () => {
+    expect(getPreviewBallOffset({ tiltX: 0, tiltZ: 0 }, 38)).toEqual({ x: 0, y: 0 })
+  })
+
+  it('reaches an edge at a full lean and goes no further', () => {
+    expect(getPreviewBallOffset({ tiltX: 38, tiltZ: -19 }, 38)).toEqual({ x: 1, y: -0.5 })
+    expect(getPreviewBallOffset({ tiltX: 90, tiltZ: -90 }, 38)).toEqual({ x: 1, y: -1 })
+  })
+
+  it('follows a calibrated small tilt to the far edge', () => {
+    const calibration = { level: { tiltX: 0, tiltZ: 10 }, reachForward: 8, reachBack: 8 }
+    const lean = applyCalibration({ tiltX: 0, tiltZ: 18 }, calibration, 38)
+    expect(getPreviewBallOffset(lean, 38).y).toBe(1)
   })
 })

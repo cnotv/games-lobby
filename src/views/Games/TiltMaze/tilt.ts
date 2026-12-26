@@ -32,10 +32,24 @@ export const applyCalibration = (
   const front = tilt.tiltZ - calibration.level.tiltZ
   const reach = front < 0 ? calibration.reachForward : calibration.reachBack
   const stretched = reach >= MINIMUM_CALIBRATION_REACH ? (front * fullLeanDegrees) / reach : front
-  return {
-    tiltX: tilt.tiltX - calibration.level.tiltX,
-    tiltZ: Math.max(-fullLeanDegrees, Math.min(fullLeanDegrees, stretched))
-  }
+  const clamp = (value: number): number =>
+    Math.max(-fullLeanDegrees, Math.min(fullLeanDegrees, value))
+  return { tiltX: clamp(tilt.tiltX - calibration.level.tiltX), tiltZ: clamp(stretched) }
+}
+
+/**
+ * Where a ball sits in a flat, edge-only box for a given lean, so a player can try a calibration
+ * before going back to the maze.
+ * @param tilt The lean to show
+ * @param fullLeanDegrees The lean that sends the ball to the edge
+ * @returns Offset from the centre on each axis, from -1 at one edge to 1 at the other
+ */
+export const getPreviewBallOffset = (
+  tilt: ScreenTilt,
+  fullLeanDegrees: number
+): { x: number; y: number } => {
+  const clamp = (value: number): number => Math.max(-1, Math.min(1, value))
+  return { x: clamp(tilt.tiltX / fullLeanDegrees), y: clamp(tilt.tiltZ / fullLeanDegrees) }
 }
 
 /**
