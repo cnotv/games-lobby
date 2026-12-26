@@ -12,16 +12,16 @@ export interface ScreenTilt {
 }
 
 /**
- * What the player calibrated: the pose that counts as level, and how far they will tip forward
- * and back from it. A reach of zero means that side was never calibrated and stays unscaled.
+ * What the player calibrated: the pose that counts as level, and how far they will tip from it.
+ * One reach serves every direction, because a board that tilts further one way than another is
+ * unplayable. A reach of zero means it was never calibrated and the lean stays unscaled.
  */
 export interface TiltCalibration {
   level: ScreenTilt
-  reachForward: number
-  reachBack: number
+  reach: number
 }
 
-export type CalibrationStep = 'idle' | 'level' | 'forward' | 'back'
+export type CalibrationStep = 'idle' | 'level' | 'tilt'
 
 export interface GravityVector {
   x: number

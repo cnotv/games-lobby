@@ -602,11 +602,7 @@ describe('lean by input device', () => {
 })
 
 describe('applyCalibration', () => {
-  const calibration = {
-    level: { tiltX: 12, tiltZ: -5 },
-    reachForward: 10,
-    reachBack: 19
-  }
+  const calibration = { level: { tiltX: 12, tiltZ: -5 }, reach: 19 }
 
   it('reads the calibrated pose as level', () => {
     expect(applyCalibration({ tiltX: 12, tiltZ: -5 }, calibration, 38)).toEqual({
@@ -615,36 +611,32 @@ describe('applyCalibration', () => {
     })
   })
 
-  it('reads the furthest forward the player will go as a full lean', () => {
-    expect(applyCalibration({ tiltX: 12, tiltZ: -15 }, calibration, 38).tiltZ).toBe(-38)
+  it('reads the furthest the player will tip as a full lean, either way up', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: 14 }, calibration, 38).tiltZ).toBe(38)
+    expect(applyCalibration({ tiltX: 12, tiltZ: -24 }, calibration, 38).tiltZ).toBe(-38)
   })
 
-  it('stretches each side by its own reach', () => {
-    expect(applyCalibration({ tiltX: 12, tiltZ: 14 }, calibration, 38).tiltZ).toBe(38)
-    expect(applyCalibration({ tiltX: 12, tiltZ: -10 }, calibration, 38).tiltZ).toBe(-19)
+  it('stretches left and right by the same amount as top and bottom', () => {
+    expect(applyCalibration({ tiltX: 21.5, tiltZ: -5 }, calibration, 38).tiltX).toBe(19)
+    expect(applyCalibration({ tiltX: 12, tiltZ: 4.5 }, calibration, 38).tiltZ).toBe(19)
   })
 
   it('never reads past a full lean', () => {
-    expect(applyCalibration({ tiltX: 12, tiltZ: 90 }, calibration, 38).tiltZ).toBe(38)
+    const lean = applyCalibration({ tiltX: 120, tiltZ: 90 }, calibration, 38)
+    expect(lean).toEqual({ tiltX: 38, tiltZ: 38 })
   })
 
-  it('clamps sideways lean to a full lean too, since the sensor now reports a wider range', () => {
-    expect(applyCalibration({ tiltX: 70, tiltZ: -5 }, calibration, 38).tiltX).toBe(38)
-  })
-
-  it('leaves a side unscaled when it was not calibrated', () => {
-    const levelOnly = { level: { tiltX: 0, tiltZ: 0 }, reachForward: 0, reachBack: 0 }
+  it('leaves the lean unscaled when it was not calibrated', () => {
+    const levelOnly = { level: { tiltX: 0, tiltZ: 0 }, reach: 0 }
     expect(applyCalibration({ tiltX: 3, tiltZ: 7 }, levelOnly, 38)).toEqual({ tiltX: 3, tiltZ: 7 })
   })
 })
 
 describe('buildCalibration', () => {
-  it('takes each reach from its side of level whatever order the extremes came in', () => {
+  it('takes the reach from the top or the bottom, whichever the player tipped to', () => {
     const level = { tiltX: 0, tiltZ: 4 }
-    const forwardFirst = buildCalibration(level, { tiltX: 0, tiltZ: -6 }, { tiltX: 0, tiltZ: 20 })
-    const backFirst = buildCalibration(level, { tiltX: 0, tiltZ: 20 }, { tiltX: 0, tiltZ: -6 })
-    expect(forwardFirst).toEqual({ level, reachForward: 10, reachBack: 16 })
-    expect(backFirst).toEqual(forwardFirst)
+    expect(buildCalibration(level, { tiltX: 0, tiltZ: -6 })).toEqual({ level, reach: 10 })
+    expect(buildCalibration(level, { tiltX: 0, tiltZ: 14 })).toEqual({ level, reach: 10 })
   })
 })
 
@@ -659,7 +651,7 @@ describe('getPreviewBallOffset', () => {
   })
 
   it('follows a calibrated small tilt to the far edge', () => {
-    const calibration = { level: { tiltX: 0, tiltZ: 10 }, reachForward: 8, reachBack: 8 }
+    const calibration = { level: { tiltX: 0, tiltZ: 10 }, reach: 8 }
     const lean = applyCalibration({ tiltX: 0, tiltZ: 18 }, calibration, 38)
     expect(getPreviewBallOffset(lean, 38).y).toBe(1)
   })

@@ -1,11 +1,10 @@
 import type { ScreenTilt, TiltCalibration } from './types'
 
-const CALIBRATION_STORAGE_KEY = 'tilt-maze-calibration-v2'
+const CALIBRATION_STORAGE_KEY = 'tilt-maze-calibration-v3'
 
 export const LEVEL_CALIBRATION: TiltCalibration = {
   level: { tiltX: 0, tiltZ: 0 },
-  reachForward: 0,
-  reachBack: 0
+  reach: 0
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -25,10 +24,8 @@ export const loadCalibration = (): TiltCalibration => {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(CALIBRATION_STORAGE_KEY) ?? '')
     if (typeof stored !== 'object' || stored === null) return LEVEL_CALIBRATION
-    const { level, reachForward, reachBack } = stored as Record<string, unknown>
-    return isScreenTilt(level) && isFiniteNumber(reachForward) && isFiniteNumber(reachBack)
-      ? { level, reachForward, reachBack }
-      : LEVEL_CALIBRATION
+    const { level, reach } = stored as Record<string, unknown>
+    return isScreenTilt(level) && isFiniteNumber(reach) ? { level, reach } : LEVEL_CALIBRATION
   } catch {
     return LEVEL_CALIBRATION
   }
@@ -47,24 +44,15 @@ export const saveCalibration = (calibration: TiltCalibration): void => {
 }
 
 /**
- * Build a calibration from the three poses the player held.
+ * Build a calibration from the two poses the player held.
  *
- * The two extremes are told apart by which side of level they fall on, not by the order they
- * were taken, so tipping back first still reads correctly.
+ * Only the front to back axis is measured, top or bottom alike: the distance from level is the
+ * reach, and the caller applies it to every direction.
  * @param level The pose that counts as level
- * @param firstExtreme The first extreme the player held
- * @param secondExtreme The second extreme the player held
+ * @param extreme The furthest the player will tip toward the top or bottom edge
  * @returns The calibration
  */
-export const buildCalibration = (
-  level: ScreenTilt,
-  firstExtreme: ScreenTilt,
-  secondExtreme: ScreenTilt
-): TiltCalibration => {
-  const offsets = [firstExtreme, secondExtreme].map((extreme) => extreme.tiltZ - level.tiltZ)
-  return {
-    level,
-    reachForward: Math.abs(Math.min(0, ...offsets)),
-    reachBack: Math.max(0, ...offsets)
-  }
-}
+export const buildCalibration = (level: ScreenTilt, extreme: ScreenTilt): TiltCalibration => ({
+  level,
+  reach: Math.abs(extreme.tiltZ - level.tiltZ)
+})

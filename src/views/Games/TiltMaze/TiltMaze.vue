@@ -104,9 +104,7 @@ const reactiveConfig = createReactiveConfig({
 const outcome = ref<TiltMazeOutcome>('playing')
 const isOptionsOpen = ref(false)
 const calibration = ref(loadCalibration())
-const isCalibrated = computed(
-  () => calibration.value.reachForward > 0 || calibration.value.reachBack > 0
-)
+const isCalibrated = computed(() => calibration.value.reach > 0)
 const calibrationStep = ref<CalibrationStep>('idle')
 const capturedPoses = ref<ScreenTilt[]>([])
 const previewTilt = ref<ScreenTilt>({ tiltX: 0, tiltZ: 0 })
@@ -330,7 +328,7 @@ const settleRound = (reachedGoal: boolean): void => {
   bestLevel.value = loadBestLevel()
 }
 
-const CALIBRATION_ORDER: CalibrationStep[] = ['level', 'forward', 'back']
+const CALIBRATION_ORDER: CalibrationStep[] = ['level', 'tilt']
 
 const handleStartCalibration = (): void => {
   capturedPoses.value = []
@@ -357,8 +355,8 @@ const handleCapturePose = (): void => {
     calibrationStep.value = nextStep
     return
   }
-  const [level, firstExtreme, secondExtreme] = capturedPoses.value
-  calibration.value = buildCalibration(level, firstExtreme, secondExtreme)
+  const [level, extreme] = capturedPoses.value
+  calibration.value = buildCalibration(level, extreme)
   saveCalibration(calibration.value)
   calibrationStep.value = 'idle'
 }

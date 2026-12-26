@@ -15,10 +15,11 @@ export const applyTiltInversion = (tilt: ScreenTilt, inverted: boolean): ScreenT
   inverted ? { tiltX: -tilt.tiltX, tiltZ: -tilt.tiltZ } : tilt
 
 /**
- * Treat the calibrated pose as level, and stretch each side of the front to back axis so the
- * furthest the player will tip reads as a full lean.
+ * Treat the calibrated pose as level, and stretch the lean on both axes so the furthest the
+ * player will tip reads as a full lean.
  *
- * Only that axis is scaled: it is the one a hand holding a phone upright cannot swing far on.
+ * The same stretch applies in every direction: the player measured one edge, and a board that
+ * responded differently left and right than top and bottom would be unplayable.
  * @param tilt The lean read from the sensor
  * @param calibration What the player calibrated
  * @param fullLeanDegrees The lean a fully tipped board should read as
@@ -29,12 +30,14 @@ export const applyCalibration = (
   calibration: TiltCalibration,
   fullLeanDegrees: number
 ): ScreenTilt => {
-  const front = tilt.tiltZ - calibration.level.tiltZ
-  const reach = front < 0 ? calibration.reachForward : calibration.reachBack
-  const stretched = reach >= MINIMUM_CALIBRATION_REACH ? (front * fullLeanDegrees) / reach : front
+  const stretch =
+    calibration.reach >= MINIMUM_CALIBRATION_REACH ? fullLeanDegrees / calibration.reach : 1
   const clamp = (value: number): number =>
     Math.max(-fullLeanDegrees, Math.min(fullLeanDegrees, value))
-  return { tiltX: clamp(tilt.tiltX - calibration.level.tiltX), tiltZ: clamp(stretched) }
+  return {
+    tiltX: clamp((tilt.tiltX - calibration.level.tiltX) * stretch),
+    tiltZ: clamp((tilt.tiltZ - calibration.level.tiltZ) * stretch)
+  }
 }
 
 /**

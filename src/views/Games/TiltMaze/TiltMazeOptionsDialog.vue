@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ArrowDown, ArrowUp, Smartphone } from 'lucide-vue-next'
+import { MoveVertical, Smartphone } from 'lucide-vue-next'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import { useDialogFocusTrap } from '@/composables/useDialogFocusTrap'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
@@ -31,17 +31,15 @@ const { focusedHint, inputSource } = useDialogFocusTrap(dialogReference)
 
 const STEP_PROMPTS: Record<Exclude<CalibrationStep, 'idle'>, string> = {
   level: 'Hold the device the way you like to play, then set level.',
-  forward: 'Roll the ball to the top edge as far as you will go, then set.',
-  back: 'Now roll it to the bottom edge as far as you will go, then set.'
+  tilt: 'Roll the ball to the top or the bottom edge as far as you will go, then set.'
 }
 
 const STEP_NUMBERS: Record<Exclude<CalibrationStep, 'idle'>, number> = {
   level: 1,
-  forward: 2,
-  back: 3
+  tilt: 2
 }
 
-const STEP_ICONS = { level: Smartphone, forward: ArrowUp, back: ArrowDown }
+const STEP_ICONS = { level: Smartphone, tilt: MoveVertical }
 
 const stepNumber = computed(() => (props.step === 'idle' ? 0 : STEP_NUMBERS[props.step]))
 const stepIcon = computed(() => (props.step === 'idle' ? null : STEP_ICONS[props.step]))
@@ -56,7 +54,7 @@ const isCalibrating = computed(() => props.step !== 'idle')
 const summary = computed(() => {
   if (props.step !== 'idle') return STEP_PROMPTS[props.step]
   return props.canCalibrate
-    ? 'Calibrate to set level, then how far you tip to the top and bottom.'
+    ? 'Calibrate to set level, then how far you tip. It counts the same every way.'
     : 'Calibration needs a tilt sensor, and none is reporting.'
 })
 
@@ -86,7 +84,7 @@ useMenuNavigation(
       <h2 id="tm-options-title" class="tm-options__title">Options</h2>
       <p v-if="stepIcon" class="tm-options__step">
         <component :is="stepIcon" class="tm-options__step-icon" aria-hidden="true" />
-        Step {{ stepNumber }} of 3
+        Step {{ stepNumber }} of 2
       </p>
       <p class="tm-options__summary">{{ summary }}</p>
 
