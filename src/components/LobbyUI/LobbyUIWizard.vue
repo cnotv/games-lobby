@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Lock } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, inject, nextTick } from 'vue'
 import { useGameLobby } from '@/composables/useGameLobby'
 import { useOwnRoomIdOutOfUrl } from '@/composables/useRoomId'
@@ -208,7 +209,7 @@ onMounted(() => {
           </template>
         </LobbyUIWizardForm>
 
-        <LobbyUIRow label="Private">
+        <LobbyUIRow label="Private" :icon="Lock">
           <LobbyUIPrivateToggle v-model="isPrivate" label="Private" />
         </LobbyUIRow>
 

@@ -16,6 +16,7 @@ export const lobbyReadOnlyField = (field: LobbyConfigField): LobbyConfigField =>
   return {
     type: 'select',
     key: field.key,
+    icon: field.icon,
     label: field.label,
     value: text,
     asText: true,
