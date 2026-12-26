@@ -8,7 +8,7 @@ const lightness = (hex: string): number =>
 
 describe('gameBackground', () => {
   it('is one linear gradient from the top colour to the bottom colour', () => {
-    expect(gameBackground('Pictionary')).toBe('linear-gradient(180deg, #d98fa8, #b36a85)')
+    expect(gameBackground('Pictionary')).toBe('linear-gradient(180deg, #7a7fc4, #565b9c)')
   })
 
   it.each(GAME_TYPES)('has a lighter top than bottom for %s', (gameType) => {
