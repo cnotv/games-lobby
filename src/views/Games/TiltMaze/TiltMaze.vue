@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { Settings } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import { createTimelineManager } from '@webgamekit/animation'
 import {
@@ -11,6 +12,8 @@ import type { MotionReading } from '@webgamekit/controls'
 import type { LoadProgress } from '@webgamekit/threejs'
 import LoadingOverlay from '@/components/LoadingOverlay.vue'
 import { LobbyUIButton, LobbyUIKeyPill } from '@/components/LobbyUI'
+import LobbyUIIconButton from '@/components/LobbyUI/LobbyUIIconButton.vue'
+import { playGameSound } from '@/utils/gameAudio'
 import '@/assets/styles/lobby-ui.scss'
 import { reportInputSource } from '@/composables/useInputDevice'
 import { createReactiveConfig, registerViewConfig, unregisterViewConfig } from '@/stores/viewConfig'
@@ -26,7 +29,10 @@ import { createTiltDriver, type TiltDriver } from './tiltDriver'
 import { commitRecord, loadBestLevel } from './record'
 import { createHoleBurst } from './holeBurst'
 import type { VictoryBurst } from './holeBurst'
+import { loadCalibration, saveCalibration, LEVEL_CALIBRATION } from './calibration'
+import TiltMazeOptionsDialog from './TiltMazeOptionsDialog.vue'
 import {
+  applyCalibration,
   applyTiltInversion,
   findNearestHole,
   getActiveLean,
@@ -91,6 +97,9 @@ const reactiveConfig = createReactiveConfig({
 })
 
 const outcome = ref<TiltMazeOutcome>('playing')
+const isOptionsOpen = ref(false)
+const calibration = ref(loadCalibration())
+const isCalibrated = computed(() => calibration.value.tiltX !== 0 || calibration.value.tiltZ !== 0)
 const hasStarted = ref(false)
 /** Covers the board and pulls back to reveal it, so a round opens the way a level change closes. */
 const isRevealing = ref(false)
@@ -232,6 +241,7 @@ const watchForSilentSensor = (): void => {
 const handleStart = async (): Promise<void> => {
   if (hasStarted.value) return
   hasStarted.value = true
+  playGameSound('tiltMaze', 'start')
   const permissionAttempt = motion.requestMotionPermission()
 
   // The guidance timer must not wait on the grant: an unanswered prompt would otherwise leave
@@ -298,9 +308,24 @@ const isCoverComplete = (deltaSeconds: number): boolean => {
 
 const settleRound = (reachedGoal: boolean): void => {
   outcome.value = reachedGoal ? 'won' : 'trapped'
+  playGameSound('tiltMaze', reachedGoal ? 'win' : 'trap')
   level.value = getNextLevel(level.value, outcome.value)
   isNewRecord.value = reachedGoal && commitRecord(level.value)
   bestLevel.value = loadBestLevel()
+}
+
+/** Takes the pose the device is held in right now as level. */
+const handleCalibrate = (): void => {
+  if (!motion.isReceiving()) return
+  const lean = motion.getTilt()
+  calibration.value = { tiltX: lean.x, tiltZ: lean.y }
+  saveCalibration(calibration.value)
+  playGameSound('tiltMaze', 'calibrate')
+}
+
+const handleResetCalibration = (): void => {
+  calibration.value = LEVEL_CALIBRATION
+  saveCalibration(LEVEL_CALIBRATION)
 }
 
 const readTargetTilt = (): ScreenTilt => {
@@ -313,7 +338,10 @@ const readTargetTilt = (): ScreenTilt => {
     return getKeyboardTilt(held, KEYBOARD_TILT_DEGREES)
   }
   const lean = motion.getTilt()
-  return applyTiltInversion({ tiltX: lean.x, tiltZ: lean.y }, reactiveConfig.value.tilt.inverted)
+  return applyTiltInversion(
+    applyCalibration({ tiltX: lean.x, tiltZ: lean.y }, calibration.value),
+    reactiveConfig.value.tilt.inverted
+  )
 }
 
 /** The lean this frame, which also decides whether an unstarted round begins. */
@@ -567,6 +595,17 @@ onUnmounted(() => {
 
     <p v-if="hasStarted && bestLevel" class="tilt-maze__level">Best {{ bestLevel }}</p>
 
+    <LobbyUIIconButton
+      v-if="hasStarted && outcome === 'playing'"
+      class="tilt-maze__gear"
+      size="sm"
+      title="Options"
+      aria-label="Options"
+      @click="isOptionsOpen = true"
+    >
+      <Settings aria-hidden="true" />
+    </LobbyUIIconButton>
+
     <div v-if="hasStarted && outcome === 'playing'" class="tilt-maze__chrome">
       <LobbyUIButton
         v-if="isFullscreenSupported"
@@ -608,6 +647,15 @@ onUnmounted(() => {
         <dd>{{ lastReading ? lastReading.gamma.toFixed(1) : '—' }}</dd>
       </div>
     </dl>
+
+    <TiltMazeOptionsDialog
+      v-if="isOptionsOpen"
+      :can-calibrate="isTilting"
+      :is-calibrated="isCalibrated"
+      @calibrate="handleCalibrate"
+      @reset="handleResetCalibration"
+      @close="isOptionsOpen = false"
+    />
 
     <TiltMazeSensorDialog
       v-if="showSensorDialog"
@@ -829,6 +877,14 @@ onUnmounted(() => {
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
   margin: 0;
+}
+
+/* Top-right: the level record owns top-left, and bottom-right is where the goal always sits. */
+.tilt-maze__gear {
+  position: absolute;
+  top: calc(var(--spacing-3) + env(safe-area-inset-top));
+  right: calc(var(--spacing-3) + env(safe-area-inset-right));
+  z-index: var(--z-overlay);
 }
 
 /* Bottom-left, not bottom-right: the goal always sits in the corner opposite the spawn, which

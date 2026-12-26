@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import type { CoordinateTuple } from '@webgamekit/animation'
 import {
+  applyCalibration,
   applyTiltInversion,
   findNearestHole,
   getActiveLean,
@@ -595,5 +596,21 @@ describe('lean by input device', () => {
 
     expect(sensorHasHeadroom).toBe(sensorLeans)
     expect(keysHaveHeadroom).toBe(keysLean)
+  })
+})
+
+describe('applyCalibration', () => {
+  it('reads the calibrated pose as level', () => {
+    expect(applyCalibration({ tiltX: 12, tiltZ: -5 }, { tiltX: 12, tiltZ: -5 })).toEqual({
+      tiltX: 0,
+      tiltZ: 0
+    })
+  })
+
+  it('measures lean from the calibrated pose', () => {
+    expect(applyCalibration({ tiltX: 20, tiltZ: 3 }, { tiltX: 12, tiltZ: -5 })).toEqual({
+      tiltX: 8,
+      tiltZ: 8
+    })
   })
 })

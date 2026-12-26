@@ -15,6 +15,17 @@ export const applyTiltInversion = (tilt: ScreenTilt, inverted: boolean): ScreenT
   inverted ? { tiltX: -tilt.tiltX, tiltZ: -tilt.tiltZ } : tilt
 
 /**
+ * Treat the calibrated pose as level by subtracting the lean it was captured at.
+ * @param tilt The lean read from the sensor
+ * @param offset The lean the player calibrated at
+ * @returns The lean relative to the calibrated pose
+ */
+export const applyCalibration = (tilt: ScreenTilt, offset: ScreenTilt): ScreenTilt => ({
+  tiltX: tilt.tiltX - offset.tiltX,
+  tiltZ: tilt.tiltZ - offset.tiltZ
+})
+
+/**
  * Convert a screen-space tilt into the gravity vector of a board leaning by those angles.
  *
  * This is the whole "inner mapping" trick: the board and its colliders never move, gravity does,
