@@ -30,6 +30,10 @@ describe('PictionaryIntermission', () => {
     expect(wrapper.find('.lui-inline-icon').exists()).toBe(false)
   })
 
+  it('highlights the word that was to be guessed', () => {
+    expect(mountIntermission().get('.pictionary-intermission__answer').text()).toBe('Honeycomb')
+  })
+
   it('shows no recap when nobody has joined', () => {
     expect(mountIntermission([]).find('.pictionary-intermission__scores').exists()).toBe(false)
   })

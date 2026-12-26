@@ -19,7 +19,7 @@ defineProps<{
     </p>
     <div class="pictionary-intermission__timer">{{ intermissionLeft }}</div>
     <p v-if="word" class="pictionary-intermission__word">
-      The word was <strong>{{ word }}</strong>
+      The word was <strong class="pictionary-intermission__answer">{{ word }}</strong>
     </p>
     <ol v-if="playerList.length > 0" class="pictionary-intermission__scores">
       <li v-for="player in playerList" :key="player.id" class="pictionary-intermission__score">
@@ -71,7 +71,18 @@ defineProps<{
   font-family: var(--lui-font);
   color: var(--lui-text-color);
   text-shadow: var(--lui-text-shadow);
+  text-align: center;
   margin: 0;
+}
+
+.pictionary-intermission__answer {
+  display: block;
+  margin-top: var(--spacing-1);
+  font-size: var(--lui-text-medium);
+  font-weight: inherit;
+  color: var(--lui-focus-color);
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .pictionary-intermission__scores {
