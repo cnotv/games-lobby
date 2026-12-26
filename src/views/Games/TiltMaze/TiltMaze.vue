@@ -252,6 +252,12 @@ const handleStart = async (): Promise<void> => {
 
   // Last, so the gesture is already spent on the thing that needed it.
   await lockScreenOrientation()
+
+  // Android grants the lock only to a fullscreen document, and needs no permission tap, so the
+  // start tap is free to go fullscreen. iOS exposes no lock at all, so its page can still turn.
+  if (isHandheld && isFullscreenSupported && !motion.needsPermission() && !isFullscreen.value) {
+    await handleFullscreen()
+  }
 }
 
 // Android only grants the orientation lock to a fullscreen document, so entering is the moment
@@ -385,7 +391,7 @@ onMounted(async () => {
   prepareView()
 
   await store.init(canvas.value, setupConfig, {
-    viewPanels: { showConfig: true, showScene: true },
+    viewPanels: { showConfig: true, showScene: true, showElements: false },
     playMode: true,
     onProgress: handleProgress,
     defineSetup: async ({ scene, camera, world, getDelta, animate }) => {
