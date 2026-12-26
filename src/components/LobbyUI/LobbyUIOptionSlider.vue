@@ -201,16 +201,16 @@ const pick = (index: number): void => {
   flex: 0 1 auto;
   min-width: 0;
 
-  /* The longest label plus a gap for each step, so neighbouring labels never touch. */
+  /* Each step is the longest label, at least 3rem, plus one fixed gap, so the spacing never scales with the text. */
   width: calc(
-    var(--lui-option-count) * (max(var(--lui-option-chars) * 1.1ch, 1.5rem) + var(--spacing-2))
+    var(--lui-option-count) * (max(var(--lui-option-chars) * 1ch, 3rem) + var(--spacing-4))
   );
   max-width: 100%;
   font-size: var(--lui-text-micro);
 }
 
 .lui-option-slider:not(.lui-option-slider--stepped) .lui-option-slider__face {
-  width: calc(var(--lui-option-chars) * 1.1ch + var(--spacing-4));
+  width: calc(max(var(--lui-option-chars) * 1ch, 3rem) + var(--spacing-4));
   font-size: inherit;
 }
 
