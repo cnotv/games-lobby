@@ -27,6 +27,14 @@ describe('LobbyLayout header', () => {
   })
 })
 
+describe('LobbyLayout rules panel', () => {
+  it('titles the rules so they read as a panel of their own', async () => {
+    const wrapper = mountLayout()
+    await wrapper.get('button[aria-label="Show the rules"]').trigger('click')
+    expect(wrapper.get('.lobby-layout__rules-title').text()).toBe('How to play')
+  })
+})
+
 const chatMessage = (senderId: string, text: string) => ({
   id: text,
   senderId,

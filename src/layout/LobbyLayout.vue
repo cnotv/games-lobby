@@ -163,6 +163,7 @@ const layoutStyle = computed(() => ({
           >
             <X aria-hidden="true" />
           </LobbyUIButton>
+          <h2 class="lobby-layout__rules-title">How to play</h2>
           <slot name="rules" />
         </div>
       </Transition>
@@ -221,13 +222,56 @@ const layoutStyle = computed(() => ({
   top: calc(100% + var(--spacing-2));
   left: 0;
   z-index: var(--z-overlay, 100);
-  background: rgb(0 0 0 / 0.85);
+  background: #1f1b2e;
   border: 2px solid var(--lui-stroke-faint);
   border-radius: var(--radius-md, 0.75rem);
   box-shadow: var(--lui-border-shadow);
-  padding: var(--spacing-3);
+  padding: var(--spacing-4) var(--spacing-4) var(--spacing-3);
   min-width: 18rem;
   max-width: 24rem;
+  max-height: calc(100dvh - var(--nav-height) - 6rem);
+  overflow-y: auto;
+  color: #f4eefc;
+}
+
+.lobby-layout__rules-title {
+  margin: 0 0 var(--spacing-2);
+  padding: 0 var(--spacing-5) var(--spacing-2) 0;
+  border-bottom: 2px solid var(--lui-stroke-faint);
+  font-family: var(--lui-font);
+  font-size: var(--lui-text-medium);
+  font-weight: 400;
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+  text-transform: uppercase;
+}
+
+.lobby-layout__rules-panel :slotted(ul) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby-layout__rules-panel :slotted(li) {
+  position: relative;
+  padding-left: var(--spacing-4);
+  font-size: var(--lui-text-small, 1rem);
+  line-height: 1.45;
+}
+
+.lobby-layout__rules-panel :slotted(li)::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.6em;
+  height: 0.6em;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: var(--lui-focus-color);
 }
 
 .lobby-layout__rules-close {
@@ -298,6 +342,15 @@ const layoutStyle = computed(() => ({
 }
 
 @media (width <= 720px) {
+  .lobby-layout__rules-panel {
+    position: fixed;
+    top: calc(var(--nav-height) + 3.5rem);
+    right: var(--spacing-2);
+    left: var(--spacing-2);
+    min-width: 0;
+    max-width: none;
+  }
+
   .lobby-layout {
     grid-template: 'header' auto 'main' 1fr / minmax(0, 1fr);
     height: 100dvh;
