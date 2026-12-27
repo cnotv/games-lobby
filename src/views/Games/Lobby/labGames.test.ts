@@ -4,10 +4,10 @@ import { pickableGames } from './labGames'
 
 describe('pickableGames', () => {
   it.each([
-    { showLab: false, expected: ['Pictionary', 'RhythmGame'] },
+    { showLab: false, expected: ['Pictionary', 'RhythmGame', 'Trivia'] },
     {
       showLab: true,
-      expected: GAME_TYPES.filter((game) => game !== 'Pictionary' && game !== 'RhythmGame')
+      expected: GAME_TYPES.filter((game) => !['Pictionary', 'RhythmGame', 'Trivia'].includes(game))
     }
   ])('offers $expected when the Lab switch is $showLab', ({ showLab, expected }) => {
     // Arrange: the switch state and expected games come from the table

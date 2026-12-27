@@ -1,0 +1,199 @@
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted } from 'vue'
+import { LobbyUIButton, LobbyUIKeyPill } from '@/components/LobbyUI'
+import '@/assets/styles/lobby-ui.scss'
+import { ANSWER_KEYS } from './constants'
+import type { DealtQuestion, TriviaAnswerResult, TriviaReveal } from './types'
+
+const props = defineProps<{
+  question: DealtQuestion
+  questionNumber: number
+  totalQuestions: number
+  timeRatio: number
+  reveal: TriviaReveal | null
+  selectedIndex: number | null
+  hiddenOptions: number[]
+  canUseHint: boolean
+  lives: number | null
+  score: number
+  localPlayerId: string
+}>()
+
+const emit = defineEmits<{ answer: [index: number]; hint: [] }>()
+
+const myResult = computed(
+  (): TriviaAnswerResult | undefined => props.reveal?.results[props.localPlayerId]
+)
+
+const answerState = (index: number): 'right' | 'wrong' | 'dim' | 'hidden' | null => {
+  if (props.hiddenOptions.includes(index)) return 'hidden'
+  if (!props.reveal) return null
+  if (index === props.reveal.correctIndex) return 'right'
+  return index === props.selectedIndex ? 'wrong' : 'dim'
+}
+
+const isLocked = computed(() => props.reveal !== null || props.selectedIndex !== null)
+
+// The buttons stay enabled once answered: a disabled one is dimmed whole, which would grey the right answer too.
+const chooseAnswer = (index: number): void => {
+  if (!isLocked.value && !props.hiddenOptions.includes(index)) emit('answer', index)
+}
+
+const handleKey = (event: KeyboardEvent): void => {
+  const index = ANSWER_KEYS.indexOf(event.key)
+  if (index >= 0) chooseAnswer(index)
+}
+
+onMounted(() => window.addEventListener('keydown', handleKey))
+onUnmounted(() => window.removeEventListener('keydown', handleKey))
+</script>
+
+<template>
+  <section class="trivia-question">
+    <header class="trivia-question__status lui-slide-in">
+      <span>{{ questionNumber }} / {{ totalQuestions || '∞' }}</span>
+      <span v-if="lives !== null">Lives {{ lives }}</span>
+      <span>{{ score }} pts</span>
+    </header>
+
+    <div class="trivia-question__timer" role="progressbar" aria-label="Time left">
+      <div class="trivia-question__timer-fill" :style="{ width: `${timeRatio * 100}%` }" />
+    </div>
+
+    <h2 class="trivia-question__text lui-slide-in lui-slide-in--2">{{ question.question }}</h2>
+
+    <ul class="trivia-question__answers lui-slide-in lui-slide-in--3">
+      <li v-for="(option, index) in question.options" :key="option">
+        <LobbyUIButton
+          class="trivia-question__answer"
+          variant="ghost"
+          size="lg"
+          :disabled="answerState(index) === 'hidden'"
+          @click="chooseAnswer(index)"
+        >
+          <span
+            class="trivia-question__answer-text"
+            :class="answerState(index) && `trivia-question__answer-text--${answerState(index)}`"
+          >
+            <LobbyUIKeyPill :keyboard="[ANSWER_KEYS[index]]" />
+            {{ option }}
+          </span>
+        </LobbyUIButton>
+      </li>
+    </ul>
+
+    <p v-if="myResult" class="trivia-question__points lui-slide-in">
+      <template v-if="myResult.correct">+{{ myResult.points }}</template>
+      <template v-else>{{ selectedIndex === null ? 'Too slow' : 'Not this time' }}</template>
+    </p>
+    <LobbyUIButton
+      v-else-if="canUseHint"
+      class="trivia-question__hint"
+      variant="ghost"
+      size="sm"
+      @click="emit('hint')"
+    >
+      50/50
+    </LobbyUIButton>
+  </section>
+</template>
+
+<style scoped>
+.trivia-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: min(100%, 52rem);
+  margin-block: auto;
+  padding: var(--spacing-4);
+  font-family: var(--lui-font);
+  color: var(--lui-text-color);
+  text-shadow: var(--lui-text-shadow);
+}
+
+.trivia-question__status {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--lui-text-small);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.trivia-question__timer {
+  height: var(--spacing-2);
+  border-radius: var(--lui-radius-sketch-small);
+  background: var(--lui-stroke-faint);
+  overflow: hidden;
+}
+
+.trivia-question__timer-fill {
+  height: 100%;
+  background: var(--lui-focus-color);
+  transition: width 0.1s linear;
+}
+
+.trivia-question__text {
+  margin: 0;
+  font-size: var(--lui-text-medium);
+  font-weight: normal;
+  text-align: center;
+}
+
+.trivia-question__answers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trivia-question__answers li {
+  display: flex;
+}
+
+.trivia-question__answer {
+  flex: 1;
+}
+
+.trivia-question__answer-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--lui-text-small);
+
+  /* The outline offsets are em based, so they are worked out again at this size. */
+  text-shadow: var(--lui-text-shadow);
+}
+
+.trivia-question__answer-text--right {
+  color: var(--lui-answer-right);
+}
+
+.trivia-question__answer-text--wrong {
+  color: var(--lui-answer-wrong);
+}
+
+.trivia-question__answer-text--dim,
+.trivia-question__answer-text--hidden {
+  opacity: 0.4;
+}
+
+.trivia-question__points {
+  margin: 0;
+  text-align: center;
+  font-size: var(--lui-text-important);
+  color: var(--lui-focus-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.trivia-question__hint {
+  align-self: center;
+}
+
+@media (width <= 40rem) {
+  .trivia-question__answers {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
