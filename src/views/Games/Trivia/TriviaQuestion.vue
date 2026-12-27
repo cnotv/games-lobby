@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
-import { LobbyUIButton, LobbyUIKeyPill } from '@/components/LobbyUI'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { LobbyUIButton, LobbyUIFocusHint, LobbyUIKeyPill } from '@/components/LobbyUI'
+import { useMenuFocus } from '@/composables/useMenuFocus'
 import '@/assets/styles/lobby-ui.scss'
 import { ANSWER_KEYS } from './constants'
 import type { DealtQuestion, TriviaAnswerResult, TriviaReveal } from './types'
@@ -45,12 +46,24 @@ const handleKey = (event: KeyboardEvent): void => {
   if (index >= 0) chooseAnswer(index)
 }
 
-onMounted(() => window.addEventListener('keydown', handleKey))
+const panelReference = ref<HTMLElement | null>(null)
+const { focusedHint, inputSource, focusFirst } = useMenuFocus(panelReference)
+
+// Each question rebuilds its answer buttons, which drops focus, so it starts again on the first.
+watch(
+  () => props.question.index,
+  () => nextTick(focusFirst)
+)
+
+onMounted(() => {
+  focusFirst()
+  window.addEventListener('keydown', handleKey)
+})
 onUnmounted(() => window.removeEventListener('keydown', handleKey))
 </script>
 
 <template>
-  <section class="trivia-question">
+  <section ref="panelReference" class="trivia-question">
     <header class="trivia-question__status lui-slide-in">
       <span>{{ questionNumber }} / {{ totalQuestions || '∞' }}</span>
       <span v-if="lives !== null">Lives {{ lives }}</span>
@@ -69,7 +82,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
     <h2 class="trivia-question__text lui-slide-in lui-slide-in--2">{{ question.question }}</h2>
 
     <ul class="trivia-question__answers lui-slide-in lui-slide-in--3">
-      <li v-for="(option, index) in question.options" :key="option">
+      <li v-for="(option, index) in question.options" :key="option" data-lui-row>
         <LobbyUIButton
           class="trivia-question__answer"
           variant="ghost"
@@ -98,7 +111,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       </li>
     </ul>
 
-    <footer class="trivia-question__feedback">
+    <footer class="trivia-question__feedback" data-lui-row>
       <p v-if="myResult" class="trivia-question__points lui-slide-in">
         <template v-if="myResult.correct">+{{ myResult.points }}</template>
         <template v-else>{{ selectedIndex === null ? 'Too slow' : 'Not this time' }}</template>
@@ -107,6 +120,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
         50/50
       </LobbyUIButton>
     </footer>
+    <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
   </section>
 </template>
 
