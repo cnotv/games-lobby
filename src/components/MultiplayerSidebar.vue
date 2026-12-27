@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed } from 'vue'
 import { Check, Pencil } from 'lucide-vue-next'
 import type { ChatMessage } from '@webgamekit/chat'
 import { PlayerAvatar } from '@/components/Avatar'
 import { Chat } from '@/components/Chat'
-import { GAME_LABELS } from '@/views/Games/Lobby/constants'
-import { ROOM_ID_KEY } from '@/composables/useRoomId'
-import type { GameType } from '@/types/lobby'
 import '@/assets/styles/lobby-ui.scss'
 
 export type MultiplayerPlayer = {
@@ -35,12 +31,6 @@ const props = defineProps<{
   hideLocalPlayer?: boolean
 }>()
 
-const route = useRoute()
-const roomId = inject(ROOM_ID_KEY, undefined)
-const gameTitle = computed(() => GAME_LABELS[route.meta.game as GameType] ?? '')
-// A whole UUID is too long to read out to a friend; its first block is enough to tell rooms apart.
-const roomCode = computed(() => roomId?.value.split('-')[0].toUpperCase() ?? '')
-
 const emit = defineEmits<{
   send: [text: string]
 }>()
@@ -52,10 +42,6 @@ const listedPlayers = computed(() =>
 
 <template>
   <aside class="multiplayer-sidebar" :class="{ 'multiplayer-sidebar--compact': compact }">
-    <header v-if="!compact" class="multiplayer-sidebar__head">
-      <h2 class="multiplayer-sidebar__title">{{ gameTitle }}</h2>
-      <p v-if="roomCode" class="multiplayer-sidebar__room">Room {{ roomCode }}</p>
-    </header>
     <div class="multiplayer-sidebar__players">
       <ul class="multiplayer-sidebar__player-list">
         <li
@@ -106,28 +92,6 @@ const listedPlayers = computed(() =>
 </template>
 
 <style scoped>
-.multiplayer-sidebar__head {
-  flex-shrink: 0;
-}
-
-.multiplayer-sidebar__title {
-  margin: 0;
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-medium);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
-  text-transform: uppercase;
-}
-
-.multiplayer-sidebar__room {
-  margin: 0;
-  font-family: var(--lui-font);
-  font-size: var(--lui-text-small);
-  color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
-  opacity: 0.7;
-}
-
 .multiplayer-sidebar {
   display: flex;
   flex-direction: column;

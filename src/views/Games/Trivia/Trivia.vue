@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
+import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
 import { useRoomId } from '@/composables/useRoomId'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import { gameBackground } from '@/utils/gameBackground'
@@ -52,6 +53,18 @@ const { handleNameChange, handleColorChange, handleMatchFound, handleLeaveRoom }
 const lobbyPlayers = computed(() => [
   { id: LOCAL_PLAYER_ID, name: playerName.value, color: playerColor.value }
 ])
+
+const sidebarPlayers = computed((): MultiplayerPlayer[] =>
+  phase.value === 'lobby'
+    ? lobbyPlayers.value.map((player) => ({ ...player, score: 0, isHost: true }))
+    : store.playerList.map((player) => ({
+        id: player.id,
+        name: player.name,
+        color: player.color,
+        score: player.score,
+        isHost: player.id === store.hostId
+      }))
+)
 
 const handleConfigChange = (key: string, value: string | number | boolean): void => {
   config.value = { ...config.value, [key]: value }
@@ -159,5 +172,15 @@ const canUseHint = computed(() => store.config.hints && !!me.value && !me.value.
       @restart="startGame"
       @leave="backToLobby"
     />
+
+    <template #sidebar>
+      <MultiplayerSidebar
+        :players="sidebarPlayers"
+        :local-peer-id="LOCAL_PLAYER_ID"
+        :messages="messages"
+        chat-placeholder="Chat opens when others join"
+        chat-disabled
+      />
+    </template>
   </LobbyLayout>
 </template>

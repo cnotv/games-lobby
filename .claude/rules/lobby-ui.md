@@ -128,4 +128,4 @@ the view.
 
 Walkthrough: [`documentation/docs/guides/adding-game-to-lobby.md`](../../documentation/docs/guides/adding-game-to-lobby.md).
 
-- **One sidebar for every multiplayer game**: a game renders inside `LobbyLayout` and fills its `sidebar` slot with `MultiplayerSidebar`, opened by the Users button in the header. The sidebar names the game and the room, then lists the players and the chat. A game never draws its own players list or room label.
+- **One sidebar for every multiplayer game**: a game renders inside `LobbyLayout` and fills its `sidebar` slot with `MultiplayerSidebar`, opened by the Users button in the header. The sidebar holds the player's name and avatar, the players and the chat. A game never draws its own players list.
