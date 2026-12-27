@@ -120,10 +120,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
   padding: var(--spacing-4);
   font-family: var(--lui-font);
   color: var(--lui-text-color);
-  text-shadow: var(--lui-text-shadow);
 }
 
+/* A shadow in em units is worked out where it is declared and inherited as pixels, so each text
+   sets it at its own font size instead of taking the container's. */
 .trivia-question__status {
+  text-shadow: var(--lui-text-shadow);
   display: flex;
   justify-content: space-between;
   font-size: var(--lui-text-medium);
@@ -149,6 +151,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
   font-size: var(--lui-text-important);
   font-weight: normal;
   text-align: center;
+  text-shadow: var(--lui-text-shadow);
 }
 
 .trivia-question__answers {
@@ -245,6 +248,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
   line-height: inherit;
   color: var(--lui-focus-color);
   font-variant-numeric: tabular-nums;
+  text-shadow: var(--lui-text-shadow);
 }
 
 /* One line tall whether it holds the points, the hint or nothing, so the centred question never shifts. */

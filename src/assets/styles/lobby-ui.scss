@@ -17,15 +17,26 @@
   // Inverts the white→black + grey→white of the original `--shadow-text-game-large`
   // and keeps the soft drop, but in black for punch on the saturated game backdrop.
   --lui-text-color: #fff;
+
+  // Outline and drop both scale with the font size (1px floor keeps small text light), so one
+  // rule gives every text the same proportions.
   --lui-text-shadow:
-    -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111, 1px 1px 0 #111, -1px 0 0 #111, 1px 0 0 #111,
-    0 -1px 0 #111, 0 1px 0 #111, clamp(1px, 0.08em, 6px) clamp(1px, 0.1em, 7px) 0 #111;
+    calc(-1 * clamp(1px, 0.04em, 5px)) calc(-1 * clamp(1px, 0.04em, 5px)) 0 #111,
+    clamp(1px, 0.04em, 5px) calc(-1 * clamp(1px, 0.04em, 5px)) 0 #111,
+    calc(-1 * clamp(1px, 0.04em, 5px)) clamp(1px, 0.04em, 5px) 0 #111,
+    clamp(1px, 0.04em, 5px) clamp(1px, 0.04em, 5px) 0 #111,
+    calc(-1 * clamp(1px, 0.04em, 5px)) 0 0 #111, clamp(1px, 0.04em, 5px) 0 0 #111,
+    0 calc(-1 * clamp(1px, 0.04em, 5px)) 0 #111, 0 clamp(1px, 0.04em, 5px) 0 #111,
+    clamp(1px, 0.08em, 8px) clamp(1px, 0.1em, 10px) 0 #111;
   --lui-font: var(--font-playful);
 
   // The same outline and drop as --lui-text-shadow, as a filter, for icons: an svg takes no
   // text shadow, and a single drop-shadow made icons look unlike the text beside them.
-  --lui-icon-shadow: drop-shadow(1px 0 0 #111) drop-shadow(-1px 0 0 #111) drop-shadow(0 1px 0 #111)
-    drop-shadow(0 -1px 0 #111) drop-shadow(clamp(1px, 0.08em, 6px) clamp(1px, 0.1em, 7px) 0 #111);
+  --lui-icon-shadow: drop-shadow(clamp(1px, 0.04em, 5px) 0 0 #111)
+    drop-shadow(calc(-1 * clamp(1px, 0.04em, 5px)) 0 0 #111)
+    drop-shadow(0 clamp(1px, 0.04em, 5px) 0 #111)
+    drop-shadow(0 calc(-1 * clamp(1px, 0.04em, 5px)) 0 #111)
+    drop-shadow(clamp(1px, 0.08em, 8px) clamp(1px, 0.1em, 10px) 0 #111);
 
   // The dark ink of that outline, for drawn strokes (arrows, sketches) that cannot take a
   // text shadow and carry the same black-under-white look with a wider stroke beneath.
