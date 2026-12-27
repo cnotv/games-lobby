@@ -293,8 +293,14 @@ onMounted(() => {
   flex-direction: column;
   align-items: stretch;
 
+  /* Larger than the kit defaults so a setup page reads across the room; Start keeps the default. */
+  --lui-text-medium: clamp(1.6rem, 4.2vw, 2.9rem);
+  --lui-text-small: clamp(1.15rem, 3vw, 2.1rem);
+  --lui-text-tiny: clamp(0.95rem, 2.2vw, 1.6rem);
+  --lui-text-micro: clamp(0.8rem, 1.7vw, 1.25rem);
+
   /* Fixed width so the wizard does not resize when switching tabs. */
-  width: min(36rem, 100%);
+  width: min(52rem, 100%);
   max-width: 100%;
 }
 
@@ -304,7 +310,7 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--spacing-3);
   width: 100%;
-  max-width: 36rem;
+  max-width: 52rem;
   margin: 0 auto;
   padding: var(--spacing-4);
   box-sizing: border-box;
