@@ -17,7 +17,7 @@ The mode is a lobby option, and every mode works alone and with others (2 to 8 p
 | Mode | Rule |
 | --- | --- |
 | Classic | Fixed number of questions (10 default). Same question for everyone at once; the round ends when all have answered or the timer expires. Streak multiplier. |
-| Survival | Three lives, a wrong or missed answer costs one. Difficulty ramps every 5 questions. Alone: play until out. With others: last player standing wins, ties broken by score. |
+| Survival | Three lives, a wrong or missed answer costs one. Questions are split into thirds, easy then medium then hard, so difficulty only rises. Alone: play until out. With others: last player standing wins, ties broken by score. |
 
 Lobby options (all `LobbyConfigField`s, per LobbyUI rules):
 - Mode: select (Classic, Survival).

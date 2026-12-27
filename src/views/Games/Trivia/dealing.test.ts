@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dealOptions, pickQuestions, seededShuffle, survivalDifficultyAt } from './dealing'
+import { dealOptions, pickQuestions, seededShuffle } from './dealing'
 import type { TriviaDifficulty, TriviaQuestion } from './types'
 
 const question = (id: string, difficulty: TriviaDifficulty): TriviaQuestion => ({
@@ -51,19 +51,6 @@ describe('dealOptions', () => {
   })
 })
 
-describe('survivalDifficultyAt', () => {
-  it('ramps every five questions and stops at hard', () => {
-    expect([0, 4, 5, 9, 10, 99].map(survivalDifficultyAt)).toEqual([
-      'easy',
-      'easy',
-      'medium',
-      'medium',
-      'hard',
-      'hard'
-    ])
-  })
-})
-
 describe('pickQuestions', () => {
   it('takes the asked number of a difficulty in classic mode', () => {
     const picked = pickQuestions(
@@ -86,15 +73,46 @@ describe('pickQuestions', () => {
     expect(pickQuestions(bank, config, 's')).toEqual(pickQuestions(bank, config, 's'))
   })
 
-  it('orders survival easy, medium, then hard, five at a time', () => {
+  it('spreads survival over easy, medium and hard, rising all the way', () => {
     const picked = pickQuestions(
       bank,
       { mode: 'survival', difficulty: 'mixed', questionCount: 0 },
       's'
     )
-    expect(picked.slice(0, 5).every((entry) => entry.difficulty === 'easy')).toBe(true)
-    expect(picked.slice(5, 10).every((entry) => entry.difficulty === 'medium')).toBe(true)
-    expect(picked.slice(10, 15).every((entry) => entry.difficulty === 'hard')).toBe(true)
+    const levels = picked.map((entry) => entry.difficulty)
+    expect(levels).toEqual([
+      ...Array(12).fill('easy'),
+      ...Array(12).fill('medium'),
+      ...Array(12).fill('hard')
+    ])
     expect(new Set(picked.map((entry) => entry.id)).size).toBe(picked.length)
+  })
+
+  it('keeps the spread when the bank is large', () => {
+    const large = Array.from({ length: 300 }, (_, index) =>
+      question(`q${index}`, (['easy', 'medium', 'hard'] as const)[index % 3])
+    )
+    const levels = pickQuestions(
+      large,
+      { mode: 'survival', difficulty: 'mixed', questionCount: 0 },
+      's'
+    ).map((entry) => entry.difficulty)
+    expect(levels.filter((level) => level === 'easy')).toHaveLength(20)
+    expect(levels.filter((level) => level === 'medium')).toHaveLength(20)
+    expect(levels.filter((level) => level === 'hard')).toHaveLength(20)
+    expect(levels.slice(0, 20).every((level) => level === 'easy')).toBe(true)
+  })
+
+  it('moves a missing level share to the next harder one', () => {
+    const noMedium = bank.filter((entry) => entry.difficulty !== 'medium')
+    const picked = pickQuestions(
+      noMedium,
+      { mode: 'survival', difficulty: 'mixed', questionCount: 0 },
+      's'
+    )
+    expect(picked.map((entry) => entry.difficulty)).toEqual([
+      ...Array(8).fill('easy'),
+      ...Array(12).fill('hard')
+    ])
   })
 })
