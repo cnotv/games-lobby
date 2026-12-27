@@ -55,7 +55,8 @@ export interface DealtQuestion {
   options: string[]
   difficulty: TriviaDifficulty
   index: number
-  endsAt: number
+  /** null when the question has no time limit. */
+  endsAt: number | null
 }
 
 export interface TriviaAnswer {
