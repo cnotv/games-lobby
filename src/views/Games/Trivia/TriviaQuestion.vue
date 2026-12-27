@@ -160,18 +160,23 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
 
 .trivia-question__answer {
   flex: 1;
+  padding: 0;
 }
 
 .trivia-question__answer-text {
   display: inline-flex;
+  flex: 1;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-2);
 
   /* The tick is 1.6em tall, so the row is held that tall before it shows. */
   min-height: 1.6em;
   padding: var(--spacing-2) var(--spacing-3);
   border: 0.25rem solid transparent;
-  border-radius: var(--lui-radius-sketch-small);
+
+  /* Fills the button and shares its corners, so the focus outline hugs the answer. */
+  border-radius: inherit;
   font-size: var(--lui-text-medium);
 
   /* The outline offsets are em based, so they are worked out again at this size. */
