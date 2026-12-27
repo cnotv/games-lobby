@@ -127,3 +127,5 @@ the view.
 - Options that shape a round sit on the page; what is about the player sits in the panel.
 
 Walkthrough: [`documentation/docs/guides/adding-game-to-lobby.md`](../../documentation/docs/guides/adding-game-to-lobby.md).
+
+- **One sidebar for every multiplayer game**: a game renders inside `LobbyLayout` and fills its `sidebar` slot with `MultiplayerSidebar`, opened by the Users button in the header. The sidebar holds the player's name and avatar, the players and the chat. A game never draws its own players list.
