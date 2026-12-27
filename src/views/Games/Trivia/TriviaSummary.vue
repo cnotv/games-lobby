@@ -154,6 +154,7 @@ onMounted(() =>
   font-size: var(--lui-text-important);
   font-weight: normal;
   color: var(--lui-focus-color);
+  text-shadow: var(--lui-text-shadow);
 }
 
 .trivia-summary__ranking {
