@@ -320,33 +320,13 @@ onMounted(() => {
   justify-content: space-between;
 }
 
-/* Zoom scales text, sliders and gaps together, so the layout keeps its proportions. The height steps keep
-   all seven rows on screen: at zoom 1 they need about 560px. */
+/* Only the text grows; the column keeps its width and spacing. */
 .lui-wizard--fill {
-  width: 100%;
-}
-
-.lui-wizard--fill .lui-wizard__body,
-.lui-wizard--fill .lui-wizard__results {
-  max-width: none;
-}
-
-@media (width >= 1000px) and (height >= 700px) {
-  .lui-wizard--fill {
-    zoom: 1.5;
-  }
-}
-
-@media (width >= 1400px) and (height >= 1000px) {
-  .lui-wizard--fill {
-    zoom: 2;
-  }
-}
-
-@media (width >= 1800px) and (height >= 1250px) {
-  .lui-wizard--fill {
-    zoom: 2.5;
-  }
+  --lui-text-important: clamp(2.6rem, 6.5vw, 4.2rem);
+  --lui-text-medium: clamp(1.8rem, 3.4vw, 2.25rem);
+  --lui-text-small: clamp(1.3rem, 2.3vw, 1.6rem);
+  --lui-text-tiny: clamp(1.1rem, 1.7vw, 1.3rem);
+  --lui-text-micro: clamp(0.9rem, 1.3vw, 1rem);
 }
 
 @media (width <= 720px) {
