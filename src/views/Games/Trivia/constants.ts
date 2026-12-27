@@ -4,7 +4,6 @@ export const STREAK_STEP = 0.1
 export const STREAK_BONUS_CAP = 0.5
 export const FIRST_CORRECT_BONUS = 25
 export const SURVIVAL_LIVES = 3
-export const SURVIVAL_RAMP_EVERY = 5
 export const SURVIVAL_MAX_QUESTIONS = 60
 export const REVEAL_MS = 3000
 export const MAX_PLAYERS = 8

@@ -1,5 +1,5 @@
-import { SURVIVAL_MAX_QUESTIONS, SURVIVAL_RAMP_EVERY } from './constants'
-import type { DealtOptions, TriviaConfig, TriviaDifficulty, TriviaQuestion } from './types'
+import { SURVIVAL_MAX_QUESTIONS } from './constants'
+import type { DealtOptions, TriviaConfig, TriviaQuestion } from './types'
 
 const hashSeed = (seed: string): number =>
   [...seed].reduce(
@@ -43,40 +43,30 @@ export const dealOptions = (question: TriviaQuestion, seed: string): DealtOption
   return { options, correctIndex: options.indexOf(question.correct) }
 }
 
-/**
- * Difficulty of the nth Survival question: easy, then medium, then hard, stepping every few questions.
- * @param index - zero based question index
- * @returns the target difficulty
- */
-export const survivalDifficultyAt = (index: number): TriviaDifficulty =>
-  (['easy', 'medium', 'hard'] as const)[Math.min(2, Math.floor(index / SURVIVAL_RAMP_EVERY))]
-
 const matchesDifficulty = (
   question: TriviaQuestion,
   difficulty: TriviaConfig['difficulty']
 ): boolean => difficulty === 'mixed' || question.difficulty === difficulty
 
-const takeNextAtDifficulty = (
-  ordered: TriviaQuestion[],
-  index: number,
-  remaining: TriviaQuestion[]
-): { ordered: TriviaQuestion[]; remaining: TriviaQuestion[] } => {
-  const wanted = survivalDifficultyAt(index)
-  const found = remaining.find((question) => question.difficulty === wanted) ?? remaining[0]
-  return {
-    ordered: [...ordered, found],
-    remaining: remaining.filter((question) => question !== found)
-  }
+const SURVIVAL_LEVELS = ['easy', 'medium', 'hard'] as const
+
+const orderForSurvival = (pool: TriviaQuestion[]): TriviaQuestion[] => {
+  const total = Math.min(pool.length, SURVIVAL_MAX_QUESTIONS)
+  const levelShare = Math.ceil(total / SURVIVAL_LEVELS.length)
+  const { picked } = SURVIVAL_LEVELS.reduce<{ picked: TriviaQuestion[]; owed: number }>(
+    ({ picked: sofar, owed }, level) => {
+      const available = pool.filter((question) => question.difficulty === level)
+      const wanted = Math.min(levelShare + owed, total - sofar.length)
+      const taken = available.slice(0, wanted)
+      return { picked: [...sofar, ...taken], owed: wanted - taken.length }
+    },
+    { picked: [], owed: 0 }
+  )
+  return picked
 }
 
-const orderForSurvival = (pool: TriviaQuestion[]): TriviaQuestion[] =>
-  pool.reduce<{ ordered: TriviaQuestion[]; remaining: TriviaQuestion[] }>(
-    ({ ordered, remaining }, _question, index) => takeNextAtDifficulty(ordered, index, remaining),
-    { ordered: [], remaining: pool }
-  ).ordered
-
 /**
- * Picks the questions of a game from a bank. Survival orders them easy to hard, five at a time per level.
+ * Picks the questions of a game from a bank. Survival spreads them over easy, medium and hard in thirds, so the difficulty only rises.
  * @param bank - every question of the chosen categories
  * @param config - mode, difficulty and how many questions
  * @param seed - shared seed so every peer gets the same list
@@ -92,5 +82,5 @@ export const pickQuestions = (
     seed
   )
   if (config.mode === 'classic') return shuffled.slice(0, config.questionCount)
-  return orderForSurvival(shuffled.slice(0, SURVIVAL_MAX_QUESTIONS))
+  return orderForSurvival(shuffled)
 }
