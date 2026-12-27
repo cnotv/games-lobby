@@ -43,6 +43,8 @@ const props = withDefaults(
     canStart?: boolean
     /** The game cannot be played alone, so its room starts open to others. */
     needsOthers?: boolean
+    /** Scales the whole setup up so its text fills the screen, for a game with few options. */
+    fill?: boolean
   }>(),
   { canStart: true }
 )
@@ -175,7 +177,7 @@ onMounted(() => {
 <template>
   <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
 
-  <section ref="wizardRoot" class="lui-wizard">
+  <section ref="wizardRoot" class="lui-wizard" :class="{ 'lui-wizard--fill': fill }">
     <div v-if="!showResults" class="lui-wizard__body">
       <div v-if="controls || actionTabLabel" class="lui-wizard__tabs" data-lui-row>
         <LobbyUIOptionToggle
@@ -316,6 +318,35 @@ onMounted(() => {
 
 .lui-wizard__nav--results {
   justify-content: space-between;
+}
+
+/* Zoom scales text, sliders and gaps together, so the layout keeps its proportions. The height steps keep
+   all seven rows on screen: at zoom 1 they need about 560px. */
+.lui-wizard--fill {
+  width: 100%;
+}
+
+.lui-wizard--fill .lui-wizard__body,
+.lui-wizard--fill .lui-wizard__results {
+  max-width: none;
+}
+
+@media (width >= 1000px) and (height >= 700px) {
+  .lui-wizard--fill {
+    zoom: 1.5;
+  }
+}
+
+@media (width >= 1400px) and (height >= 1000px) {
+  .lui-wizard--fill {
+    zoom: 2;
+  }
+}
+
+@media (width >= 1800px) and (height >= 1250px) {
+  .lui-wizard--fill {
+    zoom: 2.5;
+  }
 }
 
 @media (width <= 720px) {

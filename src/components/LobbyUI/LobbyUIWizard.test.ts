@@ -25,7 +25,10 @@ const router = createRouter({
   routes: [{ path: '/', component: { render: () => null } }]
 })
 
-const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.fn()) =>
+const mountWizard = (
+  extra: { needsOthers?: boolean; fill?: boolean } = {},
+  setRoomHidden = vi.fn()
+) =>
   mount(LobbyUIWizard, {
     global: { plugins: [createPinia(), router], provide: { setRoomHidden } },
     props: {
@@ -45,6 +48,11 @@ describe('LobbyUIWizard', () => {
   beforeEach(() => {
     localStorage.clear()
     startSearching.mockClear()
+  })
+
+  it('scales up to fill the screen only when asked to', () => {
+    expect(mountWizard().find('.lui-wizard').classes()).not.toContain('lui-wizard--fill')
+    expect(mountWizard({ fill: true }).find('.lui-wizard').classes()).toContain('lui-wizard--fill')
   })
 
   it('remembers the Private choice for the next visit', async () => {
