@@ -289,6 +289,8 @@ onMounted(() => {
   flex: 1;
 }
 
+/* Auto margins above the first row and above Start split the spare height, centring the options. */
+.lui-wizard__body > :first-child,
 .lui-wizard__body > .lui-wizard__nav {
   margin-top: auto;
 }
