@@ -5,6 +5,7 @@ import { useOwnRoomIdOutOfUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
 import {
+  lobbyConfigStorageKey,
   omitConfigKey,
   pickRestorableValues,
   readSavedConfig,
@@ -90,7 +91,7 @@ const isPrivate = ref(storedPrivacy === null ? !props.needsOthers : storedPrivac
 
 // The host's options are kept per game and put back as the setup opens. A saved option waits until
 // the form offers it, as some fields only appear once another is set.
-const configKey = `lobby-config:${props.matchmakerRoom}`
+const configKey = lobbyConfigStorageKey(props.matchmakerRoom)
 const unrestoredConfig = ref<SavedLobbyConfig>(props.isHost ? readSavedConfig(configKey) : {})
 
 const restoreSavedConfig = (): void => {
@@ -227,10 +228,7 @@ onMounted(() => {
       </ControlsMapperConfig>
 
       <template v-else>
-        <LobbyUIWizardForm
-          :config-fields="configFields"
-          @config-change="handleConfigChange"
-        >
+        <LobbyUIWizardForm :config-fields="configFields" @config-change="handleConfigChange">
           <template #profile-extra>
             <slot name="profile-extra" />
           </template>

@@ -1,6 +1,14 @@
 import type { LobbyConfigField, LobbyConfigValue } from '@/types/lobbyWizard'
 import { readStorage, writeStorage } from '@/utils/storage'
 
+/**
+ * The key one game's remembered options are saved under.
+ * @param matchmakerRoom The game's matchmaker room, which names the game.
+ * @returns The storage key.
+ */
+export const lobbyConfigStorageKey = (matchmakerRoom: string): string =>
+  `lobby-config:${matchmakerRoom}`
+
 export type SavedLobbyConfig = Record<string, LobbyConfigValue>
 
 const isConfigValue = (value: unknown): value is LobbyConfigValue =>

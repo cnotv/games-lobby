@@ -4,7 +4,7 @@ import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyConfigField } from '@/types/lobbyWizard'
 import type { MgPlayer } from '@/stores/minigolf'
-import { readSavedConfig, saveConfigValue } from '@/utils/lobbyConfigMemory'
+import { lobbyConfigStorageKey, readSavedConfig, saveConfigValue } from '@/utils/lobbyConfigMemory'
 import { MATCHMAKER_ROOM } from './constants'
 import { HOLES, CONTROLS_CONFIG } from './config'
 import { holeToSvgPaths } from './helpers/holePreview'
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const HOLES_FIELD_KEY = 'holes'
-const configStorageKey = `lobby-config:${MATCHMAKER_ROOM}`
+const configStorageKey = lobbyConfigStorageKey(MATCHMAKER_ROOM)
 
 const parseSavedHoles = (): number[] => {
   const saved = readSavedConfig(configStorageKey)[HOLES_FIELD_KEY]

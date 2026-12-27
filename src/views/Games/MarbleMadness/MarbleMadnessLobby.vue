@@ -9,7 +9,7 @@ import {
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyPlayer } from '@/types/lobbyWizard'
 import { MATCHMAKER_ROOM, TRACK_SELECT_FIELD, MARBLE_OPTIONS, CONTROLS_CONFIG } from './config'
-import { readSavedConfig, saveConfigValue } from '@/utils/lobbyConfigMemory'
+import { lobbyConfigStorageKey, readSavedConfig, saveConfigValue } from '@/utils/lobbyConfigMemory'
 import type { GameMode } from './types'
 
 const props = defineProps<{
@@ -42,7 +42,7 @@ const MODE_OPTIONS = [
   { value: 'rush', label: 'Rush' }
 ]
 
-const configStorageKey = `lobby-config:${MATCHMAKER_ROOM}`
+const configStorageKey = lobbyConfigStorageKey(MATCHMAKER_ROOM)
 
 const changeMode = (mode: GameMode): void => {
   saveConfigValue(configStorageKey, 'mode', mode)
