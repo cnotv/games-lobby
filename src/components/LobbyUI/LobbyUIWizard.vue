@@ -293,11 +293,11 @@ onMounted(() => {
   flex-direction: column;
   align-items: stretch;
 
-  /* Larger than the kit defaults so a setup page reads across the room; Start keeps the default. */
-  --lui-text-medium: clamp(1.6rem, 4.2vw, 2.9rem);
-  --lui-text-small: clamp(1.15rem, 3vw, 2.1rem);
-  --lui-text-tiny: clamp(0.95rem, 2.2vw, 1.6rem);
-  --lui-text-micro: clamp(0.8rem, 1.7vw, 1.25rem);
+  /* Larger than the kit defaults so a setup page reads across the room, and shrunk on a short window so it still fits; Start keeps the default. */
+  --lui-text-medium: clamp(1.6rem, min(4.2vw, 4vh), 2.9rem);
+  --lui-text-small: clamp(1.15rem, min(3vw, 2.8vh), 2.1rem);
+  --lui-text-tiny: clamp(0.95rem, min(2.2vw, 2.1vh), 1.6rem);
+  --lui-text-micro: clamp(0.8rem, min(1.7vw, 1.6vh), 1.25rem);
 
   /* Fixed width so the wizard does not resize when switching tabs. */
   width: min(52rem, 100%);
@@ -348,6 +348,13 @@ onMounted(() => {
 
 .lui-wizard__nav--results {
   justify-content: space-between;
+}
+
+@media (height <= 700px) {
+  .lui-wizard__body {
+    gap: var(--spacing-1);
+    padding-block: var(--spacing-2);
+  }
 }
 
 @media (width <= 720px) {
