@@ -79,7 +79,6 @@ const configFields = computed((): LobbyConfigField[] => [
     :room-id="roomId"
     :matchmaker-room="MATCHMAKER_ROOM"
     :config-fields="configFields"
-    fill
     @update:player-name="emit('update:playerName', $event)"
     @update:player-color="emit('update:playerColor', $event)"
     @name-change="emit('nameChange')"

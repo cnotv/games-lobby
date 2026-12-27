@@ -43,8 +43,6 @@ const props = withDefaults(
     canStart?: boolean
     /** The game cannot be played alone, so its room starts open to others. */
     needsOthers?: boolean
-    /** Scales the whole setup up so its text fills the screen, for a game with few options. */
-    fill?: boolean
   }>(),
   { canStart: true }
 )
@@ -177,7 +175,7 @@ onMounted(() => {
 <template>
   <LobbyUIFocusHint :hint="focusedHint" :visible="inputSource === 'gamepad'" />
 
-  <section ref="wizardRoot" class="lui-wizard" :class="{ 'lui-wizard--fill': fill }">
+  <section ref="wizardRoot" class="lui-wizard">
     <div v-if="!showResults" class="lui-wizard__body">
       <div v-if="controls || actionTabLabel" class="lui-wizard__tabs" data-lui-row>
         <LobbyUIOptionToggle
@@ -269,8 +267,14 @@ onMounted(() => {
   flex-direction: column;
   align-items: stretch;
 
+  /* Larger than the kit defaults so a setup page reads across the room; Start keeps the default. */
+  --lui-text-medium: clamp(1.6rem, 4.2vw, 2.9rem);
+  --lui-text-small: clamp(1.15rem, 3vw, 2.1rem);
+  --lui-text-tiny: clamp(0.95rem, 2.2vw, 1.6rem);
+  --lui-text-micro: clamp(0.8rem, 1.7vw, 1.25rem);
+
   /* Fixed width so the wizard does not resize when switching tabs. */
-  width: min(36rem, 100%);
+  width: min(52rem, 100%);
   max-width: 100%;
 }
 
@@ -280,7 +284,7 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--spacing-3);
   width: 100%;
-  max-width: 36rem;
+  max-width: 52rem;
   margin: 0 auto;
   padding: var(--spacing-4);
   box-sizing: border-box;
@@ -318,20 +322,6 @@ onMounted(() => {
 
 .lui-wizard__nav--results {
   justify-content: space-between;
-}
-
-/* The text grows and the column widens to hold it; Start keeps its size. */
-.lui-wizard--fill {
-  --lui-text-medium: clamp(2rem, 4.2vw, 2.9rem);
-  --lui-text-small: clamp(1.5rem, 3vw, 2.1rem);
-  --lui-text-tiny: clamp(1.2rem, 2.2vw, 1.6rem);
-  --lui-text-micro: clamp(1rem, 1.7vw, 1.25rem);
-
-  width: min(52rem, 100%);
-}
-
-.lui-wizard--fill .lui-wizard__body {
-  max-width: 52rem;
 }
 
 @media (width <= 720px) {
