@@ -1,0 +1,98 @@
+[
+  {
+    "id": "math-01",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is 7 times 8?",
+    "correct": "56",
+    "wrong": ["54", "48", "64"]
+  },
+  {
+    "id": "math-02",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the square root of 81?",
+    "correct": "9",
+    "wrong": ["8", "7", "11"]
+  },
+  {
+    "id": "math-03",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many sides does a hexagon have?",
+    "correct": "Six",
+    "wrong": ["Five", "Seven", "Eight"]
+  },
+  {
+    "id": "math-04",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is 15 plus 27?",
+    "correct": "42",
+    "wrong": ["41", "43", "32"]
+  },
+  {
+    "id": "math-05",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is 25 percent of 240?",
+    "correct": "60",
+    "wrong": ["50", "80", "48"]
+  },
+  {
+    "id": "math-06",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the sum of the interior angles of a triangle?",
+    "correct": "180 degrees",
+    "wrong": ["90 degrees", "270 degrees", "360 degrees"]
+  },
+  {
+    "id": "math-07",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the next prime number after 13?",
+    "correct": "17",
+    "wrong": ["15", "19", "21"]
+  },
+  {
+    "id": "math-08",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is 2 to the power of 10?",
+    "correct": "1024",
+    "wrong": ["512", "2048", "1000"]
+  },
+  {
+    "id": "math-09",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the derivative of x squared?",
+    "correct": "2x",
+    "wrong": ["x", "x squared", "2"]
+  },
+  {
+    "id": "math-10",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the sum of all whole numbers from 1 to 100?",
+    "correct": "5050",
+    "wrong": ["5000", "5100", "4950"]
+  },
+  {
+    "id": "math-11",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "How many radians are in one full turn of a circle?",
+    "correct": "2 pi",
+    "wrong": ["pi", "4 pi", "pi over 2"]
+  },
+  {
+    "id": "math-12",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is 0 factorial?",
+    "correct": "1",
+    "wrong": ["0", "10", "Undefined"]
+  }
+]

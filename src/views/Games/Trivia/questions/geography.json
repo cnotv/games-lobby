@@ -1,0 +1,98 @@
+[
+  {
+    "id": "geography-01",
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "What is the capital of France?",
+    "correct": "Paris",
+    "wrong": ["Lyon", "Marseille", "Nice"]
+  },
+  {
+    "id": "geography-02",
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "Which is the largest ocean on Earth?",
+    "correct": "The Pacific Ocean",
+    "wrong": ["The Atlantic Ocean", "The Indian Ocean", "The Arctic Ocean"]
+  },
+  {
+    "id": "geography-03",
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "On which continent is Egypt?",
+    "correct": "Africa",
+    "wrong": ["Asia", "Europe", "South America"]
+  },
+  {
+    "id": "geography-04",
+    "category": "geography",
+    "difficulty": "easy",
+    "question": "Which country has Tokyo as its capital?",
+    "correct": "Japan",
+    "wrong": ["China", "South Korea", "Thailand"]
+  },
+  {
+    "id": "geography-05",
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "What is the longest river in South America?",
+    "correct": "The Amazon",
+    "wrong": ["The Orinoco", "The Parana", "The Sao Francisco"]
+  },
+  {
+    "id": "geography-06",
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "What is the capital of Canada?",
+    "correct": "Ottawa",
+    "wrong": ["Toronto", "Vancouver", "Montreal"]
+  },
+  {
+    "id": "geography-07",
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "Which is the largest hot desert in the world?",
+    "correct": "The Sahara",
+    "wrong": ["The Gobi", "The Kalahari", "The Arabian Desert"]
+  },
+  {
+    "id": "geography-08",
+    "category": "geography",
+    "difficulty": "medium",
+    "question": "In which country is Mount Kilimanjaro?",
+    "correct": "Tanzania",
+    "wrong": ["Kenya", "Uganda", "Ethiopia"]
+  },
+  {
+    "id": "geography-09",
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "What is the capital of Australia?",
+    "correct": "Canberra",
+    "wrong": ["Sydney", "Melbourne", "Perth"]
+  },
+  {
+    "id": "geography-10",
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "Which country has the most time zones when its overseas territories are counted?",
+    "correct": "France",
+    "wrong": ["Russia", "The United States", "The United Kingdom"]
+  },
+  {
+    "id": "geography-11",
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "What is the smallest country in the world by area?",
+    "correct": "Vatican City",
+    "wrong": ["Monaco", "San Marino", "Liechtenstein"]
+  },
+  {
+    "id": "geography-12",
+    "category": "geography",
+    "difficulty": "hard",
+    "question": "Which strait separates Spain from Morocco?",
+    "correct": "The Strait of Gibraltar",
+    "wrong": ["The Bosphorus", "The Strait of Hormuz", "The Strait of Messina"]
+  }
+]

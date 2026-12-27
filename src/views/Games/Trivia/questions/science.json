@@ -1,0 +1,98 @@
+[
+  {
+    "id": "science-01",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What gas do plants absorb from the air for photosynthesis?",
+    "correct": "Carbon dioxide",
+    "wrong": ["Oxygen", "Nitrogen", "Helium"]
+  },
+  {
+    "id": "science-02",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which planet is known as the Red Planet?",
+    "correct": "Mars",
+    "wrong": ["Venus", "Jupiter", "Mercury"]
+  },
+  {
+    "id": "science-03",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the chemical formula for water?",
+    "correct": "H2O",
+    "wrong": ["CO2", "O2", "HO"]
+  },
+  {
+    "id": "science-04",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many legs does an insect have?",
+    "correct": "Six",
+    "wrong": ["Four", "Eight", "Ten"]
+  },
+  {
+    "id": "science-05",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the hardest natural substance on Earth?",
+    "correct": "Diamond",
+    "wrong": ["Quartz", "Granite", "Steel"]
+  },
+  {
+    "id": "science-06",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which part of a cell contains its genetic material?",
+    "correct": "The nucleus",
+    "wrong": ["The ribosome", "The cell wall", "The vacuole"]
+  },
+  {
+    "id": "science-07",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the approximate speed of light in a vacuum?",
+    "correct": "300,000 km per second",
+    "wrong": ["30,000 km per second", "3,000,000 km per second", "150,000 km per second"]
+  },
+  {
+    "id": "science-08",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the most abundant gas in Earth's atmosphere?",
+    "correct": "Nitrogen",
+    "wrong": ["Oxygen", "Argon", "Carbon dioxide"]
+  },
+  {
+    "id": "science-09",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the atomic number of carbon?",
+    "correct": "6",
+    "wrong": ["12", "8", "4"]
+  },
+  {
+    "id": "science-10",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the SI unit of electrical resistance?",
+    "correct": "Ohm",
+    "wrong": ["Volt", "Ampere", "Watt"]
+  },
+  {
+    "id": "science-11",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which scientist formulated the three laws of planetary motion?",
+    "correct": "Johannes Kepler",
+    "wrong": ["Galileo Galilei", "Isaac Newton", "Tycho Brahe"]
+  },
+  {
+    "id": "science-12",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the name of the process by which a solid turns directly into a gas?",
+    "correct": "Sublimation",
+    "wrong": ["Condensation", "Deposition", "Evaporation"]
+  }
+]

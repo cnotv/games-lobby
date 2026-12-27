@@ -1,0 +1,98 @@
+[
+  {
+    "id": "history-01",
+    "category": "history",
+    "difficulty": "easy",
+    "question": "In which year did World War II end?",
+    "correct": "1945",
+    "wrong": ["1939", "1918", "1950"]
+  },
+  {
+    "id": "history-02",
+    "category": "history",
+    "difficulty": "easy",
+    "question": "Who was the first President of the United States?",
+    "correct": "George Washington",
+    "wrong": ["Thomas Jefferson", "Abraham Lincoln", "John Adams"]
+  },
+  {
+    "id": "history-03",
+    "category": "history",
+    "difficulty": "easy",
+    "question": "Which ancient civilisation built the pyramids of Giza?",
+    "correct": "The Egyptians",
+    "wrong": ["The Romans", "The Greeks", "The Aztecs"]
+  },
+  {
+    "id": "history-04",
+    "category": "history",
+    "difficulty": "easy",
+    "question": "What was the name of the ship that carried the Pilgrims to America in 1620?",
+    "correct": "The Mayflower",
+    "wrong": ["The Santa Maria", "The Endeavour", "The Beagle"]
+  },
+  {
+    "id": "history-05",
+    "category": "history",
+    "difficulty": "medium",
+    "question": "In which year did the Berlin Wall fall?",
+    "correct": "1989",
+    "wrong": ["1961", "1991", "1979"]
+  },
+  {
+    "id": "history-06",
+    "category": "history",
+    "difficulty": "medium",
+    "question": "Who was British Prime Minister for most of World War II?",
+    "correct": "Winston Churchill",
+    "wrong": ["Neville Chamberlain", "Clement Attlee", "Anthony Eden"]
+  },
+  {
+    "id": "history-07",
+    "category": "history",
+    "difficulty": "medium",
+    "question": "In which year did the French Revolution begin?",
+    "correct": "1789",
+    "wrong": ["1776", "1799", "1815"]
+  },
+  {
+    "id": "history-08",
+    "category": "history",
+    "difficulty": "medium",
+    "question": "In which year was the Magna Carta sealed?",
+    "correct": "1215",
+    "wrong": ["1066", "1315", "1415"]
+  },
+  {
+    "id": "history-09",
+    "category": "history",
+    "difficulty": "hard",
+    "question": "Which treaty ended the Thirty Years' War in 1648?",
+    "correct": "The Peace of Westphalia",
+    "wrong": ["The Treaty of Versailles", "The Treaty of Utrecht", "The Congress of Vienna"]
+  },
+  {
+    "id": "history-10",
+    "category": "history",
+    "difficulty": "hard",
+    "question": "Who was the first emperor of Rome?",
+    "correct": "Augustus",
+    "wrong": ["Julius Caesar", "Nero", "Constantine"]
+  },
+  {
+    "id": "history-11",
+    "category": "history",
+    "difficulty": "hard",
+    "question": "In which year did Constantinople fall to the Ottomans?",
+    "correct": "1453",
+    "wrong": ["1204", "1492", "1389"]
+  },
+  {
+    "id": "history-12",
+    "category": "history",
+    "difficulty": "hard",
+    "question": "Which battle in 1066 led to the Norman conquest of England?",
+    "correct": "The Battle of Hastings",
+    "wrong": ["The Battle of Agincourt", "The Battle of Bosworth", "The Battle of Crecy"]
+  }
+]
