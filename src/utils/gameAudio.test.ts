@@ -67,6 +67,13 @@ describe('game audio config', () => {
     expect(GAME_SFX.bubbles?.ceilingDrop).toBeDefined()
   })
 
+  it('gives Trivia the sounds its round needs', () => {
+    ;['start', 'correct', 'wrong', 'timeout', 'tick', 'end'].forEach((name) =>
+      expect(GAME_SFX.trivia?.[name], name).toBeDefined()
+    )
+    expect(GAME_MUSIC.trivia).toBeDefined()
+  })
+
   it('only uses note names the parser understands', () => {
     tracks.forEach(([game, track]) => {
       const tokens = [...track.lead.split(' '), ...track.bass.split(' ')].filter(

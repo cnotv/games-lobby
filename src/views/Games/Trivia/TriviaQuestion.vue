@@ -76,6 +76,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
             :class="answerState(index) && `trivia-question__answer-text--${answerState(index)}`"
           >
             <LobbyUIKeyPill :keyboard="[ANSWER_KEYS[index]]" />
+            <svg
+              v-if="answerState(index) === 'right' || answerState(index) === 'wrong'"
+              class="trivia-question__mark"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                :d="answerState(index) === 'right' ? 'M4 12.5l5 5L20 6' : 'M5 5l14 14M19 5L5 19'"
+              />
+            </svg>
             {{ option }}
           </span>
         </LobbyUIButton>
@@ -114,7 +124,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
 .trivia-question__status {
   display: flex;
   justify-content: space-between;
-  font-size: var(--lui-text-small);
+  font-size: var(--lui-text-medium);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
@@ -134,7 +144,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
 
 .trivia-question__text {
   margin: 0;
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-important);
   font-weight: normal;
   text-align: center;
 }
@@ -160,23 +170,64 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);
-  font-size: var(--lui-text-small);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 0.25rem solid transparent;
+  border-radius: var(--lui-radius-sketch-small);
+  font-size: var(--lui-text-medium);
 
   /* The outline offsets are em based, so they are worked out again at this size. */
   text-shadow: var(--lui-text-shadow);
+  transition:
+    background 0.2s,
+    opacity 0.2s;
 }
 
+/* Filled and ringed, so the right answer reads at a glance and not by its colour alone. */
 .trivia-question__answer-text--right {
-  color: var(--lui-answer-right);
+  border-color: var(--lui-text-color);
+  background: color-mix(in srgb, var(--lui-answer-right) 55%, transparent);
+  animation: trivia-right-pop 0.5s ease-out;
 }
 
 .trivia-question__answer-text--wrong {
-  color: var(--lui-answer-wrong);
+  border-color: var(--lui-answer-wrong);
+  background: color-mix(in srgb, var(--lui-answer-wrong) 40%, transparent);
+}
+
+.trivia-question__mark {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: var(--lui-text-color);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: var(--lui-icon-shadow);
+}
+
+@keyframes trivia-right-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trivia-question__answer-text--right {
+    animation: none;
+  }
 }
 
 .trivia-question__answer-text--dim,
 .trivia-question__answer-text--hidden {
-  opacity: 0.4;
+  opacity: 0.3;
 }
 
 .trivia-question__points {

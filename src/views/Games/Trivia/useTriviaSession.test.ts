@@ -44,6 +44,21 @@ describe('useTriviaSession solo', () => {
     expect(store.players.local.answeredCount).toBe(3)
   })
 
+  it('keeps every question with its right answer and what the player picked for the recap', async () => {
+    const { session, store } = setup()
+    await session.startGame(classic)
+    Array.from({ length: 3 }).forEach(() => {
+      session.submitAnswer(1)
+      vi.advanceTimersByTime(REVEAL_MS)
+    })
+    expect(store.recap).toHaveLength(3)
+    store.recap.forEach((entry) => {
+      expect(entry.options).toHaveLength(4)
+      expect(entry.correctIndex).toBeGreaterThanOrEqual(0)
+      expect(entry.results.local.chosenIndex).toBe(1)
+    })
+  })
+
   it('scores a correct answer and resets the streak on a miss', async () => {
     const { session, store } = setup()
     await session.startGame(classic)

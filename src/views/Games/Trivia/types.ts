@@ -68,9 +68,18 @@ export interface TriviaAnswerResult {
   correct: boolean
   points: number
   answerMs: number
+  chosenIndex: number | null
 }
 
 export interface TriviaReveal {
+  correctIndex: number
+  results: Record<string, TriviaAnswerResult>
+}
+
+/** One finished question, kept so the summary can go back over it. */
+export interface TriviaRecapEntry {
+  question: string
+  options: string[]
   correctIndex: number
   results: Record<string, TriviaAnswerResult>
 }

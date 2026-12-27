@@ -22,6 +22,7 @@ export const MATCHMAKER_ROOM = 'trivia-matchmaker'
 export const ATTRIBUTION = 'Questions from Open Trivia DB, CC BY-SA 4.0'
 export const ANSWER_KEYS = ['1', '2', '3', '4']
 export const TIMER_TICK_MS = 100
+export const TICK_LAST_SECONDS = 3
 export const MODE_OPTIONS = [
   { value: 'classic', label: 'Classic' },
   { value: 'survival', label: 'Survival' }
