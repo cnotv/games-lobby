@@ -39,7 +39,10 @@ const fastestSeconds = computed(() =>
   me.value?.fastestAnswerMs == null ? '-' : `${(me.value.fastestAnswerMs / 1000).toFixed(1)}s`
 )
 
-onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focus())
+// The recap makes the dialog scroll, and a plain focus would jump past the results to the buttons.
+onMounted(() =>
+  (playAgainReference.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true })
+)
 </script>
 
 <template>
@@ -258,11 +261,11 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
 }
 
 .trivia-summary__recap-row--right {
-  background: color-mix(in srgb, var(--lui-answer-right) 35%, transparent);
+  background: color-mix(in srgb, var(--lui-answer-right) 55%, transparent);
 }
 
 .trivia-summary__recap-row--wrong {
-  background: color-mix(in srgb, var(--lui-answer-wrong) 35%, transparent);
+  background: color-mix(in srgb, var(--lui-answer-wrong) 60%, transparent);
 }
 
 .trivia-summary__recap-row p {
