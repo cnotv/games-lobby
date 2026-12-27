@@ -1,0 +1,402 @@
+[
+  {
+    "id": "math-a32f68f792",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "Which mathematician refused the Fields Medal?",
+    "correct": "Grigori Perelman",
+    "wrong": ["Andrew Wiles", "Terence Tao", "Edward Witten"]
+  },
+  {
+    "id": "math-552bec39ed",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "Which of the following famous mathematicians died in a duel at the age of 20?",
+    "correct": "Galois",
+    "wrong": ["Abel", "Euler", "Gauss"]
+  },
+  {
+    "id": "math-bcf2ab133c",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "Which of these did mathematician Leonhard Euler NOT develop?",
+    "correct": "An improvement to the Fast Fourier Transform",
+    "wrong": [
+      "A method of solving first-order differential equations",
+      "An identity linking the numbers e, pi and i",
+      "A formula linking vertices, edges and faces on a graph"
+    ]
+  },
+  {
+    "id": "math-3e512c4c22",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "In a normal distribution, 95% of the data lies within how many standard deviations of the mean?",
+    "correct": "2",
+    "wrong": ["1", "3", "4"]
+  },
+  {
+    "id": "math-6ce4c12f96",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many sides does a trapezium have?",
+    "correct": "4",
+    "wrong": ["3", "5", "6"]
+  },
+  {
+    "id": "math-6da81b0064",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many sides does a heptagon have?",
+    "correct": "7",
+    "wrong": ["5", "4", "9"]
+  },
+  {
+    "id": "math-3f4186cdd0",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "Which of the following mathematicians made major contributions to game theory?",
+    "correct": "John Von Neumann",
+    "wrong": ["Carl Friedrich Gauss", "Leonhard Euler", "Stefan Banach"]
+  },
+  {
+    "id": "math-16cb72be6f",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "In the hexadecimal system, what number comes after 9?",
+    "correct": "The Letter A",
+    "wrong": ["10", "The Number 0", "16"]
+  },
+  {
+    "id": "math-70c55bef62",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "Which of the following is not one of the seven Millennium Prize Problems?",
+    "correct": "Naviér conjecture",
+    "wrong": ["Birch and Swinnerton-Dyer Conjecture", "Riemann hypothesis", "Poincaré conjecture"]
+  },
+  {
+    "id": "math-c118319105",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many sides does a pentagon have?",
+    "correct": "5",
+    "wrong": ["9", "6", "4"]
+  },
+  {
+    "id": "math-7d28997e6b",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "How many zeptometres are inside one femtometre?",
+    "correct": "1,000,000",
+    "wrong": ["10", "1,000,000,000", "1000"]
+  },
+  {
+    "id": "math-d93e2d6dfd",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "A mathematical constant, known as \"The Golden Ratio\", is most commonly represented by which greek letter?",
+    "correct": "Φ (phi)",
+    "wrong": ["π (pi)", "Ψ (psi)", "Τ (tau)"]
+  },
+  {
+    "id": "math-a9be282eb9",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "Which two men are credited with independently discovering differential calculus? ",
+    "correct": "Newton and Leibnitz",
+    "wrong": ["Plato and Aristotle", "Asiimov and Rutherford", "Dvorak and Smith"]
+  },
+  {
+    "id": "math-9dc8a8dfa6",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the plane curve proposed by Descartes to challenge Fermat's extremum-finding techniques called?",
+    "correct": "Folium of Descartes",
+    "wrong": ["Elliptic Paraboloid of Descartes", "Cartesian Coordinates", "Descarte's Helicoid"]
+  },
+  {
+    "id": "math-bff51d5317",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "Which of the following dice is not a platonic solid?",
+    "correct": "10-sided die",
+    "wrong": ["12-sided die", "20-sided die", "8-sided die"]
+  },
+  {
+    "id": "math-07492e8447",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the first Mersenne prime exponent over 1000?",
+    "correct": "1279",
+    "wrong": ["2203", "1009", "1069"]
+  },
+  {
+    "id": "math-1637318734",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "To the nearest whole number, how many radians are in a whole circle?",
+    "correct": "6",
+    "wrong": ["3", "4", "5"]
+  },
+  {
+    "id": "math-80b222482b",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the symbol for Displacement?",
+    "correct": "Δr",
+    "wrong": ["dr", "Dp", "r"]
+  },
+  {
+    "id": "math-5625af37fd",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is a polygon with eight sides called?",
+    "correct": "Octagon",
+    "wrong": ["Hexagon", "Nanagon", "Heptagon"]
+  },
+  {
+    "id": "math-1461017207",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "Integration is the reverse of what mathematical operation?",
+    "correct": "Derivation",
+    "wrong": ["Division", "Standard Deviation", "Multiplication"]
+  },
+  {
+    "id": "math-48a6d68b1f",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the correct order of operations for solving equations?",
+    "correct": "Parentheses, Exponents, Multiplication, Division, Addition, Subtraction",
+    "wrong": [
+      "Addition, Multiplication, Division, Subtraction, Addition, Parentheses",
+      "Parentheses, Exponents, Addition, Substraction, Multiplication, Division",
+      "The order in which the operations are written."
+    ]
+  },
+  {
+    "id": "math-5efec1dc40",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What Greek letter is used to signify summation?",
+    "correct": "Sigma",
+    "wrong": ["Delta", "Alpha", "Omega"]
+  },
+  {
+    "id": "math-97915ae05f",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "Who proved Fermat's Last Theorem?",
+    "correct": "Andrew Wiles",
+    "wrong": ["Leonhard Euler", "Carl Friedrich Gauss", "Srinivasa Ramanujan"]
+  },
+  {
+    "id": "math-87fe125ffd",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the derivative of sin(x)",
+    "correct": "cos(x)",
+    "wrong": ["csc(x)", "-cos(x)", "-sin(x)"]
+  },
+  {
+    "id": "math-030dc16433",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the least number of sides a polygon can have?",
+    "correct": "3",
+    "wrong": ["1", "2", "7"]
+  },
+  {
+    "id": "math-cc74e320f9",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What type of angle is greater than 90°?",
+    "correct": "Obtuse",
+    "wrong": ["Acute", "Right", "Straight"]
+  },
+  {
+    "id": "math-966ef2d907",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "How many zeros are there in a googol?",
+    "correct": "100",
+    "wrong": ["10", "1,000", "1,000,000"]
+  },
+  {
+    "id": "math-6656788a0b",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "In the complex plane, multiplying a given function by i rotates it anti-clockwise by how many degrees?",
+    "correct": "90",
+    "wrong": ["180", "270", "0"]
+  },
+  {
+    "id": "math-349f46235a",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "Which of these probability distributions is NOT discrete?",
+    "correct": "Normal",
+    "wrong": ["Binomial", "Poisson", "Hyper-geometric"]
+  },
+  {
+    "id": "math-0cfd71afba",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What comes after a Million, a Billion, and a Trillion?",
+    "correct": "Quadrillion",
+    "wrong": ["Sextillion", "Quintillion", "Septillion"]
+  },
+  {
+    "id": "math-b354455c34",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many sides does a Möbius strip have?",
+    "correct": "1",
+    "wrong": ["2", "3", "4"]
+  },
+  {
+    "id": "math-a1acc31e2c",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "Which greek mathematician ran through the streets of Syracuse naked while shouting \"Eureka\" after discovering the principle of displacement?",
+    "correct": "Archimedes",
+    "wrong": ["Euclid", "Homer", "Eratosthenes"]
+  },
+  {
+    "id": "math-5e6b31f890",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "Which of these numbers is closest to the total number of possible states for an army standard Enigma Machine?",
+    "correct": "1.58 x 10^20",
+    "wrong": ["1.58 x 10^22", "1.58 x  10^18", "1.58 x 10^24"]
+  },
+  {
+    "id": "math-d72312143d",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What's the square root of 49?",
+    "correct": "7",
+    "wrong": ["4", "12", "9"]
+  },
+  {
+    "id": "math-e42460bd0f",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the only Millennium Prize Problem that has been solved so far?",
+    "correct": "Poincaré conjecture",
+    "wrong": ["P vs. NP problem", "Riemann Hypothesis", "Fermat's conjecture"]
+  },
+  {
+    "id": "math-fdc90fc076",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the smallest number that can be expressed as the sum of two positive cubes in two different ways?",
+    "correct": "1729",
+    "wrong": ["91", "561", "4104"]
+  },
+  {
+    "id": "math-335698bc87",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the name of a nine sided polygon?",
+    "correct": "Nonagon",
+    "wrong": ["Hexagon", "Octagon", "Heptagon"]
+  },
+  {
+    "id": "math-8f9bc2bad9",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What is the mathematician Euler's first name?",
+    "correct": "Leonhard",
+    "wrong": ["Lionel", "Andrin", "Ajan"]
+  },
+  {
+    "id": "math-c737def69b",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "How many Millibars (mbar) to 1 Inch of Mercury (inHg)",
+    "correct": "33.9",
+    "wrong": ["30.0", "27.4", "10.6"]
+  },
+  {
+    "id": "math-3870096bbe",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the alphanumeric representation of the imaginary number?",
+    "correct": "i",
+    "wrong": ["e", "n", "x"]
+  },
+  {
+    "id": "math-2e80d80b3c",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What are the first 6 digits of the number \"Pi\"?",
+    "correct": "3.14159",
+    "wrong": ["3.14169", "3.12423", "3.25812"]
+  },
+  {
+    "id": "math-bfc538af2e",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "What prime number comes next after 19?",
+    "correct": "23",
+    "wrong": ["25", "21", "27"]
+  },
+  {
+    "id": "math-77f53a3148",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "How many books are in Euclid's Elements of Geometry?",
+    "correct": "13",
+    "wrong": ["8", "10", "17"]
+  },
+  {
+    "id": "math-c3fd75b2b6",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "How many degrees make a full circle?",
+    "correct": "360",
+    "wrong": ["180", "90", "720"]
+  },
+  {
+    "id": "math-e2a78a0b38",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the approximate value of mathematical constant e?",
+    "correct": "2.72",
+    "wrong": ["3.14", "1.62", "1.41"]
+  },
+  {
+    "id": "math-27cfb72210",
+    "category": "math",
+    "difficulty": "easy",
+    "question": "The metric prefix \"atto-\" makes a measurement how much smaller than the base unit?",
+    "correct": "One Quintillionth",
+    "wrong": ["One Billionth", "One Quadrillionth", "One Septillionth"]
+  },
+  {
+    "id": "math-7c3db1c6b8",
+    "category": "math",
+    "difficulty": "medium",
+    "question": "What is the area of a circle with a diameter of 20 inches if π= 3.1415?",
+    "correct": "314.15 Inches",
+    "wrong": ["380.1215 Inches", "3141.5 Inches", "1256.6 Inches"]
+  },
+  {
+    "id": "math-fd59a1baf3",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "The French mathematician Évariste Galois is primarily known for his work in which?",
+    "correct": "Galois Theory",
+    "wrong": ["Galois' Continued Fractions", "Galois' Method for PDE's ", "Abelian Integration"]
+  },
+  {
+    "id": "math-530df654d1",
+    "category": "math",
+    "difficulty": "hard",
+    "question": "What is the derivative of Acceleration with respect to time?",
+    "correct": "Jerk",
+    "wrong": ["Shift", "Bump", "Slide"]
+  }
+]

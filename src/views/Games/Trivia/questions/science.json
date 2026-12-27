@@ -1,0 +1,2034 @@
+[
+  {
+    "id": "science-803ab3be20",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Botanically speaking, which of these fruits is NOT a berry?",
+    "correct": "Strawberry",
+    "wrong": ["Blueberry", "Banana", "Concord Grape"]
+  },
+  {
+    "id": "science-b2ee064491",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which of these bones is hardest to break?",
+    "correct": "Femur",
+    "wrong": ["Cranium", "Humerus", "Tibia"]
+  },
+  {
+    "id": "science-967cd0585b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "In Psychology, which need appears highest in the \"Maslow's hierarchy of needs\" pyramid?",
+    "correct": "Esteem",
+    "wrong": ["Love", "Safety", "Physiological"]
+  },
+  {
+    "id": "science-1fc71f0744",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the largest planet in the Solar System?",
+    "correct": "Jupiter",
+    "wrong": ["Saturn", "Earth", "Mars"]
+  },
+  {
+    "id": "science-318d872d11",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Who developed the first successful polio vaccine in the 1950s?",
+    "correct": "Jonas Salk",
+    "wrong": ["John F. Enders", "Thomas Weller", "Frederick Robbins"]
+  },
+  {
+    "id": "science-22d3158f49",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "The biggest distinction between a eukaryotic cell and a prokaryotic cell is:",
+    "correct": "The presence or absence of a nucleus",
+    "wrong": [
+      "The overall size",
+      "The presence or absence of certain organelles",
+      "The mode of reproduction"
+    ]
+  },
+  {
+    "id": "science-21ded1ee65",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "The 'Islets of Langerhans' is found in which human organ?",
+    "correct": "Pancreas",
+    "wrong": ["Kidney", "Liver", "Brain"]
+  },
+  {
+    "id": "science-ad69195de9",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "The element involved in making human blood red is which of the following?",
+    "correct": "Iron",
+    "wrong": ["Copper", "Iridium", "Cobalt"]
+  },
+  {
+    "id": "science-799b614720",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the name of the Supermassive Black Hole in the centre of the Milky Way?",
+    "correct": "Sagittarius A*",
+    "wrong": ["Messier 87", "Alpha Centauri", "Andromeda"]
+  },
+  {
+    "id": "science-43d07331b2",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Coulrophobia is the irrational fear of what?",
+    "correct": "Clowns",
+    "wrong": ["Cemeteries", "Needles", "Tunnels"]
+  },
+  {
+    "id": "science-39397a83f4",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is radiation measured in?",
+    "correct": "Gray ",
+    "wrong": ["Watt", "Decibel", "Kelvin"]
+  },
+  {
+    "id": "science-254e773bb7",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the molecular formula of the active component of chili peppers(Capsaicin)?",
+    "correct": "C18H27NO3",
+    "wrong": ["C21H23NO3", "C6H4Cl2", "C13H25NO4"]
+  },
+  {
+    "id": "science-73bf89363a",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which element has the chemical symbol 'Fe'?",
+    "correct": "Iron",
+    "wrong": ["Gold", "Silver", "Tin"]
+  },
+  {
+    "id": "science-853b22f01d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the medical term for low blood sugar?",
+    "correct": "Hypoglycemia",
+    "wrong": ["Hypothyroidism", "Hypothermia", "Hypoxia"]
+  },
+  {
+    "id": "science-2eec8a82db",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the standard SI unit for electric current?",
+    "correct": "Ampere",
+    "wrong": ["Volt", "Ohm", "Watt"]
+  },
+  {
+    "id": "science-5085f9e04c",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which country first successfully farm-hatched and raised bluefin tuna in 1979?",
+    "correct": "Japan",
+    "wrong": ["France", "USA", "Philippines"]
+  },
+  {
+    "id": "science-945b58f05c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "All the following metal elements are liquids at or near room temperature EXCEPT:",
+    "correct": "Beryllium",
+    "wrong": ["Gallium", "Caesium", "Mercury"]
+  },
+  {
+    "id": "science-974250ab0d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "A positron is an antiparticle of a what?",
+    "correct": "Electron",
+    "wrong": ["Neutron", "Proton", "Photon"]
+  },
+  {
+    "id": "science-dbd34c511f",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which of the following is not one of the groups on the periodic table?",
+    "correct": "Fluorines",
+    "wrong": ["Alkali Metals", "Halogens", "Noble Gases"]
+  },
+  {
+    "id": "science-632629679b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "At what temperature does water boil?",
+    "correct": "212°F",
+    "wrong": ["200°F", "181°F", "178°F"]
+  },
+  {
+    "id": "science-b433c90d66",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of these is a stop codon in DNA?",
+    "correct": "TAA",
+    "wrong": ["ACT", "ACA", "GTA"]
+  },
+  {
+    "id": "science-4cfba92475",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Tetsuya Fujita was a scientist that developed the scale for which natural disaster?",
+    "correct": "Tornadoes",
+    "wrong": ["Hurricanes", "Earthquakes", "Volcanoes"]
+  },
+  {
+    "id": "science-18d48f9f29",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What does LASER stand for?",
+    "correct": "Light amplification by stimulated emission of radiation",
+    "wrong": [
+      "Lite analysing by stereo ecorazer",
+      "Light amplifier by standby energy of radio",
+      "Life antimatter by standing entry of range"
+    ]
+  },
+  {
+    "id": "science-90ab80ee4a",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of the following is NOT a passive electrical component?",
+    "correct": "Transistor",
+    "wrong": ["Resistor", "Capacitor", "Inductor"]
+  },
+  {
+    "id": "science-4be33db662",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many chromosomes are in your body cells?",
+    "correct": "23",
+    "wrong": ["21", "22", "24"]
+  },
+  {
+    "id": "science-cf414a514e",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What did Gregory Mendel use to test genetic crossovers?",
+    "correct": "Peas",
+    "wrong": ["Cats", "Flowers", "Parrots"]
+  },
+  {
+    "id": "science-85cae6cca9",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which one of these is scientific term for \"Brain Freeze\"?",
+    "correct": "Sphenopalatine Ganglioneuralgia",
+    "wrong": ["Hyacinthoides Italica", "Amaranthus Retroflexus", "Amblyomma Americanum"]
+  },
+  {
+    "id": "science-fc1c16b167",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "In the Scoville scale, what is the hottest chemical?",
+    "correct": "Resiniferatoxin",
+    "wrong": ["Capsaicin", "Dihydrocapsaicin", "Tinyatoxin"]
+  },
+  {
+    "id": "science-67851c3ab7",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Autosomal-dominant Compelling Helio-Ophthalmic Outburst syndrome is the need to do what when seeing the Sun?",
+    "correct": "Sneeze",
+    "wrong": ["Cough", "Yawn", "Hiccup"]
+  },
+  {
+    "id": "science-d163b0781b",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the same in Celsius and Fahrenheit?",
+    "correct": "-40",
+    "wrong": ["32", "-39", "-42"]
+  },
+  {
+    "id": "science-e92edd62d9",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What are human nails made of?",
+    "correct": "Keratin",
+    "wrong": ["Bone", "Chitin", "Calcium"]
+  },
+  {
+    "id": "science-28261e362f",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Deionized water is water with which of the following removed?",
+    "correct": "Iron",
+    "wrong": ["Oxygen", "Hydrogen", "Uncharged atoms"]
+  },
+  {
+    "id": "science-7ea2141bf3",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What produces the green colour of most plant leaves?",
+    "correct": "Chlorophyll",
+    "wrong": ["Light refraction", "Natural pigments", "UV radiation"]
+  },
+  {
+    "id": "science-32643a3d03",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The humerus, paired radius, and ulna come together to form what joint?",
+    "correct": "Elbow",
+    "wrong": ["Knee", "Sholder", "Ankle"]
+  },
+  {
+    "id": "science-b984e3ca0d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is an alternative name for multiple personality disorder?",
+    "correct": "Dissociative identity disorder",
+    "wrong": ["Body integrity identity disorder", "Identity crisis", "Schizophrenia"]
+  },
+  {
+    "id": "science-70f1df14ea",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Where did the Great Storm of 1987 make landfall at, first?",
+    "correct": "Cornwall",
+    "wrong": ["Surrey", "Wales", "The Midlands"]
+  },
+  {
+    "id": "science-3869870daf",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "The human heart has how many chambers?",
+    "correct": "4",
+    "wrong": ["2", "6", "3"]
+  },
+  {
+    "id": "science-67a0b0da12",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which type of rock is created by intense heat AND pressure?",
+    "correct": "Metamorphic",
+    "wrong": ["Sedimentary", "Igneous", "Diamond"]
+  },
+  {
+    "id": "science-61a72e93fc",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What causes the sound of a heartbeat?",
+    "correct": "Closure of the heart valves",
+    "wrong": [
+      "Contraction of the heart chambers",
+      "Blood exiting the heart",
+      "Relaxation of the heart chambers"
+    ]
+  },
+  {
+    "id": "science-c4e955cb4e",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following plastic is commonly used for window frames, gutters and drain pipes?",
+    "correct": "Polyvinylchloride (PVC) ",
+    "wrong": ["Polyethylene (PE)", "Polypropylene (PP)", "Polystyrene (PS)"]
+  },
+  {
+    "id": "science-1e0a01a783",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Down Syndrome is usually caused by an extra copy of which chromosome?",
+    "correct": "21",
+    "wrong": ["23", "15", "24"]
+  },
+  {
+    "id": "science-bdc0da9e91",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "In aeronautics, flaps and slats are used to control what on an aircraft?",
+    "correct": "Lift",
+    "wrong": ["Thrust", "Drag", "Weight "]
+  },
+  {
+    "id": "science-a0f4a4f7ef",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What medication was once commonly used as rat poison?",
+    "correct": "Coumadin",
+    "wrong": ["Aspirin", "Eliquis", "Tylenol"]
+  },
+  {
+    "id": "science-d5ccf106ae",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Approximately what percentage of Earth's atmosphere is Oxygen?",
+    "correct": "21%",
+    "wrong": ["54%", "78%", "7%"]
+  },
+  {
+    "id": "science-446f58256a",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the scientific term for 'taste'?",
+    "correct": "Gustatory Perception",
+    "wrong": ["Olfaction", "Somatosensation", "Auditory Perception"]
+  },
+  {
+    "id": "science-9a06c25837",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "In physics, conservation of energy and conservation of momentum are both consequences of which of the following?",
+    "correct": "Noether's Theorem",
+    "wrong": ["Bell's Theorem", "Wick's Theorem", "Carnot's Theorem"]
+  },
+  {
+    "id": "science-45a208d8b5",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Rhinoplasty is a surgical procedure on what part of the human body?",
+    "correct": "Nose",
+    "wrong": ["Ears", "Chin", "Neck"]
+  },
+  {
+    "id": "science-faad975905",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following is considered classical conditioning?",
+    "correct": "Pavlov's dog experiments",
+    "wrong": [
+      "Skinner box experiment",
+      "Schrödinger's cat experiment",
+      "Harlow’s monkey experiments"
+    ]
+  },
+  {
+    "id": "science-5babe2b55a",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the primary addictive substance found in tobacco?",
+    "correct": "Nicotine",
+    "wrong": ["Cathinone", "Ephedrine", "Glaucine"]
+  },
+  {
+    "id": "science-2d0d206364",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these is NOT a bone found in the human arm?",
+    "correct": "Tibia",
+    "wrong": ["Humerus", "Ulna", "Radius"]
+  },
+  {
+    "id": "science-356ef3130e",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which is the chemical name of H2O?",
+    "correct": "Dihydrogen Monoxide",
+    "wrong": ["Ammonium chloride", "Anhydrous Sodium Carbonate", "Manganese dioxide"]
+  },
+  {
+    "id": "science-2f1c301f3e",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of these animals belongs in class Chondrichthyes?",
+    "correct": "Great white shark",
+    "wrong": ["Octopus", "Killer whale", "Catfish"]
+  },
+  {
+    "id": "science-2950045c85",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of the following spacecraft never touched the moon?",
+    "correct": "Mariner 4",
+    "wrong": ["Apollo 11", "Luna 2", "SMART-1"]
+  },
+  {
+    "id": "science-6c1fb8d4e4",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which horizon in a soil profile consists of bedrock?",
+    "correct": "R",
+    "wrong": ["O", "B", "D"]
+  },
+  {
+    "id": "science-91eaa5d746",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which Landsat Satellite currently has had the longest operational life?",
+    "correct": "Landsat 5",
+    "wrong": ["Landsat 8", "Landsat 7", "Landsat 6"]
+  },
+  {
+    "id": "science-b40eefe3f3",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which Landsat Satellite failed to reach orbit?",
+    "correct": "Landsat 6",
+    "wrong": ["Landsat 5", "Landsat 4", "Landsat 3"]
+  },
+  {
+    "id": "science-2375f79af6",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the first element on the periodic table?",
+    "correct": "Hydrogen",
+    "wrong": ["Helium", "Oxygen", "Lithium"]
+  },
+  {
+    "id": "science-9713bb83dc",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "At what depth should you make a decompression stop, or safety stop, on a typical scuba dive?",
+    "correct": "15 Feet / 5 Meters",
+    "wrong": ["25 Feet / 7.5 Meters", "50 Feet / 15 Meters", "75 Feet / 23 Meters"]
+  },
+  {
+    "id": "science-70319dcf51",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these stars is the largest?",
+    "correct": "UY Scuti",
+    "wrong": ["VY Canis Majoris", "Betelgeuse", "RW Cephei"]
+  },
+  {
+    "id": "science-0ac9b9f618",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which moon is the only satellite in our solar system to possess a dense atmosphere?",
+    "correct": "Titan",
+    "wrong": ["Europa", "Miranda", "Callisto"]
+  },
+  {
+    "id": "science-e9e2cddf5c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the Linnean name of the domestic apple tree?",
+    "correct": "Malus pumila",
+    "wrong": ["Malus americana", "Pomus domestica", "Appelus delectica"]
+  },
+  {
+    "id": "science-fc00b39146",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Naturally occuring uranium primarily consists of which isotope?",
+    "correct": "238",
+    "wrong": ["235", "239", "233"]
+  },
+  {
+    "id": "science-853df87c6e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Myopia is the scientific term for which condition?",
+    "correct": "Shortsightedness",
+    "wrong": ["Farsightedness", "Double Vision", "Clouded Vision"]
+  },
+  {
+    "id": "science-94c582e8ba",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "On the Beaufort Scale of wind force, what wind name is given to number 8?",
+    "correct": "Gale",
+    "wrong": ["Storm", "Hurricane", "Breeze"]
+  },
+  {
+    "id": "science-a435c3e87b",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How much radiation does a banana emit?",
+    "correct": "0.1 Microsievert",
+    "wrong": ["0.3 Microsievert", "0.5 Microsievert", "0.7 Microsievert"]
+  },
+  {
+    "id": "science-35b1d16ce5",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which Apollo mission was the first one to land on the Moon?",
+    "correct": "Apollo 11",
+    "wrong": ["Apollo 10", "Apollo 9", "Apollo 13"]
+  },
+  {
+    "id": "science-c1263095eb",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Au on the Periodic Table refers to which element?",
+    "correct": "Gold",
+    "wrong": ["Silver", "Oxygen", "Nickel"]
+  },
+  {
+    "id": "science-52f16a01e7",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the thin, outermost layer of the Earth?",
+    "correct": "Crust",
+    "wrong": ["Exosphere", "Mantle", "Outer Core"]
+  },
+  {
+    "id": "science-20a747172c",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "All of the following human genetic haplogroup names are shared between Y-chromosome and mitochondrial DNA haplogroups EXCEPT:",
+    "correct": "Haplogroup U",
+    "wrong": ["Haplogroup L", "Haplogroup T", "Haplogroup J"]
+  },
+  {
+    "id": "science-0b67f1172d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the atomic number of the element Strontium?",
+    "correct": "38",
+    "wrong": ["73", "47", "11"]
+  },
+  {
+    "id": "science-79d8caf442",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "In human biology, a circadium rhythm relates to a period of roughly how many hours?",
+    "correct": "24",
+    "wrong": ["8", "16", "32"]
+  },
+  {
+    "id": "science-0c9ddbb99b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the mathematical formula of Ohm's law?",
+    "correct": "V = I*R",
+    "wrong": ["I = V*R", "R = V*I", "V = I / R"]
+  },
+  {
+    "id": "science-f19a39c8db",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the molecular formula of Ozone?",
+    "correct": "O3",
+    "wrong": ["C6H2O6", "N2O", "SO4"]
+  },
+  {
+    "id": "science-30eecf9573",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following is a major muscle of the back?",
+    "correct": "Trapezius",
+    "wrong": ["Trapezium", "Trapezoid", "Triquetrum"]
+  },
+  {
+    "id": "science-dc86e883c0",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the speed of light in a vacuum?",
+    "correct": "299,792,458 m/s",
+    "wrong": ["50,461 m/s", "308,215,043 m/s", "751,665,014,151 m/s"]
+  },
+  {
+    "id": "science-699490a9c5",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Where in the human body is the Pineal Gland located?",
+    "correct": "Brain",
+    "wrong": ["Groin", "Chest", "Throat"]
+  },
+  {
+    "id": "science-a986175518",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which element has the atomic number of 7?",
+    "correct": "Nitrogen",
+    "wrong": ["Oxygen", "Hydrogen", "Neon"]
+  },
+  {
+    "id": "science-93fe929e54",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What stage of development do the majority of eukaryotic cells remain in for most of their life?",
+    "correct": "Interphase",
+    "wrong": ["Prophase", "Stasis", "Telophase"]
+  },
+  {
+    "id": "science-dc3864cfc7",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "An organic compound is considered an alcohol if it has what functional group?",
+    "correct": "Hydroxyl",
+    "wrong": ["Carbonyl", "Alkyl", "Aldehyde"]
+  },
+  {
+    "id": "science-57aac115b6",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "A comet's gaseous envelope (which creates the tail) is called what?",
+    "correct": "The coma",
+    "wrong": ["The wake", "The backwash", "The ablative"]
+  },
+  {
+    "id": "science-b1328d61bb",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Human cells typically have how many copies of each gene?",
+    "correct": "2",
+    "wrong": ["1", "4", "3"]
+  },
+  {
+    "id": "science-4dd1146ceb",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many bones are in the human body?",
+    "correct": "206",
+    "wrong": ["203", "209", "200"]
+  },
+  {
+    "id": "science-826ff8dfb2",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "The core of the Sun can reach which temperature?",
+    "correct": "27° Million F (15° Million C)",
+    "wrong": [
+      "938,000° F (521093.3° C)",
+      "8° Billion F (°4.4 Billion C)",
+      "Absolute Zero (Both F and C)"
+    ]
+  },
+  {
+    "id": "science-42ec0d33eb",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which scientific unit is named after an Italian nobleman?",
+    "correct": "Volt",
+    "wrong": ["Pascal", "Ohm", "Hertz"]
+  },
+  {
+    "id": "science-1f6c3d5ad4",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What was the first living creature in space?",
+    "correct": "Fruit Flies ",
+    "wrong": ["Monkey", "Dog", "Mouse"]
+  },
+  {
+    "id": "science-69e9cb763e",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "The asteroid belt is located between which two planets?",
+    "correct": "Mars and Jupiter",
+    "wrong": ["Jupiter and Saturn", "Mercury and Venus", "Earth and Mars"]
+  },
+  {
+    "id": "science-988e308031",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which of the following blood vessels carries deoxygenated blood?",
+    "correct": "Pulmonary Artery",
+    "wrong": ["Pulmonary Vein", "Aorta", "Coronary Artery"]
+  },
+  {
+    "id": "science-60dafa9555",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which color cannot be produced in Roses, even through genetic alteration?",
+    "correct": "Blue",
+    "wrong": ["Black", "Orange", "Brown"]
+  },
+  {
+    "id": "science-a8eea229be",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The moons, Miranda, Ariel, Umbriel, Titania and Oberon orbit which planet?",
+    "correct": "Uranus",
+    "wrong": ["Jupiter", "Venus", "Neptune"]
+  },
+  {
+    "id": "science-2f30e3afc5",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these is a type of stretch/deep tendon reflex?",
+    "correct": "Ankle jerk reflex",
+    "wrong": ["Gag reflex", "Pupillary light reflex", "Scratch reflex"]
+  },
+  {
+    "id": "science-7ecba96837",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which Swiss psychologist is synonymous with the concepts of introvert and extrovert personalities?",
+    "correct": "Carl Jung",
+    "wrong": ["Jean Piaget", "Alice Miller", "Hermann Rorschach"]
+  },
+  {
+    "id": "science-8f2e689589",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What organelle aids in synthesis of DNA in cells?",
+    "correct": "Ribosomes",
+    "wrong": ["Nuclei", "Lysosomes", "Mitochondria"]
+  },
+  {
+    "id": "science-6d133b8107",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Alzheimer's disease primarily affects which part of the human body?",
+    "correct": "Brain",
+    "wrong": ["Lungs", "Skin", "Heart"]
+  },
+  {
+    "id": "science-6537dbb61c",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which of the following bones is not in the leg?",
+    "correct": "Radius",
+    "wrong": ["Patella", "Tibia", "Fibula "]
+  },
+  {
+    "id": "science-138e666482",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many laws of thermodynamics are there?",
+    "correct": "Four",
+    "wrong": ["Three", "Two", "Five"]
+  },
+  {
+    "id": "science-befd2e7932",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the hottest planet in the Solar System?",
+    "correct": "Venus",
+    "wrong": ["Mars", "Mercury", "Jupiter"]
+  },
+  {
+    "id": "science-d8117c67fa",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "On which mission did the Space Shuttle Columbia break up upon re-entry?",
+    "correct": "STS-107",
+    "wrong": ["STS-51-L", "STS-61-C", "STS-109"]
+  },
+  {
+    "id": "science-0d066e528e",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Who discovered the Law of Gravity?",
+    "correct": "Sir Isaac Newton",
+    "wrong": ["Galileo Galilei", "Charles Darwin", "Albert Einstein"]
+  },
+  {
+    "id": "science-7c822d91ab",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which is the longest bone in the human body? ",
+    "correct": "Femur",
+    "wrong": ["Scapula", "Fibula", "Ulna"]
+  },
+  {
+    "id": "science-516a35b4bd",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the most potent toxin known?",
+    "correct": "Botulinum toxin",
+    "wrong": ["Ricin", "Cyanide", "Asbestos"]
+  },
+  {
+    "id": "science-26d17c5ed1",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the chemical symbol for lead?",
+    "correct": "Pb",
+    "wrong": ["Ld", "Le", "Pm"]
+  },
+  {
+    "id": "science-00efd0b6e8",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the standard atomic weight of a Plutonium nucleus?",
+    "correct": "244",
+    "wrong": ["94", "481", "128"]
+  },
+  {
+    "id": "science-645b5adb1e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which desert is the only desert in the world where the \"Saguaro\" cactus grows indigenously?",
+    "correct": "The Sonoran Desert",
+    "wrong": ["The Gobi Desert", "The Yuma Desert", "The Arabian Desert"]
+  },
+  {
+    "id": "science-d62c2fa413",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the official name of the star located closest to the North Celestial Pole?",
+    "correct": "Polaris",
+    "wrong": ["Eridanus", "Gamma Cephei", "Iota Cephei"]
+  },
+  {
+    "id": "science-1f1048ee96",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the atomic mass of Carbon?",
+    "correct": "12",
+    "wrong": ["14", "16", "10"]
+  },
+  {
+    "id": "science-39579d37fe",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How many objects are equivalent to one mole?",
+    "correct": "6.022 x 10^23",
+    "wrong": ["6.002 x 10^22", "6.022 x 10^22", "6.002 x 10^23"]
+  },
+  {
+    "id": "science-4bedf10d05",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which chemical element has the lowest boiling point?",
+    "correct": "Helium",
+    "wrong": ["Hydrogen", "Neon", "Nitrogen"]
+  },
+  {
+    "id": "science-3d739727f9",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which constellation contains the center of the Milky Way?",
+    "correct": "Sagittarius",
+    "wrong": ["Scorpius", "Ophiuchus", "Capricornus"]
+  },
+  {
+    "id": "science-4f3856d70d",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many planets are in our Solar System?",
+    "correct": "Eight",
+    "wrong": ["Nine", "Seven", "Ten"]
+  },
+  {
+    "id": "science-2e428ccda2",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which part of the body does glaucoma affect?",
+    "correct": "Eyes",
+    "wrong": ["Throat", "Stomach", "Blood"]
+  },
+  {
+    "id": "science-1e395bf8b7",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of these is a semiconductor amplifying device?",
+    "correct": "transistor",
+    "wrong": ["tube", "diode", "P-N junction"]
+  },
+  {
+    "id": "science-fd111a84b6",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Approximately how long is a year on Uranus?",
+    "correct": "84 Earth years",
+    "wrong": ["47 Earth years", "62 Earth years", "109 Earth years"]
+  },
+  {
+    "id": "science-83acef931a",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How old is the universe?",
+    "correct": "13.8 Billion Years",
+    "wrong": ["4.5 Billion Years", "7.9 Billion Years", "16.2 Billion Years"]
+  },
+  {
+    "id": "science-a8bd1993a2",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "The word \"science\" stems from the word \"scire\" meaning what?",
+    "correct": "To know",
+    "wrong": ["To measure", "To live", "To count"]
+  },
+  {
+    "id": "science-9efb56926c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "When the Falcon Heavy was launched on it's test flight, what was the only part of the operation that failed?",
+    "correct": "Center Core Landing",
+    "wrong": ["Side Booster Landing", "Deployment of Starman", "Ignition and Liftoff"]
+  },
+  {
+    "id": "science-65a2dd06fe",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many planets make up our Solar System?",
+    "correct": "8",
+    "wrong": ["7", "9", "6"]
+  },
+  {
+    "id": "science-786e84da91",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the standard SI unit for luminous intensity?",
+    "correct": "Candela",
+    "wrong": ["Lumen", "Faraday", "Coulomb"]
+  },
+  {
+    "id": "science-d1577605ce",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the name for the auditory illusion of a note that seems to be rising infinitely?",
+    "correct": "Shepard Tone",
+    "wrong": ["Glissandro Illusion", "Fransen Effect", "McGurck Effect"]
+  },
+  {
+    "id": "science-9bd3183d70",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which planet in the Solar System is the closest to the Sun?",
+    "correct": "Mercury",
+    "wrong": ["Earth", "Mars", "Venus"]
+  },
+  {
+    "id": "science-1ca52207d3",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which noble gas has the lowest atomic number?",
+    "correct": "Helium",
+    "wrong": ["Neon", "Argon", "Krypton"]
+  },
+  {
+    "id": "science-3108c23b92",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What causes Lyme disease?",
+    "correct": "A bacteria",
+    "wrong": ["A virus", "A parasitic worm", "An amoeba"]
+  },
+  {
+    "id": "science-b2f8bea8f7",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Gannymede is the largest moon of which planet?",
+    "correct": "Jupiter",
+    "wrong": ["Uranus", "Neptune", "Mars"]
+  },
+  {
+    "id": "science-2a2880673d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What part of the brain takes its name from the Greek for seahorse?",
+    "correct": "Hippocampus",
+    "wrong": ["Cerebellum", "Thalamus", "Amygdala"]
+  },
+  {
+    "id": "science-af155a1c97",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "71% of the Earth's surface is made up of",
+    "correct": "Water",
+    "wrong": ["Deserts", "Continents", "Forests"]
+  },
+  {
+    "id": "science-fc81ae43ef",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the chemical makeup of water?",
+    "correct": "H20",
+    "wrong": ["C12H6O2", "CO2", "H"]
+  },
+  {
+    "id": "science-06dffd6fdc",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which planet did the \"Viking 1\" spacecraft send surface images of, starting in 1976?",
+    "correct": "Mars",
+    "wrong": ["Saturn", "Jupiter", "Venus"]
+  },
+  {
+    "id": "science-95a2f5dc5a",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
+    "correct": "Sputnik 1",
+    "wrong": ["Soyuz 7K-OK", "Zenit-2", "Voskhod 3KV"]
+  },
+  {
+    "id": "science-77ae4059cc",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the scientific name of the knee cap?",
+    "correct": "Patella",
+    "wrong": ["Femur", "Foramen Magnum", "Scapula"]
+  },
+  {
+    "id": "science-87531afbda",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the unit of electrical inductance?",
+    "correct": "Henry",
+    "wrong": ["Weber", "Coulomb", "Mho"]
+  },
+  {
+    "id": "science-eca6617109",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which one of these scientists conducted the Gold Foil Experiment which concluded that atoms are mostly made of empty space?",
+    "correct": "Ernest Rutherford",
+    "wrong": ["Joseph John Thomson", "Archimedes", "Niels Henrik David Bohr"]
+  },
+  {
+    "id": "science-19d6874284",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the name of the cognitive bias wherein a person with low ability in a particular skill mistake themselves as being superior?",
+    "correct": "Dunning-Kruger effect",
+    "wrong": ["Meyers-Briggs effect", "Müller-Lyer effect", "Freud-Hall effect"]
+  },
+  {
+    "id": "science-6a622ccec0",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What mineral has the lowest number on the Mohs scale?",
+    "correct": "Talc",
+    "wrong": ["Quartz", "Diamond", "Gypsum"]
+  },
+  {
+    "id": "science-a7a642f518",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the hottest planet in the solar system",
+    "correct": "Venus",
+    "wrong": ["Jupiter", "Mercury ", "Mars"]
+  },
+  {
+    "id": "science-abe981f91c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "An organism described as \"heliotropic\" has a tendancy to move towards which of these things?",
+    "correct": "Light",
+    "wrong": ["Water", "Trees", "Pollen"]
+  },
+  {
+    "id": "science-9fdf44eeb8",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is considered the rarest form of color blindness?",
+    "correct": "Blue",
+    "wrong": ["Red", "Green", "Purple"]
+  },
+  {
+    "id": "science-7a08b7408e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What was the category of the 2005 hurricane, Hurricane Katrina, in the Saffir-Simpson hurricane wind scale?",
+    "correct": "Category 5",
+    "wrong": ["Category 1", "Category 4", "Category 2"]
+  },
+  {
+    "id": "science-b88e6f9815",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How many legs is it biologically impossible for a centipede to have?",
+    "correct": "100",
+    "wrong": ["26", "50", "74"]
+  },
+  {
+    "id": "science-1c5102b1fc",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these elements on the Periodic Table is a Noble Gas?",
+    "correct": "Neon",
+    "wrong": ["Potassium", "Iodine", "Colbalt"]
+  },
+  {
+    "id": "science-d7a23a2061",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the largest animal currently on Earth?",
+    "correct": "Blue Whale",
+    "wrong": ["Orca", "Colossal Squid", "Giraffe"]
+  },
+  {
+    "id": "science-57e8f40a8c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The medial meniscus forms which part of what joint in the human body?",
+    "correct": "Knee",
+    "wrong": ["Elbow", "Ankle", "Shoulder"]
+  },
+  {
+    "id": "science-b90db676a5",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of the following is the male pollen-producing reproductive part of a flower?",
+    "correct": "Stamen",
+    "wrong": ["Sepal", "Pistil", "Petal"]
+  },
+  {
+    "id": "science-ebc86aec3d",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
+    "correct": "Water",
+    "wrong": ["Methane", "Ammonia ", "Laughing Gas"]
+  },
+  {
+    "id": "science-a6ead26341",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The human right lung has how many lobes?",
+    "correct": "3",
+    "wrong": ["4", "2", "1"]
+  },
+  {
+    "id": "science-9182056a46",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How many protons are in an oxygen atom?",
+    "correct": "Eight",
+    "wrong": ["Four", "Two", "Six"]
+  },
+  {
+    "id": "science-de05405af0",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Where is the Gluteus Maximus muscle located?",
+    "correct": "Butt",
+    "wrong": ["Arm", "Head", "Torso"]
+  },
+  {
+    "id": "science-2abe1ae318",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The \"Tibia\" is found in which part of the body?",
+    "correct": "Leg",
+    "wrong": ["Arm", "Hand", "Head"]
+  },
+  {
+    "id": "science-0b2e54d1b8",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of these is used to show that Earth spins on an axis? ",
+    "correct": "Foucault Pendulum ",
+    "wrong": ["Polaris", "Sundial", "Tectonic Plates "]
+  },
+  {
+    "id": "science-7796fe01c3",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How many officially recognized dwarf planets in the solar system are named after Polynesian deities?",
+    "correct": "2",
+    "wrong": ["0", "1", "5"]
+  },
+  {
+    "id": "science-7197119a81",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these choices is not one of the phases of mitosis?",
+    "correct": "Diplophase",
+    "wrong": ["Metaphase", "Anaphase", "Telophase"]
+  },
+  {
+    "id": "science-6e36c463f0",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many moons does Pluto have?",
+    "correct": "Five",
+    "wrong": ["Two", "Three", "One"]
+  },
+  {
+    "id": "science-d8f2b2f7bd",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following elements is typically used in the doping of the semiconductor silicon?",
+    "correct": "Boron",
+    "wrong": ["Oxygen", "Carbon", "Iron"]
+  },
+  {
+    "id": "science-c43d4e1468",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is Hypernatremia?",
+    "correct": "Increase in blood sodium",
+    "wrong": ["Decrease in blood potassium", "Increase in blood glucose", "Decrease in blood iron"]
+  },
+  {
+    "id": "science-d72ff8a15c",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the standard SI unit for distance?",
+    "correct": "Metre",
+    "wrong": ["Angstrom", "Foot", "Fathom"]
+  },
+  {
+    "id": "science-10e8df5a9f",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the unit of electrical capacitance?",
+    "correct": "Farad",
+    "wrong": ["Gauss", "Henry", "Watt"]
+  },
+  {
+    "id": "science-c61a3af820",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which chemical element was originally known as Alabamine?",
+    "correct": "Astatine",
+    "wrong": ["Selenium", "Antimony", "Molybdenum"]
+  },
+  {
+    "id": "science-5c46f79132",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many planets are there in the Solar System?",
+    "correct": "8",
+    "wrong": ["9", "11", "10"]
+  },
+  {
+    "id": "science-fde078d31d",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What genetic disease is caused by having an extra Y chromosome (XYY)?",
+    "correct": "Jacob's Syndrome",
+    "wrong": ["Klinefelter's Syndrome", "Turner's Syndrome", "Down Syndrome"]
+  },
+  {
+    "id": "science-8f63494f66",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "How many moons does the Earth have?",
+    "correct": "1",
+    "wrong": ["0", "2", "3"]
+  },
+  {
+    "id": "science-8e731ed0cc",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Folic acid is the synthetic form of which vitamin?",
+    "correct": "Vitamin B",
+    "wrong": ["Vitamin A", "Vitamin C", "Vitamin D"]
+  },
+  {
+    "id": "science-99102548e4",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What physics principle relates the net electric flux out of a closed surface to the charge enclosed by that surface?",
+    "correct": "Gauss's Law",
+    "wrong": ["Faraday's Law", "Ampere's Law", "Biot-Savart Law"]
+  },
+  {
+    "id": "science-1f568bd0b0",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the half-life of Uranium-235?",
+    "correct": "703,800,000 years",
+    "wrong": ["4,300,400,000 years", "1,260,900,000 years", "Uranium-235 is a stable isotope"]
+  },
+  {
+    "id": "science-c2262c53f0",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The Axiom of Preventive Medicine states that people with ___ risk for a disease should be screened and we should treat ___ of those people.",
+    "correct": "low, all",
+    "wrong": ["low, some", "high, all", "high, some"]
+  },
+  {
+    "id": "science-78d74d79ac",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What does the term \"isolation\" refer to in microbiology?",
+    "correct": "The separation of a strain from a natural, mixed population of living microbes",
+    "wrong": [
+      "A lack of nutrition in microenviroments",
+      "The nitrogen level in soil",
+      "Testing effects of certain microorganisms in an isolated enviroments, such as caves"
+    ]
+  },
+  {
+    "id": "science-9cd7481839",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What lies at the center of our galaxy?",
+    "correct": "A black hole",
+    "wrong": ["A wormhole", "A supernova", "A quasar"]
+  },
+  {
+    "id": "science-7e18622fbc",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the scientific name for the extinct hominin known as \"Lucy\"?",
+    "correct": "Australopithecus Afarensis",
+    "wrong": [
+      "Australopithecus Africanus",
+      "Australopithecus Architeuthis",
+      "Australopithecus Antaris"
+    ]
+  },
+  {
+    "id": "science-9e194e1fe9",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How many types of quarks are there in the standard model of physics?",
+    "correct": "6",
+    "wrong": ["2", "3", "4"]
+  },
+  {
+    "id": "science-582392b874",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following are cells of the adaptive immune system?",
+    "correct": "Cytotoxic T cells",
+    "wrong": ["Dendritic cells", "Natural killer cells", "White blood cells"]
+  },
+  {
+    "id": "science-9ee6465c52",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "In Chemistry, how many isomers does Butanol (C4H9OH) have?",
+    "correct": "4",
+    "wrong": ["3", "5", "6"]
+  },
+  {
+    "id": "science-9586409060",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Dry ice is the solid form of what substance?",
+    "correct": "Carbon dioxide",
+    "wrong": ["Nitrogen", "Ammonia", "Oxygen"]
+  },
+  {
+    "id": "science-e1459503e2",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which gas forms about 78% of the Earth’s atmosphere?",
+    "correct": "Nitrogen",
+    "wrong": ["Oxygen", "Argon", "Carbon Dioxide"]
+  },
+  {
+    "id": "science-8318eb1d0c",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What does the scientific name of the Cambrian-Period sea creature Anomalocaris mean?",
+    "correct": "Abnormal Shrimp",
+    "wrong": ["Deformed Fish", "Strange Crab", "Anomalous Clam"]
+  },
+  {
+    "id": "science-ae348676b3",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How many teeth does the average adult mouth have (except for wisdom teeth)?",
+    "correct": "32",
+    "wrong": ["36", "20", "28"]
+  },
+  {
+    "id": "science-3a7544ac56",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What part of the body produces insulin?",
+    "correct": "Pancreas",
+    "wrong": ["Kidney", "Liver", "Stomach"]
+  },
+  {
+    "id": "science-c84c5781c3",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The medical condition osteoporosis affects which part of the body?",
+    "correct": "Bones",
+    "wrong": ["Skin", "Brain", "Heart"]
+  },
+  {
+    "id": "science-62f8b6a4f3",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following liquids is least viscous? Assume temperature is 25°C.",
+    "correct": "Acetone",
+    "wrong": ["Water", "Mercury", "Benzene"]
+  },
+  {
+    "id": "science-1ca4c4a86b",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following is NOT a real element?",
+    "correct": "Vitrainium",
+    "wrong": ["Praseodymium", "Hassium", "Lutetium"]
+  },
+  {
+    "id": "science-b6142f07f7",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What does CPR, the emergency procedure to assist someone who has suffered cardiac arrest, stand for?",
+    "correct": "Cardiopulmonary resuscitation",
+    "wrong": ["Chronic pain relief", "Cancer pain release", "Contraceptive prevalence rate"]
+  },
+  {
+    "id": "science-a40cf6393c",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the standard SI unit for temperature?",
+    "correct": "Kelvin",
+    "wrong": ["Fahrenheit", "Celsius", "Rankine"]
+  },
+  {
+    "id": "science-affba3d18d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the chemical formula for ammonia?",
+    "correct": "NH3",
+    "wrong": ["CO2", "NO3", "CH4"]
+  },
+  {
+    "id": "science-4665a34282",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the study of the cells and tissues of plants and animals?",
+    "correct": "Histology",
+    "wrong": ["Microbiology", "Anatomy", "Biochemistry"]
+  },
+  {
+    "id": "science-004cff24ba",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the powerhouse of the cell?",
+    "correct": "Mitochondria",
+    "wrong": ["Ribosome", "Redbull", "Nucleus"]
+  },
+  {
+    "id": "science-0508b9f490",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "If you planted the seeds of Quercus robur what would grow?",
+    "correct": "Trees",
+    "wrong": ["Flowers", "Vegtables", "Grains"]
+  },
+  {
+    "id": "science-d52b0f61e3",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What do you study if you are studying entomology?",
+    "correct": "Insects",
+    "wrong": ["Humans", "the Brain", "Fish"]
+  },
+  {
+    "id": "science-0f38c136d4",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Along with Oxygen, which element is primarily responsible for the sky appearing blue?",
+    "correct": "Nitrogen",
+    "wrong": ["Helium", "Carbon", "Hydrogen"]
+  },
+  {
+    "id": "science-d5e6ec5b3c",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following is the term for \"surgical complications resulting from surgical sponges left inside the patient's body?",
+    "correct": "Gossypiboma",
+    "wrong": ["Gongoozler", "Jentacular", "Meupareunia"]
+  },
+  {
+    "id": "science-d576051bf4",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Deuterium is an isotope of which element?",
+    "correct": "Hydrogen",
+    "wrong": ["Nitrogen", "Helium", "Neon"]
+  },
+  {
+    "id": "science-656a865673",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "The medical term for the belly button is which of the following?",
+    "correct": "Umbilicus",
+    "wrong": ["Nevus", "Nares", "Paxillus"]
+  },
+  {
+    "id": "science-849e285341",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Where did the dog breed \"Chihuahua\" originate?",
+    "correct": "Mexico",
+    "wrong": ["France", "Spain", "Russia"]
+  },
+  {
+    "id": "science-0b0588d6c6",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which NASA Space Shuttle broke apart during atmospheric re-entry on February 1, 2003? ",
+    "correct": "Columbia",
+    "wrong": ["Challenger", "Discovery", "Endeavour"]
+  },
+  {
+    "id": "science-595069994e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How many baby/milk teeth does a human child have in total?",
+    "correct": "20",
+    "wrong": ["10", "15", "25"]
+  },
+  {
+    "id": "science-6240050547",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What cell organelle is known as \"the powerhouse of the cell?\"",
+    "correct": "Mitochondria",
+    "wrong": ["Nucleus", "Golgi apparatus", "Endoplasmic reticulum"]
+  },
+  {
+    "id": "science-c2bf83f41b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these two plates are best know for forming earthquakes and tsunami's? ",
+    "correct": "Convergent Plate Boundaries/Oceanic Crust",
+    "wrong": [
+      "Divergent Plate Boundaries/Convergent/Oceanic Crust",
+      "Transform Plate Boundaries/Divergent Plate Boundaries",
+      "Oceanic & Continental Crust/Transform Plate Boundaries"
+    ]
+  },
+  {
+    "id": "science-f10e00754d",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of the following is NOT a word used to describe an earthquake?",
+    "correct": "Drop-slide",
+    "wrong": ["Foreshock", "Strike-slip", "Temblor"]
+  },
+  {
+    "id": "science-de0e7af4dc",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the colour of unoxidized blood?",
+    "correct": "Red",
+    "wrong": ["Blue", "Purple", "Green"]
+  },
+  {
+    "id": "science-eb8088860d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What polymer is used to make CDs, safety goggles and riot shields?",
+    "correct": "Polycarbonate",
+    "wrong": ["Rubber", "Nylon", "Bakelite"]
+  },
+  {
+    "id": "science-4d56bf5d7e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "About how old is Earth?",
+    "correct": "4.5 Billion Years",
+    "wrong": ["3.5 Billion Years", "2.5 Billion Years", "5.5 Billion Years"]
+  },
+  {
+    "id": "science-27c3bc7192",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
+    "correct": "Mitochondria",
+    "wrong": ["Nucleus", "Chloroplast", "Endoplasmic Reticulum"]
+  },
+  {
+    "id": "science-93a4506cb8",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What does DNA stand for?",
+    "correct": "Deoxyribonucleic Acid",
+    "wrong": ["Deoxyribogenetic Acid", "Deoxyribogenetic Atoms", "Detoxic Acid"]
+  },
+  {
+    "id": "science-4fee8aa145",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "After which Danish city is the 72th element on the periodic table named?",
+    "correct": "Copenhagen",
+    "wrong": ["Odense", "Herning", "Skagen"]
+  },
+  {
+    "id": "science-e41ca3ac46",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Who is the chemical element Curium named after?",
+    "correct": "Marie & Pierre Curie",
+    "wrong": ["The Curiosity Rover", "Curious George", "Stephen Curry"]
+  },
+  {
+    "id": "science-73b8c9009b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What are the smallest blood vessels in the human body?",
+    "correct": "Capillaries",
+    "wrong": ["Arterioles", "Veinules", "Lymphatics"]
+  },
+  {
+    "id": "science-efc7848d79",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is isobutylphenylpropanoic acid more commonly known as?",
+    "correct": "Ibuprofen",
+    "wrong": ["Morphine", "Ketamine", "Aspirin"]
+  },
+  {
+    "id": "science-37a443bc81",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is an example of a bacterial pathogen?",
+    "correct": "Cholera",
+    "wrong": ["Measles ", "AIDS", "Ringworm"]
+  },
+  {
+    "id": "science-a783717c8f",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What element on the periodic table has 92 electrons?",
+    "correct": "Uranium",
+    "wrong": ["Sulfur", "Hydrogen", "Iron"]
+  },
+  {
+    "id": "science-5141ba0c1c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What does the yellow diamond on the NFPA 704 fire diamond represent?",
+    "correct": "Reactivity",
+    "wrong": ["Health", "Flammability", "Radioactivity"]
+  },
+  {
+    "id": "science-3773a2a445",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which of these Elements is a metalloid?",
+    "correct": "Antimony",
+    "wrong": ["Tin", "Bromine", "Rubidium"]
+  },
+  {
+    "id": "science-f588b5ce68",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How many hearts does an octopus have?",
+    "correct": "Three",
+    "wrong": ["One", "Two", "Four"]
+  },
+  {
+    "id": "science-75cb5382ea",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "On the periodic table of elements, what is the symbol for Tin?",
+    "correct": "Sn",
+    "wrong": ["Ti", "Ni", "Na"]
+  },
+  {
+    "id": "science-c55ce160d8",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the standard SI unit for mass?",
+    "correct": "Kilogram",
+    "wrong": ["Tonne", "Pound", "Gram"]
+  },
+  {
+    "id": "science-9b78628af8",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What nucleotide pairs with guanine?",
+    "correct": "Cytosine",
+    "wrong": ["Thymine", "Adenine", "Uracil"]
+  },
+  {
+    "id": "science-6f4eab6c3b",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "About what percentage of the Earth's surface is water? ",
+    "correct": "70%",
+    "wrong": ["30%", "50%", "90%"]
+  },
+  {
+    "id": "science-698cc5533d",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "The Sun consists of mostly which two elements?",
+    "correct": "Hydrogen & Helium",
+    "wrong": ["Hydrogen & Nitrogen", "Carbon & Nitrogen", "Carbon & Helium"]
+  },
+  {
+    "id": "science-f72f8ac382",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the elemental symbol for mercury?",
+    "correct": "Hg",
+    "wrong": ["Me", "Mc", "Hy"]
+  },
+  {
+    "id": "science-11573a63f2",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which portion of the Marijuana plant produces the psychoactive substance known as THC?",
+    "correct": "Female Flower",
+    "wrong": ["Leaves", "Male Flower", "Root Ball"]
+  },
+  {
+    "id": "science-d831dfb139",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "This element, when overcome with extreme heat and pressure, creates diamonds.",
+    "correct": "Carbon",
+    "wrong": ["Nitrogen", "Oxygen", "Hydrogen"]
+  },
+  {
+    "id": "science-cfea67841e",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is \"Stenoma\"?",
+    "correct": "A genus of moths",
+    "wrong": ["A combat stimulant from WW2", "A type of seasoning", "A port city in the carribean"]
+  },
+  {
+    "id": "science-d4f9494006",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "In quantum physics, which of these theorised sub-atomic particles has yet to be observed?",
+    "correct": "Graviton",
+    "wrong": ["Z boson", "Tau neutrino", "Gluon"]
+  },
+  {
+    "id": "science-25c4d6db63",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which element has the highest melting point?",
+    "correct": "Carbon",
+    "wrong": ["Tungsten", "Platinum", "Osmium"]
+  },
+  {
+    "id": "science-fd1e496f89",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of these is NOT a part of the structure of a typical neuron?",
+    "correct": "Islets of Langerhans",
+    "wrong": ["Node of Ranvier", "Schwann cell", "Myelin sheath"]
+  },
+  {
+    "id": "science-b215e699b3",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "To the nearest minute, how long does it take for light to travel from the Sun to the Earth?",
+    "correct": "8 Minutes",
+    "wrong": ["6 Minutes", "2 Minutes", "12 Minutes"]
+  },
+  {
+    "id": "science-0a07be81c1",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Who made the discovery of X-rays?",
+    "correct": "Wilhelm Conrad Röntgen",
+    "wrong": ["Thomas Alva Edison", "James Watt", "Albert Einstein"]
+  },
+  {
+    "id": "science-3add785e68",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What common name is given to the medial condition, tibial stress syndrome (MTSS)?",
+    "correct": "Shin Splints",
+    "wrong": ["Tennis Elbow", "Carpal Tunnel", "Housemaid's Knee"]
+  },
+  {
+    "id": "science-6c0d97b559",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the lowest layer of the Earth's atmosphere named?",
+    "correct": "Troposphere",
+    "wrong": ["Stratosphere", "Mesosphere", "Thermosphere"]
+  },
+  {
+    "id": "science-d5e58b931b",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the largest living organism currently known to man?",
+    "correct": "Honey Fungus",
+    "wrong": ["Blue Whale", "Redwood Tree", "The Coral Reef"]
+  },
+  {
+    "id": "science-5585e908ac",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What name is given to all baby marsupials?",
+    "correct": "Joey",
+    "wrong": ["Calf", "Pup", "Cub"]
+  },
+  {
+    "id": "science-723a5c40c9",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Stars consist mainly of hydrogen and which other gas?",
+    "correct": "Helium",
+    "wrong": ["Oxygen", "Argon", "Nitrogen"]
+  },
+  {
+    "id": "science-b5eea70d0e",
+    "category": "science",
+    "difficulty": "easy",
+    "question": " What is the chemical symbol for Helium?",
+    "correct": "He",
+    "wrong": ["H", "Hg", "Hs"]
+  },
+  {
+    "id": "science-efb8f1be70",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which psychological term refers to the stress of holding contrasting beliefs?",
+    "correct": "Cognitive Dissonance",
+    "wrong": ["Flip-Flop Syndrome", "Split-Brain", "Blind Sight"]
+  },
+  {
+    "id": "science-8810fca198",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "Which is the most abundant element in the universe?",
+    "correct": "Hydrogen",
+    "wrong": ["Helium", "Lithium", "Oxygen"]
+  },
+  {
+    "id": "science-9e2b8b918b",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the molecular formula of Glucose?",
+    "correct": "C6H12O6",
+    "wrong": ["C2H4O2", "K+", "CH4"]
+  },
+  {
+    "id": "science-85d2759a0c",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "How many degrees Fahrenheit is 100 degrees Celsius? ",
+    "correct": "212",
+    "wrong": ["326", "100", "451"]
+  },
+  {
+    "id": "science-45f521d1ca",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What was the first organic compound to be synthesized from inorganic compounds?",
+    "correct": "Urea",
+    "wrong": ["Propane", "Ethanol", "Formaldehyde"]
+  },
+  {
+    "id": "science-04de476681",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which of these chemical compounds is NOT found in gastric acid?",
+    "correct": "Sulfuric acid",
+    "wrong": ["Hydrochloric acid", "Potassium chloride", "Sodium chloride"]
+  },
+  {
+    "id": "science-522849c703",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "How long is a light-year?",
+    "correct": "9.461 Trillion Kilometres",
+    "wrong": ["1 AU", "105.40 Earth-years", "501.2 Million Miles"]
+  },
+  {
+    "id": "science-d9c3f562fb",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Burning which of these metals will produce a bright white flame?",
+    "correct": "Magnesium",
+    "wrong": ["Copper", "Lithium", "Lead"]
+  },
+  {
+    "id": "science-76a55ef94e",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What animal takes part in Schrödinger's most famous thought experiment?",
+    "correct": "Cat",
+    "wrong": ["Dog", "Bat", "Butterfly"]
+  },
+  {
+    "id": "science-f4f777875e",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What term is best associated with Sigmund Freud?",
+    "correct": "Psychoanalysis",
+    "wrong": ["Cognitive-Behavioral Therapy", "Theory of Gravity", "Dialectical Behavior Therapy"]
+  },
+  {
+    "id": "science-6b76b196bb",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Muscle fiber is constructed of bundles small long organelles called what?",
+    "correct": "Myofibrils",
+    "wrong": ["Epimysium", "Myofiaments", "Myocardium"]
+  },
+  {
+    "id": "science-4bf0a3e90f",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "What is the atomic number of Uranium ",
+    "correct": "92",
+    "wrong": ["235", "17", "167"]
+  },
+  {
+    "id": "science-722d471270",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "When was the first mammal successfully cloned?",
+    "correct": "1996",
+    "wrong": ["2009", "1999", "1985"]
+  },
+  {
+    "id": "science-cb4c98e917",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What does the letter 'S' stand for in 'NASA'?",
+    "correct": "Space",
+    "wrong": ["Science", "Society", "Star"]
+  },
+  {
+    "id": "science-fca028b8f2",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "The Western Lowland Gorilla is scientifically know as?",
+    "correct": "Gorilla Gorilla Gorilla",
+    "wrong": ["Gorilla Gorilla Diehli", "Gorilla Beringei Graueri", "Gorilla Beringei Beringei"]
+  },
+  {
+    "id": "science-51f61da3d9",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which continent do sweet potatoes originally come from?",
+    "correct": "South America",
+    "wrong": ["Asia", "Africa", "Europe"]
+  },
+  {
+    "id": "science-878fc1cc73",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "\"The Big Bang Theory\" was first theorized by a priest of what religious ideology?",
+    "correct": "Catholic",
+    "wrong": ["Christian", "Jewish", "Islamic"]
+  },
+  {
+    "id": "science-cc21c31d85",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which is not a type of neuron?",
+    "correct": "Perceptual Neuron",
+    "wrong": ["Sensory Neuron", "Motor Neuron", "Interneuron"]
+  },
+  {
+    "id": "science-a2e1453ecf",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the unit of electrical resistance?",
+    "correct": "Ohm",
+    "wrong": ["Mho", "Tesla", "Joule"]
+  },
+  {
+    "id": "science-a9a2863a69",
+    "category": "science",
+    "difficulty": "medium",
+    "question": "Which of the following men does not have a chemical element named after him?",
+    "correct": "Sir Isaac Newton",
+    "wrong": ["Albert Einstein", "Niels Bohr", "Enrico Fermi"]
+  },
+  {
+    "id": "science-804bef5f5f",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "What is the scientific name of the red fox?",
+    "correct": "Vulpes Vulpes",
+    "wrong": ["Vulpes Redus", "Red Fox", "Vulpes Vulpie"]
+  },
+  {
+    "id": "science-848b15290b",
+    "category": "science",
+    "difficulty": "easy",
+    "question": "What is the standard SI unit for time?",
+    "correct": "Second",
+    "wrong": ["Minute", "Hour", "Day"]
+  },
+  {
+    "id": "science-ecf00315de",
+    "category": "science",
+    "difficulty": "hard",
+    "question": "Which major extinction event was caused by an asteroid collision and eliminated the majority of non-avian dinosaurs?",
+    "correct": "Cretaceous-Paleogene",
+    "wrong": ["Triassic–Jurassic", "Permian–Triassic", "Ordovician–Silurian"]
+  }
+]
