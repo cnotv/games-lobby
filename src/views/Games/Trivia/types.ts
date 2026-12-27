@@ -15,3 +15,75 @@ export interface QuestionBankIssue {
   questionId: string
   problem: string
 }
+
+export type TriviaMode = 'classic' | 'survival'
+
+export type TriviaPhase = 'lobby' | 'question' | 'reveal' | 'summary'
+
+export type TriviaCategoryChoice = TriviaCategory | 'all'
+
+export type TriviaDifficultyChoice = TriviaDifficulty | 'mixed'
+
+export interface TriviaConfig {
+  mode: TriviaMode
+  category: TriviaCategoryChoice
+  difficulty: TriviaDifficultyChoice
+  questionCount: number
+  secondsPerQuestion: number
+  hints: boolean
+}
+
+export interface TriviaPlayer {
+  id: string
+  name: string
+  color: string
+  score: number
+  streak: number
+  bestStreak: number
+  lives: number
+  correctCount: number
+  answeredCount: number
+  totalAnswerMs: number
+  fastestAnswerMs: number | null
+  hintUsed: boolean
+}
+
+/** What every peer may see of a question: never the correct answer. */
+export interface DealtQuestion {
+  id: string
+  question: string
+  options: string[]
+  difficulty: TriviaDifficulty
+  index: number
+  endsAt: number
+}
+
+export interface TriviaAnswer {
+  optionIndex: number
+  answeredAt: number
+}
+
+export interface TriviaAnswerResult {
+  playerId: string
+  correct: boolean
+  points: number
+  answerMs: number
+}
+
+export interface TriviaReveal {
+  correctIndex: number
+  results: Record<string, TriviaAnswerResult>
+}
+
+export interface DealtOptions {
+  options: string[]
+  correctIndex: number
+}
+
+export interface ScoreInput {
+  correct: boolean
+  remainingRatio: number
+  previousStreak: number
+  difficulty: TriviaDifficulty
+  isFirstCorrect: boolean
+}
