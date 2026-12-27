@@ -12,5 +12,6 @@ export const GAME_BACKGROUNDS: Record<GameType, { top: string; bottom: string }>
   MarbleEditor: { top: '#8f84b8', bottom: '#6d6296' },
   RockRunner: { top: '#6f8f9a', bottom: '#4d6d78' },
   WordRunner: { top: '#a07fb8', bottom: '#7e5d96' },
-  TiltMaze: { top: '#7fa8b8', bottom: '#5d8696' }
+  TiltMaze: { top: '#7fa8b8', bottom: '#5d8696' },
+  Trivia: { top: '#7f9ad0', bottom: '#5d78ae' }
 }

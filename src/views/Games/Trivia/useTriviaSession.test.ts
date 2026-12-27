@@ -53,6 +53,20 @@ describe('useTriviaSession solo', () => {
     expect(store.players.local.streak).toBe(firstWasRight ? 1 : 0)
   })
 
+  it('scores exactly one of the four options as correct', async () => {
+    const outcomes = await Promise.all(
+      [0, 1, 2, 3].map(async (optionIndex) => {
+        setActivePinia(createPinia())
+        const { session, store } = setup()
+        await session.startGame(classic)
+        session.submitAnswer(optionIndex)
+        return store.reveal?.results.local
+      })
+    )
+    expect(outcomes.filter((result) => result?.correct)).toHaveLength(1)
+    expect(outcomes.find((result) => result?.correct)?.points).toBeGreaterThan(0)
+  })
+
   it('marks a missed question wrong when the timer runs out', async () => {
     const { session, store } = setup()
     await session.startGame(classic)

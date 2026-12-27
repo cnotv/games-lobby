@@ -16,7 +16,8 @@ export const GAME_LABELS: Record<GameType, string> = {
   MarbleEditor: 'Marble Builder',
   RockRunner: 'Rock Runner',
   WordRunner: 'Word Runner',
-  TiltMaze: 'Tilt Maze'
+  TiltMaze: 'Tilt Maze',
+  Trivia: 'Trivia'
 }
 
 export const LAB_GAMES: readonly GameType[] = [
@@ -50,5 +51,6 @@ export const GAME_COMPONENTS: Record<GameType, ReturnType<typeof defineAsyncComp
   MarbleEditor: defineAsyncComponent(() => import('@/views/Games/MarbleEditor/MarbleEditor.vue')),
   RockRunner: defineAsyncComponent(() => import('@/views/Games/RockRunner/RockRunner.vue')),
   WordRunner: defineAsyncComponent(() => import('@/views/Games/WordRunner/WordRunner.vue')),
-  TiltMaze: defineAsyncComponent(() => import('@/views/Games/TiltMaze/TiltMaze.vue'))
+  TiltMaze: defineAsyncComponent(() => import('@/views/Games/TiltMaze/TiltMaze.vue')),
+  Trivia: defineAsyncComponent(() => import('@/views/Games/Trivia/Trivia.vue'))
 }

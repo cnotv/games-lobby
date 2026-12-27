@@ -34,6 +34,7 @@ import { useMarbleMadnessStore } from '@/stores/marbleMadness'
 import { useMarbleEditorStore } from '@/stores/marbleEditor'
 import { useRockRunnerStore } from '@/stores/rockRunner'
 import { useWordRunnerStore } from '@/stores/wordRunner'
+import { useTriviaStore } from '@/stores/trivia'
 import LobbyPresence from './LobbyPresence.vue'
 import LobbyRoomList from './LobbyRoomList.vue'
 import { useAvatarStore } from '@/stores/avatar'
@@ -71,7 +72,8 @@ const gameStores: Record<GameType, { playerList: { id: string; name: string; col
     MarbleEditor: useMarbleEditorStore(),
     RockRunner: useRockRunnerStore(),
     WordRunner: useWordRunnerStore(),
-    TiltMaze: { playerList: [] }
+    TiltMaze: { playerList: [] },
+    Trivia: useTriviaStore()
   }
 
 const stored = loadProfile()

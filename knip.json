@@ -18,6 +18,7 @@
     "src/views/Games/MarbleEditor/MarbleEditor.vue",
     "src/views/Games/RockRunner/RockRunner.vue",
     "src/views/Games/WordRunner/WordRunner.vue",
+    "src/views/Games/Trivia/Trivia.vue",
     "src/views/Games/TiltMaze/TiltMaze.vue"
   ],
   "project": ["src/**/*.{ts,vue}", "!src/**/*.test.ts", "!src/**/*.browser.test.ts"]
