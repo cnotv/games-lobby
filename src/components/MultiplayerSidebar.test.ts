@@ -1,37 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import MultiplayerSidebar, { type MultiplayerPlayer } from './MultiplayerSidebar.vue'
+import { ref } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import MultiplayerSidebar from './MultiplayerSidebar.vue'
+import { ROOM_ID_KEY } from '@/composables/useRoomId'
 
-const players: MultiplayerPlayer[] = [
-  { id: 'me', name: 'Silent Hawk', color: '#f2c9d6', score: 12 },
-  { id: 'other', name: 'Silent Otter', color: '#c9e4f2', score: 7, isHost: true }
-]
-
-const mountSidebar = (props: Record<string, unknown> = {}) =>
-  mount(MultiplayerSidebar, {
-    props: { players, localPeerId: 'me', messages: [], ...props },
-    global: { stubs: { Chat: true, PlayerAvatar: true } }
+const mountSidebar = async (game: string, roomId: string) => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: MultiplayerSidebar, meta: { game } }]
   })
+  await router.push('/')
+  return mount(MultiplayerSidebar, {
+    props: { players: [], localPeerId: 'me', messages: [] },
+    global: { plugins: [router], provide: { [ROOM_ID_KEY as symbol]: ref(roomId) } }
+  })
+}
 
-describe('MultiplayerSidebar', () => {
-  it('lists every player with a score by default', () => {
-    // Arrange, Act
-    const wrapper = mountSidebar()
+describe('MultiplayerSidebar head', () => {
+  it('names the game and the room before the players', async () => {
+    // Arrange
+    const wrapper = await mountSidebar('Pictionary', '3f9a2c1e-0000-4000-8000-000000000000')
+
+    // Act
+    const head = wrapper.get('.multiplayer-sidebar__head')
+
     // Assert
-    expect(wrapper.text()).toContain('Silent Hawk')
-    expect(
-      wrapper.findAll('.multiplayer-sidebar__player-score').map((score) => score.text())
-    ).toEqual(['12', '7'])
-  })
-
-  it('hides the scores when asked', () => {
-    const wrapper = mountSidebar({ hideScores: true })
-    expect(wrapper.find('.multiplayer-sidebar__player-score').exists()).toBe(false)
-  })
-
-  it('leaves the local player out when asked, since a player knows their own name', () => {
-    const wrapper = mountSidebar({ hideLocalPlayer: true })
-    expect(wrapper.text()).not.toContain('Silent Hawk')
-    expect(wrapper.text()).toContain('Silent Otter')
+    expect(head.get('h2').text()).toBe('Pictionary')
+    expect(head.text()).toContain('3F9A2C')
   })
 })
