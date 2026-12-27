@@ -320,13 +320,18 @@ onMounted(() => {
   justify-content: space-between;
 }
 
-/* Only the text grows; the column keeps its width and spacing. */
+/* The text grows and the column widens to hold it; Start keeps its size. */
 .lui-wizard--fill {
-  --lui-text-important: clamp(2.6rem, 6.5vw, 4.2rem);
-  --lui-text-medium: clamp(1.8rem, 3.4vw, 2.25rem);
-  --lui-text-small: clamp(1.3rem, 2.3vw, 1.6rem);
-  --lui-text-tiny: clamp(1.1rem, 1.7vw, 1.3rem);
-  --lui-text-micro: clamp(0.9rem, 1.3vw, 1rem);
+  --lui-text-medium: clamp(2rem, 4.2vw, 2.9rem);
+  --lui-text-small: clamp(1.5rem, 3vw, 2.1rem);
+  --lui-text-tiny: clamp(1.2rem, 2.2vw, 1.6rem);
+  --lui-text-micro: clamp(1rem, 1.7vw, 1.25rem);
+
+  width: min(52rem, 100%);
+}
+
+.lui-wizard--fill .lui-wizard__body {
+  max-width: 52rem;
 }
 
 @media (width <= 720px) {
