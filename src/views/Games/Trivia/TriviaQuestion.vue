@@ -112,11 +112,18 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
     </ul>
 
     <footer class="trivia-question__feedback" data-lui-row>
-      <p v-if="myResult" class="trivia-question__points lui-slide-in">
-        <template v-if="myResult.correct">+{{ myResult.points }}</template>
-        <template v-else>{{ selectedIndex === null ? 'Too slow' : 'Not this time' }}</template>
+      <p
+        v-if="myResult?.correct || (myResult && selectedIndex === null)"
+        class="trivia-question__points lui-slide-in"
+      >
+        {{ myResult.correct ? `+${myResult.points}` : 'Too slow' }}
       </p>
-      <LobbyUIButton v-else-if="canUseHint" variant="ghost" size="sm" @click="emit('hint')">
+      <LobbyUIButton
+        v-else-if="canUseHint && !myResult"
+        variant="ghost"
+        size="sm"
+        @click="emit('hint')"
+      >
         50/50
       </LobbyUIButton>
     </footer>

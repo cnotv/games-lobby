@@ -85,3 +85,40 @@ describe('TriviaQuestion joypad navigation', () => {
     wrapper.unmount()
   })
 })
+
+describe('TriviaQuestion wrong answer feedback', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  const revealWrong = (selectedIndex: number | null) =>
+    mountQuestion({
+      selectedIndex,
+      reveal: {
+        correctIndex: 1,
+        results: {
+          me: {
+            playerId: 'me',
+            correct: false,
+            points: 0,
+            answerMs: 1000,
+            chosenIndex: selectedIndex
+          }
+        }
+      }
+    })
+
+  it('says nothing after a wrong answer', () => {
+    const wrapper = revealWrong(0)
+
+    expect(wrapper.find('.trivia-question__points').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('still says too slow when no answer was given', () => {
+    const wrapper = revealWrong(null)
+
+    expect(wrapper.find('.trivia-question__points').text()).toBe('Too slow')
+    wrapper.unmount()
+  })
+})
