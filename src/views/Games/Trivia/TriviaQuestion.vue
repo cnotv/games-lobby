@@ -92,19 +92,15 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       </li>
     </ul>
 
-    <p v-if="myResult" class="trivia-question__points lui-slide-in">
-      <template v-if="myResult.correct">+{{ myResult.points }}</template>
-      <template v-else>{{ selectedIndex === null ? 'Too slow' : 'Not this time' }}</template>
-    </p>
-    <LobbyUIButton
-      v-else-if="canUseHint"
-      class="trivia-question__hint"
-      variant="ghost"
-      size="sm"
-      @click="emit('hint')"
-    >
-      50/50
-    </LobbyUIButton>
+    <footer class="trivia-question__feedback">
+      <p v-if="myResult" class="trivia-question__points lui-slide-in">
+        <template v-if="myResult.correct">+{{ myResult.points }}</template>
+        <template v-else>{{ selectedIndex === null ? 'Too slow' : 'Not this time' }}</template>
+      </p>
+      <LobbyUIButton v-else-if="canUseHint" variant="ghost" size="sm" @click="emit('hint')">
+        50/50
+      </LobbyUIButton>
+    </footer>
   </section>
 </template>
 
@@ -170,6 +166,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-2);
+
+  /* The tick is 1.6em tall, so the row is held that tall before it shows. */
+  min-height: 1.6em;
   padding: var(--spacing-2) var(--spacing-3);
   border: 0.25rem solid transparent;
   border-radius: var(--lui-radius-sketch-small);
@@ -232,14 +231,18 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
 
 .trivia-question__points {
   margin: 0;
-  text-align: center;
-  font-size: var(--lui-text-important);
+  line-height: inherit;
   color: var(--lui-focus-color);
   font-variant-numeric: tabular-nums;
 }
 
-.trivia-question__hint {
-  align-self: center;
+/* One line tall whether it holds the points, the hint or nothing, so the centred question never shifts. */
+.trivia-question__feedback {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 1lh;
+  font-size: var(--lui-text-important);
 }
 
 @media (width <= 40rem) {
