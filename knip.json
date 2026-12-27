@@ -10,6 +10,7 @@
     "src/views/Games/Lobby/Lobby.vue",
     "src/views/Games/Pictionary/Pictionary.vue",
     "src/views/Games/WordleMultiplayer/WordleMultiplayer.vue",
+    "src/views/Games/Trivia/Trivia.vue",
     "src/views/Games/SquaresMultiplayer/SquaresMultiplayer.vue",
     "src/views/Games/Minigolf/Minigolf.vue",
     "src/views/Games/BubbleShooter/BubbleShooter.vue",

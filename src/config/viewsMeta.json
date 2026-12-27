@@ -32,6 +32,9 @@
   "Squares Multiplayer": {
     "description": "Multiplayer grid-claiming game with real-time opponent moves."
   },
+  "Trivia": {
+    "description": "Multiple-choice trivia for one to eight players, with Classic and Survival modes and a bundled or live question source."
+  },
   "Wordle Multiplayer": {
     "description": "Multiplayer word-guessing game with shared rounds and live opponent state."
   }

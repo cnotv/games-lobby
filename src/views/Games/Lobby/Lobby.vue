@@ -27,6 +27,7 @@ import { createRoomId } from '@/composables/useRoomId'
 import { useSquaresMultiplayerStore } from '@/stores/squaresMultiplayer'
 import { usePictionaryStore } from '@/stores/pictionary'
 import { useWordleMultiplayerStore } from '@/stores/wordleMultiplayer'
+import { useTriviaStore } from '@/stores/trivia'
 import { useMinigolfStore } from '@/stores/minigolf'
 import { useBubbleShooterStore } from '@/stores/bubbleShooter'
 import { useRhythmGameStore } from '@/stores/rhythmGame'
@@ -71,7 +72,8 @@ const gameStores: Record<GameType, { playerList: { id: string; name: string; col
     MarbleEditor: useMarbleEditorStore(),
     RockRunner: useRockRunnerStore(),
     WordRunner: useWordRunnerStore(),
-    TiltMaze: { playerList: [] }
+    TiltMaze: { playerList: [] },
+    Trivia: useTriviaStore()
   }
 
 const stored = loadProfile()
