@@ -10,6 +10,7 @@ import type {
   TriviaConfig,
   TriviaPhase,
   TriviaPlayer,
+  TriviaRecapEntry,
   TriviaReveal
 } from '@/views/Games/Trivia/types'
 
@@ -22,6 +23,7 @@ export const useTriviaStore = defineStore('trivia', () => {
   const question = ref<DealtQuestion | null>(null)
   const answeredIds = ref<string[]>([])
   const reveal = ref<TriviaReveal | null>(null)
+  const recap = ref<TriviaRecapEntry[]>([])
 
   const playerList = computed(() => Object.values(players.value))
   const ranking = computed(() => rankPlayers(playerList.value))
@@ -73,6 +75,17 @@ export const useTriviaStore = defineStore('trivia', () => {
 
   const showReveal = (nextReveal: TriviaReveal): void => {
     reveal.value = nextReveal
+    if (question.value) {
+      recap.value = [
+        ...recap.value,
+        {
+          question: question.value.question,
+          options: question.value.options,
+          correctIndex: nextReveal.correctIndex,
+          results: nextReveal.results
+        }
+      ]
+    }
     phase.value = 'reveal'
   }
 
@@ -88,6 +101,7 @@ export const useTriviaStore = defineStore('trivia', () => {
     question.value = null
     answeredIds.value = []
     reveal.value = null
+    recap.value = []
   }
 
   return {
@@ -99,6 +113,7 @@ export const useTriviaStore = defineStore('trivia', () => {
     question,
     answeredIds,
     reveal,
+    recap,
     playerList,
     ranking,
     hostId,

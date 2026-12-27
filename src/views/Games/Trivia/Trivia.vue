@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 import GameHeader from '@/components/GameHeader.vue'
 import MultiplayerSidebar, { type MultiplayerPlayer } from '@/components/MultiplayerSidebar.vue'
+import { useGameAudio } from '@/composables/useGameAudio'
 import { useRoomId } from '@/composables/useRoomId'
 import { useMultiplayerLobbyHandlers } from '@/composables/useMultiplayerLobbyHandlers'
 import { gameBackground } from '@/utils/gameBackground'
@@ -15,7 +16,7 @@ import {
   randomPick
 } from '@/utils/playerProfile'
 import { useTriviaStore } from '@/stores/trivia'
-import { DEFAULT_CONFIG, TIMER_TICK_MS } from './constants'
+import { DEFAULT_CONFIG, TICK_LAST_SECONDS, TIMER_TICK_MS } from './constants'
 import { useTriviaSession } from './useTriviaSession'
 import TriviaLobby from './TriviaLobby.vue'
 import TriviaQuestion from './TriviaQuestion.vue'
@@ -26,7 +27,7 @@ import type { TriviaConfig } from './types'
 const LOCAL_PLAYER_ID = 'local'
 
 const store = useTriviaStore()
-const { phase, question, reveal, ranking, messages } = storeToRefs(store)
+const { phase, question, reveal, recap, ranking, messages } = storeToRefs(store)
 
 const storedProfile = loadProfile()
 const playerName = ref(
@@ -70,7 +71,10 @@ const handleConfigChange = (key: string, value: string | number | boolean): void
   config.value = { ...config.value, [key]: value }
 }
 
+const { play } = useGameAudio('trivia', () => phase.value, { summary: 'end' })
+
 const startGame = (): void => {
+  play('start')
   void session.startGame({ ...config.value })
 }
 
@@ -88,6 +92,11 @@ watch(
   }
 )
 
+watch(reveal, (nextReveal) => {
+  const mine = nextReveal?.results[LOCAL_PLAYER_ID]
+  if (mine) play(mine.correct ? 'correct' : mine.chosenIndex === null ? 'timeout' : 'wrong')
+})
+
 const handleAnswer = (index: number): void => {
   selectedIndex.value = index
   session.submitAnswer(index)
@@ -98,16 +107,26 @@ const handleHint = (): void => {
 }
 
 const timeRatio = ref(1)
+const lastTickSecond = ref<number | null>(null)
 const timerHandle = setInterval(() => {
   const asked = question.value
   if (!asked || phase.value !== 'question') return
   const windowMs = store.config.secondsPerQuestion * 1000
-  timeRatio.value = Math.min(1, Math.max(0, (asked.endsAt - Date.now()) / windowMs))
+  const remainingMs = asked.endsAt - Date.now()
+  timeRatio.value = Math.min(1, Math.max(0, remainingMs / windowMs))
+  const secondsLeft = Math.ceil(remainingMs / 1000)
+  if (secondsLeft <= TICK_LAST_SECONDS && secondsLeft > 0 && secondsLeft !== lastTickSecond.value) {
+    lastTickSecond.value = secondsLeft
+    play('tick')
+  }
 }, TIMER_TICK_MS)
 onUnmounted(() => clearInterval(timerHandle))
 watch(phase, (next) => {
   if (next === 'reveal') timeRatio.value = 0
-  if (next === 'question') timeRatio.value = 1
+  if (next === 'question') {
+    timeRatio.value = 1
+    lastTickSecond.value = null
+  }
 })
 
 const me = computed(() => store.players[LOCAL_PLAYER_ID])
@@ -168,6 +187,7 @@ const canUseHint = computed(() => store.config.hints && !!me.value && !me.value.
     <TriviaSummary
       v-else
       :ranking="ranking"
+      :recap="recap"
       :local-player-id="LOCAL_PLAYER_ID"
       @restart="startGame"
       @leave="backToLobby"

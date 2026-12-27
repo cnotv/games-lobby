@@ -83,6 +83,7 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
       playerId: player.id,
       correct,
       answerMs,
+      chosenIndex: answer?.optionIndex ?? null,
       points: scoreAnswer({
         correct,
         remainingRatio: (windowMs - answerMs) / windowMs,

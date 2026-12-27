@@ -2,6 +2,142 @@ import type { GameAudioId, MusicTrack, SfxDefinition } from '@/types/gameAudio'
 
 // Written by ear: tones are (wave, start Hz, end Hz, seconds, volume, optional delay).
 export const GAME_SFX: Partial<Record<GameAudioId, Record<string, SfxDefinition>>> = {
+  trivia: {
+    start: [
+      {
+        waveType: 'triangle',
+        startFrequency: 392,
+        endFrequency: 392,
+        durationSeconds: 0.16,
+        volume: 0.18
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 523,
+        endFrequency: 523,
+        durationSeconds: 0.16,
+        volume: 0.18,
+        delaySeconds: 0.08
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 659,
+        endFrequency: 659,
+        durationSeconds: 0.2,
+        volume: 0.18,
+        delaySeconds: 0.16
+      }
+    ],
+    correct: [
+      {
+        waveType: 'triangle',
+        startFrequency: 523,
+        endFrequency: 523,
+        durationSeconds: 0.2,
+        volume: 0.22
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 659,
+        endFrequency: 659,
+        durationSeconds: 0.2,
+        volume: 0.22,
+        delaySeconds: 0.09
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 784,
+        endFrequency: 784,
+        durationSeconds: 0.2,
+        volume: 0.22,
+        delaySeconds: 0.18
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 1047,
+        endFrequency: 1047,
+        durationSeconds: 0.34,
+        volume: 0.22,
+        delaySeconds: 0.27
+      }
+    ],
+    wrong: [
+      {
+        waveType: 'sawtooth',
+        startFrequency: 330,
+        endFrequency: 196,
+        durationSeconds: 0.3,
+        volume: 0.14
+      },
+      {
+        waveType: 'sawtooth',
+        startFrequency: 247,
+        endFrequency: 147,
+        durationSeconds: 0.4,
+        volume: 0.14,
+        delaySeconds: 0.12
+      }
+    ],
+    timeout: [
+      {
+        waveType: 'sine',
+        startFrequency: 330,
+        endFrequency: 330,
+        durationSeconds: 0.14,
+        volume: 0.16
+      },
+      {
+        waveType: 'sine',
+        startFrequency: 330,
+        endFrequency: 330,
+        durationSeconds: 0.14,
+        volume: 0.16,
+        delaySeconds: 0.18
+      }
+    ],
+    tick: [
+      {
+        waveType: 'square',
+        startFrequency: 1000,
+        endFrequency: 1000,
+        durationSeconds: 0.04,
+        volume: 0.07
+      }
+    ],
+    end: [
+      {
+        waveType: 'triangle',
+        startFrequency: 523,
+        endFrequency: 523,
+        durationSeconds: 0.18,
+        volume: 0.2
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 659,
+        endFrequency: 659,
+        durationSeconds: 0.18,
+        volume: 0.2,
+        delaySeconds: 0.1
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 784,
+        endFrequency: 784,
+        durationSeconds: 0.18,
+        volume: 0.2,
+        delaySeconds: 0.2
+      },
+      {
+        waveType: 'triangle',
+        startFrequency: 1047,
+        endFrequency: 1047,
+        durationSeconds: 0.5,
+        volume: 0.2,
+        delaySeconds: 0.3
+      }
+    ]
+  },
   tiltMaze: {
     start: [
       {
@@ -1213,5 +1349,12 @@ export const GAME_MUSIC: Partial<Record<GameAudioId, MusicTrack>> = {
     bassWave: 'sawtooth',
     lead: 'a4 c5 e5 a5 e5 c5 e5 c5 g4 b4 d5 g5 d5 b4 d5 b4 f4 a4 c5 f5 c5 a4 c5 a4 e4 g#4 b4 e5 b4 g#4 b4 g#4 e5 - a5 e5 c5 - e5 - d5 - g5 d5 b4 - d5 - c5 - f5 c5 a4 - c5 - b4 - e5 b4 g#4 - b4 - c5 c5 f5 - c5 a4 f4 - d5 d5 g5 - d5 b4 g4 - e5 e5 a5 - e5 c5 a4 - b4 b4 e5 - b4 g#4 e4 - f4 a4 c5 a4 c5 f5 c5 a4 g4 b4 d5 b4 d5 g5 d5 b4 a4 c5 e5 c5 e5 a5 e5 c5 e4 g#4 b4 g#4 b4 e5 b4 g#4 a4 c5 e5 a5 e5 c5 e5 c5 g4 b4 d5 g5 d5 b4 d5 b4 f4 a4 c5 f5 c5 a4 c5 a4 e4 g#4 b4 e5 b4 g#4 b4 g#4 d5 - - a4 - - f4 - a5 - - e5 - - c5 - e5 - - b4 - - g#4 - a5 - - e5 - - c5 - c5 c5 f5 - c5 a4 f4 - d5 d5 g5 - d5 b4 g4 - e5 e5 a5 - e5 c5 a4 - b4 b4 e5 - b4 g#4 e4 - e5 - a5 e5 c5 - e5 - d5 - g5 d5 b4 - d5 - c5 - f5 c5 a4 - c5 - b4 - e5 b4 g#4 - b4 -',
     bass: 'a2 a2 a3 a2 a2 a2 a3 a2 g2 g2 g3 g2 g2 g2 g3 g2 f2 f2 f3 f2 f2 f2 f3 f2 e2 e2 e3 e2 e2 e2 e3 e2 a2 a2 e3 a2 a2 a2 e3 a2 g2 g2 d3 g2 g2 g2 d3 g2 f2 f2 c3 f2 f2 f2 c3 f2 e2 e2 b2 e2 e2 e2 b2 e2 f2 f2 c3 f2 f2 f2 c3 f2 g2 g2 d3 g2 g2 g2 d3 g2 a2 a2 e3 a2 a2 a2 e3 a2 e2 e2 b2 e2 e2 e2 b2 e2 f2 f2 c3 f2 f2 f2 c3 f2 g2 g2 d3 g2 g2 g2 d3 g2 a2 a2 e3 a2 a2 a2 e3 a2 e2 e2 b2 e2 e2 e2 b2 e2 a2 a2 a3 a2 a2 a2 a3 a2 g2 g2 g3 g2 g2 g2 g3 g2 f2 f2 f3 f2 f2 f2 f3 f2 e2 e2 e3 e2 e2 e2 e3 e2 d3 - - - a2 - - - a2 - - - e3 - - - e2 - - - b2 - - - a2 - - - e3 - - - f2 f2 c3 f2 f2 f2 c3 f2 g2 g2 d3 g2 g2 g2 d3 g2 a2 a2 e3 a2 a2 a2 e3 a2 e2 e2 b2 e2 e2 e2 b2 e2 a2 a2 e3 a2 a2 a2 e3 a2 g2 g2 d3 g2 g2 g2 d3 g2 f2 f2 c3 f2 f2 f2 c3 f2 e2 e2 b2 e2 e2 e2 b2 e2'
+  },
+  trivia: {
+    beatsPerMinute: 120,
+    leadWave: 'triangle',
+    bassWave: 'sine',
+    lead: 'c5 e5 g5 e5 c5 e5 g5 - a4 e5 a5 e5 c5 e5 a5 - c5 a4 f4 a4 c5 f5 c5 - g4 - d5 - g5 d5 b4 g4 c5 g5 c6 g5 e5 g5 c6 - e5 c5 a4 c5 e5 a5 e5 - f4 - c5 - f5 c5 a4 f4 g4 b4 d5 b4 g4 b4 d5 - c5 a4 f4 a4 c5 f5 c5 - g4 - d5 - g5 d5 b4 g4 e5 g5 b5 g5 e5 g5 b5 - a4 e5 a5 e5 c5 e5 a5 - d5 - a5 - d5 a5 f5 d5 g4 b4 d5 b4 g4 b4 d5 - c5 g5 c6 g5 e5 g5 c6 - g5 e5 c5 e5 g5 c6 g5 - c5 e5 g5 e5 c5 e5 g5 - a4 e5 a5 e5 c5 e5 a5 - c5 a4 f4 a4 c5 f5 c5 - g4 - d5 - g5 d5 b4 g4 f4 c5 f5 c5 a4 c5 f5 - d5 b4 g4 b4 d5 g5 d5 - c5 - g5 - c6 g5 e5 c5 a4 c5 e5 c5 a4 c5 e5 - a5 f5 d5 f5 a5 d5 a5 - g4 - d5 - g5 d5 b4 g4 e5 g5 b5 g5 e5 g5 b5 - a4 e5 a5 e5 c5 e5 a5 -',
+    bass: 'c2 - c2 - g2 - c2 - a2 - a2 - e3 - a2 - f2 - f2 - c3 - f2 - g2 - g2 - d3 - g2 - c2 - c2 - g2 - c2 - a2 - a2 - e3 - a2 - f2 - f2 - c3 - f2 - g2 - g2 - d3 - g2 - f2 - f2 - c3 - f2 - g2 - g2 - d3 - g2 - e2 - e2 - b2 - e2 - a2 - a2 - e3 - a2 - d2 - d2 - a2 - d2 - g2 - g2 - d3 - g2 - c2 - c2 - g2 - c2 - c2 - c2 - g2 - c2 - c2 - c2 - g2 - c2 - a2 - a2 - e3 - a2 - f2 - f2 - c3 - f2 - g2 - g2 - d3 - g2 - f2 - f2 - c3 - f2 - g2 - g2 - d3 - g2 - c2 - c2 - g2 - c2 - a2 - a2 - e3 - a2 - d2 - d2 - a2 - d2 - g2 - g2 - d3 - g2 - e2 - e2 - b2 - e2 - a2 - a2 - e3 - a2 -'
   }
 }

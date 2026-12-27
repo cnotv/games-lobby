@@ -4,10 +4,11 @@ import { LobbyUIButton, LobbyUIFocusHint } from '@/components/LobbyUI'
 import { useDialogFocusTrap } from '@/composables/useDialogFocusTrap'
 import '@/assets/styles/lobby-ui.scss'
 import { ATTRIBUTION } from './constants'
-import type { TriviaPlayer } from './types'
+import type { TriviaPlayer, TriviaRecapEntry } from './types'
 
 const props = defineProps<{
   ranking: TriviaPlayer[]
+  recap: TriviaRecapEntry[]
   localPlayerId: string
 }>()
 
@@ -22,6 +23,17 @@ const accuracy = computed(() =>
   me.value && me.value.answeredCount > 0
     ? Math.round((me.value.correctCount / me.value.answeredCount) * 100)
     : 0
+)
+const recapRows = computed(() =>
+  props.recap.map((entry) => {
+    const chosenIndex = entry.results[props.localPlayerId]?.chosenIndex ?? null
+    return {
+      question: entry.question,
+      correct: chosenIndex === entry.correctIndex,
+      chosen: chosenIndex === null ? null : entry.options[chosenIndex],
+      answer: entry.options[entry.correctIndex]
+    }
+  })
 )
 const fastestSeconds = computed(() =>
   me.value?.fastestAnswerMs == null ? '-' : `${(me.value.fastestAnswerMs / 1000).toFixed(1)}s`
@@ -64,6 +76,29 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
         </div>
       </dl>
 
+      <section v-if="recapRows.length" class="trivia-summary__recap lui-slide-in lui-slide-in--3">
+        <h3 class="trivia-summary__recap-title">Recap</h3>
+        <ol class="trivia-summary__recap-list">
+          <li
+            v-for="(row, index) in recapRows"
+            :key="index"
+            class="trivia-summary__recap-row"
+            :class="`trivia-summary__recap-row--${row.correct ? 'right' : 'wrong'}`"
+          >
+            <svg class="trivia-summary__recap-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path :d="row.correct ? 'M4 12.5l5 5L20 6' : 'M5 5l14 14M19 5L5 19'" />
+            </svg>
+            <div>
+              <p class="trivia-summary__recap-question">{{ index + 1 }}. {{ row.question }}</p>
+              <p v-if="!row.correct" class="trivia-summary__recap-pick">
+                {{ row.chosen === null ? 'No answer' : `You said ${row.chosen}` }}
+              </p>
+              <p class="trivia-summary__recap-answer">{{ row.answer }}</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
       <div class="trivia-summary__actions lui-slide-in lui-slide-in--3" data-lui-row>
         <LobbyUIButton
           ref="playAgainReference"
@@ -99,7 +134,9 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
   display: flex;
   flex-direction: column;
   gap: var(--spacing-4);
-  min-width: min(100%, 22rem);
+  width: min(100%, 44rem);
+  max-height: 100%;
+  overflow-y: auto;
   padding: var(--spacing-4);
   font-family: var(--lui-font);
   color: var(--lui-text-color);
@@ -111,7 +148,7 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
   margin: 0;
   text-align: center;
   text-transform: uppercase;
-  font-size: var(--lui-text-medium);
+  font-size: var(--lui-text-important);
   font-weight: normal;
   color: var(--lui-focus-color);
 }
@@ -123,7 +160,7 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--lui-text-small);
+  font-size: var(--lui-text-medium);
 }
 
 .trivia-summary__row {
@@ -163,13 +200,13 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
   justify-content: space-around;
   gap: var(--spacing-3);
   margin: 0;
-  font-size: var(--lui-text-small);
+  font-size: var(--lui-text-medium);
   text-align: center;
   text-transform: uppercase;
 }
 
 .trivia-summary__stats dt {
-  font-size: var(--lui-text-tiny);
+  font-size: var(--lui-text-small);
 }
 
 .trivia-summary__stats dd {
@@ -186,6 +223,75 @@ onMounted(() => (playAgainReference.value?.$el as HTMLElement | undefined)?.focu
 .trivia-summary__attribution {
   margin: 0;
   text-align: center;
-  font-size: var(--lui-text-micro);
+  font-size: var(--lui-text-tiny);
+}
+
+.trivia-summary__recap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.trivia-summary__recap-title {
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: var(--lui-text-medium);
+  font-weight: normal;
+}
+
+.trivia-summary__recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trivia-summary__recap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--lui-radius-sketch-small);
+}
+
+.trivia-summary__recap-row--right {
+  background: color-mix(in srgb, var(--lui-answer-right) 35%, transparent);
+}
+
+.trivia-summary__recap-row--wrong {
+  background: color-mix(in srgb, var(--lui-answer-wrong) 35%, transparent);
+}
+
+.trivia-summary__recap-row p {
+  margin: 0;
+}
+
+.trivia-summary__recap-mark {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: var(--lui-text-color);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: var(--lui-icon-shadow);
+}
+
+.trivia-summary__recap-question {
+  font-size: var(--lui-text-small);
+}
+
+.trivia-summary__recap-pick {
+  font-size: var(--lui-text-tiny);
+  color: var(--lui-answer-wrong);
+}
+
+.trivia-summary__recap-answer {
+  font-size: var(--lui-text-small);
+  color: var(--lui-answer-right);
 }
 </style>
