@@ -1,4 +1,4 @@
-import { onUnmounted } from 'vue'
+import { getCurrentInstance, onUnmounted } from 'vue'
 import { useTriviaStore } from '@/stores/trivia'
 import { loadQuestions } from './questionBank'
 import { dealOptions, pickQuestions, seededShuffle } from './dealing'
@@ -197,7 +197,7 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
     store.reset()
   }
 
-  onUnmounted(leave)
+  if (getCurrentInstance()) onUnmounted(leave)
 
   return { startGame, submitAnswer, useHint, leave }
 }
