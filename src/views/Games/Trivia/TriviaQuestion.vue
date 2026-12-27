@@ -9,7 +9,8 @@ const props = defineProps<{
   question: DealtQuestion
   questionNumber: number
   totalQuestions: number
-  timeRatio: number
+  /** null when there is no time limit, so no bar is shown. */
+  timeRatio: number | null
   reveal: TriviaReveal | null
   selectedIndex: number | null
   hiddenOptions: number[]
@@ -56,7 +57,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       <span>{{ score }} pts</span>
     </header>
 
-    <div class="trivia-question__timer" role="progressbar" aria-label="Time left">
+    <div
+      v-if="timeRatio !== null"
+      class="trivia-question__timer"
+      role="progressbar"
+      aria-label="Time left"
+    >
       <div class="trivia-question__timer-fill" :style="{ width: `${timeRatio * 100}%` }" />
     </div>
 

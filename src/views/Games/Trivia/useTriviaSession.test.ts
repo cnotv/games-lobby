@@ -44,6 +44,20 @@ describe('useTriviaSession solo', () => {
     expect(store.players.local.answeredCount).toBe(3)
   })
 
+  it('waits for the answer when there is no time limit and gives no time bonus', async () => {
+    const { clock, session, store } = setup()
+    await session.startGame({ ...classic, secondsPerQuestion: 0 })
+    expect(store.question?.endsAt).toBeNull()
+    clock.time += 10 * 60 * 1000
+    vi.advanceTimersByTime(10 * 60 * 1000)
+    expect(store.phase).toBe('question')
+    session.submitAnswer(0)
+    expect(store.phase).toBe('reveal')
+    const result = store.reveal?.results.local
+    expect(Number.isFinite(result?.points)).toBe(true)
+    expect(result?.answerMs).toBe(10 * 60 * 1000)
+  })
+
   it('keeps every question with its right answer and what the player picked for the recap', async () => {
     const { session, store } = setup()
     await session.startGame(classic)

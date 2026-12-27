@@ -111,6 +111,7 @@ const lastTickSecond = ref<number | null>(null)
 const timerHandle = setInterval(() => {
   const asked = question.value
   if (!asked || phase.value !== 'question') return
+  if (asked.endsAt === null) return
   const windowMs = store.config.secondsPerQuestion * 1000
   const remainingMs = asked.endsAt - Date.now()
   timeRatio.value = Math.min(1, Math.max(0, remainingMs / windowMs))
@@ -172,7 +173,7 @@ const canUseHint = computed(() => store.config.hints && !!me.value && !me.value.
       :question="question"
       :question-number="question.index + 1"
       :total-questions="store.config.mode === 'classic' ? store.totalQuestions : 0"
-      :time-ratio="timeRatio"
+      :time-ratio="question?.endsAt === null ? null : timeRatio"
       :reveal="reveal"
       :selected-index="selectedIndex"
       :hidden-options="hiddenOptions"

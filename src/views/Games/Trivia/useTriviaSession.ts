@@ -50,8 +50,9 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
     dealt: DealtOptions | null
     answers: Record<string, TriviaAnswer>
     seed: string
+    dealtAt: number
     timer: ReturnType<typeof setTimeout> | null
-  } = { questions: [], dealt: null, answers: {}, seed: '', timer: null }
+  } = { questions: [], dealt: null, answers: {}, seed: '', dealtAt: 0, timer: null }
 
   const clearTimer = (): void => {
     if (state.timer) clearTimeout(state.timer)
@@ -69,16 +70,13 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
   const resultFor = (
     player: TriviaPlayer,
     correctIndex: number,
-    endsAt: number,
     firstCorrectId: string | null
   ): TriviaAnswerResult => {
     const answer = state.answers[player.id]
     const correct = answer?.optionIndex === correctIndex
     const windowMs = store.config.secondsPerQuestion * 1000
-    const dealtAt = endsAt - windowMs
-    const answerMs = answer
-      ? Math.min(windowMs, Math.max(0, answer.answeredAt - dealtAt))
-      : windowMs
+    const elapsedMs = answer ? Math.max(0, answer.answeredAt - state.dealtAt) : windowMs
+    const answerMs = windowMs > 0 ? Math.min(windowMs, elapsedMs) : elapsedMs
     return {
       playerId: player.id,
       correct,
@@ -86,7 +84,7 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
       chosenIndex: answer?.optionIndex ?? null,
       points: scoreAnswer({
         correct,
-        remainingRatio: (windowMs - answerMs) / windowMs,
+        remainingRatio: windowMs > 0 ? (windowMs - answerMs) / windowMs : 0,
         previousStreak: player.streak,
         difficulty: store.question?.difficulty ?? 'easy',
         isFirstCorrect: store.playerList.length > 1 && firstCorrectId === player.id
@@ -110,16 +108,12 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
     close: (): void => {
       clearTimer()
       const dealt = state.dealt
-      const asked = store.question
-      if (!dealt || !asked || store.phase !== 'question') return
+      if (!dealt || !store.question || store.phase !== 'question') return
       const firstCorrectId = firstCorrectPlayerId(dealt.correctIndex)
       const results = Object.fromEntries(
         store.playerList
           .filter(isAlive)
-          .map((player) => [
-            player.id,
-            resultFor(player, dealt.correctIndex, asked.endsAt, firstCorrectId)
-          ])
+          .map((player) => [player.id, resultFor(player, dealt.correctIndex, firstCorrectId)])
       )
       Object.values(results).forEach((result) =>
         store.applyResult(result, store.config.mode === 'survival' && !result.correct)
@@ -131,15 +125,17 @@ export const useTriviaSession = (options: UseTriviaSessionOptions) => {
       const picked = state.questions[index]
       state.dealt = dealOptions(picked, `${state.seed}:${index}`)
       state.answers = {}
+      state.dealtAt = now()
+      const windowMs = store.config.secondsPerQuestion * 1000
       store.startQuestion({
         id: picked.id,
         question: picked.question,
         options: state.dealt.options,
         difficulty: picked.difficulty,
         index,
-        endsAt: now() + store.config.secondsPerQuestion * 1000
+        endsAt: windowMs > 0 ? state.dealtAt + windowMs : null
       })
-      state.timer = setTimeout(flow.close, store.config.secondsPerQuestion * 1000)
+      state.timer = windowMs > 0 ? setTimeout(flow.close, windowMs) : null
     }
   }
 

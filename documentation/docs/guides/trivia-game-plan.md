@@ -14,18 +14,19 @@ A fast question game: everyone sees the same multiple-choice question, answers b
 
 The mode is a lobby option, and every mode works alone and with others (2 to 8 players). With nobody else in the room the same rules apply with one player.
 
-| Mode | Rule |
-| --- | --- |
-| Classic | Fixed number of questions (10 default). Same question for everyone at once; the round ends when all have answered or the timer expires. Streak multiplier. |
+| Mode     | Rule                                                                                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Classic  | Fixed number of questions (10 default). Same question for everyone at once; the round ends when all have answered or the timer expires. Streak multiplier.                                                                   |
 | Survival | Three lives, a wrong or missed answer costs one. Questions are split into thirds, easy then medium then hard, so difficulty only rises. Alone: play until out. With others: last player standing wins, ties broken by score. |
 
 Lobby options (all `LobbyConfigField`s, per LobbyUI rules):
+
 - Mode: select (Classic, Survival).
 - Category: select (All, Science, Math, Geography, History). Easy to extend later.
 - Source: select (Bundled, Live). See section 3.
 - Difficulty: select (Easy, Medium, Hard, Mixed).
 - Questions: select (5, 10, 15, 20); hidden in Survival.
-- Seconds per question: select (10, 15, 20, 30).
+- Seconds per question: select (No limit, 10, 15, 20, 30). No limit waits for every player and awards no time bonus.
 - Private: checkbox, private by default (existing rule).
 - Hints (50/50 once per game): checkbox.
 
@@ -98,7 +99,6 @@ Designed in Designo ("cnotv games: sections", pages Trivia, Trivia summary, Triv
 ![Reveal: correct answer and your points](/img/trivia/reveal.webp)
 ![Summary: ranking, stats and play again](/img/trivia/summary.webp)
 ![Phone layout, answers in one column](/img/trivia/phone.webp)
-
 
 ## 8. Designo first
 

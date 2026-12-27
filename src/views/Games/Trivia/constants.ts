@@ -46,6 +46,7 @@ export const QUESTION_COUNT_OPTIONS = [
   { value: 20, label: '20' }
 ]
 export const SECONDS_OPTIONS = [
+  { value: 0, label: 'No limit' },
   { value: 10, label: '10s' },
   { value: 15, label: '15s' },
   { value: 20, label: '20s' },
