@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import LobbyUIWizard from './LobbyUIWizard.vue'
+import type { LobbyConfigField } from '@/types/lobbyWizard'
 import LobbyLayout from '@/layout/LobbyLayout.vue'
 
 const startSearching = vi.fn()
@@ -25,11 +26,24 @@ const router = createRouter({
   routes: [{ path: '/', component: { render: () => null } }]
 })
 
-const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.fn()) =>
+const modeField = (value: string): LobbyConfigField => ({
+  type: 'select',
+  key: 'mode',
+  label: 'Mode',
+  value,
+  options: [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B' }
+  ]
+})
+
+const mountWizard = (
+  extra: { needsOthers?: boolean; isHost?: boolean; configFields?: LobbyConfigField[] } = {},
+  setRoomHidden = vi.fn()
+) =>
   mount(LobbyUIWizard, {
     global: { plugins: [createPinia(), router], provide: { setRoomHidden } },
     props: {
-      ...extra,
       playerName: 'Player',
       playerColor: '#fff',
       isHost: true,
@@ -37,6 +51,7 @@ const mountWizard = (extra: { needsOthers?: boolean } = {}, setRoomHidden = vi.f
       roomId: 'room',
       matchmakerRoom: 'matchmaker',
       configFields: [],
+      ...extra,
       actionTabLabel: 'Songs'
     }
   })
@@ -56,6 +71,42 @@ describe('LobbyUIWizard', () => {
     mountWizard({}, setRoomHidden)
 
     expect(setRoomHidden).toHaveBeenCalledWith(false)
+  })
+
+  it('puts the last options back when the setup opens', () => {
+    localStorage.setItem('lobby-config:matchmaker', '{"mode":"b"}')
+
+    const wrapper = mountWizard({ configFields: [modeField('a')] })
+
+    expect(wrapper.emitted('configChange')).toEqual([['mode', 'b']])
+  })
+
+  it('leaves a guest on what the host chose', () => {
+    localStorage.setItem('lobby-config:matchmaker', '{"mode":"b"}')
+
+    const wrapper = mountWizard({ isHost: false, configFields: [modeField('a')] })
+
+    expect(wrapper.emitted('configChange')).toBeUndefined()
+  })
+
+  it('restores an option that only appears after another is set', async () => {
+    localStorage.setItem('lobby-config:matchmaker', '{"mode":"b","rounds":4}')
+    const rounds: LobbyConfigField = {
+      type: 'number',
+      key: 'rounds',
+      label: 'Rounds',
+      value: 3,
+      min: 1,
+      max: 5
+    }
+    const wrapper = mountWizard({ configFields: [modeField('a')] })
+
+    await wrapper.setProps({ configFields: [modeField('b'), rounds] })
+
+    expect(wrapper.emitted('configChange')).toEqual([
+      ['mode', 'b'],
+      ['rounds', 4]
+    ])
   })
 
   it('looks for players as soon as Private is unticked', async () => {

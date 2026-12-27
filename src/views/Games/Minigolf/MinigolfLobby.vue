@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { LobbyUIWizard } from '@/components/LobbyUI'
 import '@/assets/styles/lobby-ui.scss'
 import type { LobbyConfigField } from '@/types/lobbyWizard'
 import type { MgPlayer } from '@/stores/minigolf'
+import { lobbyConfigStorageKey, readSavedConfig, saveConfigValue } from '@/utils/lobbyConfigMemory'
 import { MATCHMAKER_ROOM } from './constants'
 import { HOLES, CONTROLS_CONFIG } from './config'
 import { holeToSvgPaths } from './helpers/holePreview'
@@ -30,6 +31,21 @@ const emit = defineEmits<{
   leaveRoom: []
 }>()
 
+const HOLES_FIELD_KEY = 'holes'
+const configStorageKey = lobbyConfigStorageKey(MATCHMAKER_ROOM)
+
+const parseSavedHoles = (): number[] => {
+  const saved = readSavedConfig(configStorageKey)[HOLES_FIELD_KEY]
+  const indices = typeof saved === 'string' ? saved.split(',').map(Number) : []
+  const offered = indices.filter((index) => Number.isInteger(index) && index in HOLES)
+  return offered.length > 0 ? offered : []
+}
+
+onMounted(() => {
+  const savedHoles = parseSavedHoles()
+  if (props.isHost && savedHoles.length > 0) emit('update:selectedHoles', savedHoles)
+})
+
 const configFields = computed((): LobbyConfigField[] => [])
 
 const holePreviews = computed(() =>
@@ -46,7 +62,9 @@ const toggleHole = (index: number): void => {
   const next = props.selectedHoles.includes(index)
     ? props.selectedHoles.filter((i) => i !== index)
     : [...props.selectedHoles, index].sort((a, b) => a - b)
-  emit('update:selectedHoles', next.length > 0 ? next : [index])
+  const kept = next.length > 0 ? next : [index]
+  saveConfigValue(configStorageKey, HOLES_FIELD_KEY, kept.join(','))
+  emit('update:selectedHoles', kept)
 }
 </script>
 

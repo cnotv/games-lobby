@@ -4,6 +4,14 @@ import { useGameLobby } from '@/composables/useGameLobby'
 import { useOwnRoomIdOutOfUrl } from '@/composables/useRoomId'
 import { useControlsMapperStore } from '@/stores/controlsMapper'
 import { readStorage, writeStorage } from '@/utils/storage'
+import {
+  lobbyConfigStorageKey,
+  omitConfigKey,
+  pickRestorableValues,
+  readSavedConfig,
+  saveConfigValue,
+  type SavedLobbyConfig
+} from '@/utils/lobbyConfigMemory'
 import { pickFreshProfile } from '@/utils/playerProfile'
 import { LOBBY_PANEL_KEY } from '@/layout/lobbyPanel'
 import type {
@@ -80,6 +88,26 @@ const setWizardTab = (value: string) => {
 const privacyKey = `lobby-private:${props.matchmakerRoom}`
 const storedPrivacy = readStorage(privacyKey)
 const isPrivate = ref(storedPrivacy === null ? !props.needsOthers : storedPrivacy === 'true')
+
+// The host's options are kept per game and put back as the setup opens. A saved option waits until
+// the form offers it, as some fields only appear once another is set.
+const configKey = lobbyConfigStorageKey(props.matchmakerRoom)
+const unrestoredConfig = ref<SavedLobbyConfig>(props.isHost ? readSavedConfig(configKey) : {})
+
+const restoreSavedConfig = (): void => {
+  pickRestorableValues(props.configFields, unrestoredConfig.value).forEach(([key, value]) => {
+    unrestoredConfig.value = omitConfigKey(unrestoredConfig.value, key)
+    emit('configChange', key, value)
+  })
+}
+
+const handleConfigChange = (key: string, value: LobbyConfigValue): void => {
+  unrestoredConfig.value = omitConfigKey(unrestoredConfig.value, key)
+  saveConfigValue(configKey, key, value)
+  emit('configChange', key, value)
+}
+
+watch(() => props.configFields, restoreSavedConfig)
 
 const {
   isSearching,
@@ -163,6 +191,7 @@ const { focusedHint, inputSource, jumpToAutofocus } = useLobbyWizardFocus(
 )
 
 onMounted(() => {
+  restoreSavedConfig()
   setRoomHidden?.(isPrivate.value)
   if (!props.showResults && !isPrivate.value) startSearching()
   nextTick(() => jumpToAutofocus())
@@ -199,10 +228,7 @@ onMounted(() => {
       </ControlsMapperConfig>
 
       <template v-else>
-        <LobbyUIWizardForm
-          :config-fields="configFields"
-          @config-change="(key, value) => emit('configChange', key, value)"
-        >
+        <LobbyUIWizardForm :config-fields="configFields" @config-change="handleConfigChange">
           <template #profile-extra>
             <slot name="profile-extra" />
           </template>
