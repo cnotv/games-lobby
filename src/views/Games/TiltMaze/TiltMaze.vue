@@ -43,7 +43,7 @@ import {
   getFramedCameraHeight,
   getKeyboardTilt
 } from './tilt'
-import { useFullscreen } from './useFullscreen'
+import { useFullscreen } from '@/composables/useFullscreen'
 import TiltMazeSensorDialog from './TiltMazeSensorDialog.vue'
 import { createBoardDecorations } from './decorations'
 import { getSensorGuidance, getSensorPlatform } from './sensorGuidance'
