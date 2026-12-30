@@ -104,6 +104,41 @@ describe('GameHeader fullscreen', () => {
   )
 })
 
+describe('GameHeader install hint', () => {
+  const stubPhone = (userAgent: string, isStandalone: boolean): void => {
+    Object.defineProperty(document, 'fullscreenEnabled', { value: false, configurable: true })
+    vi.stubGlobal('navigator', { ...navigator, userAgent, standalone: isStandalone })
+  }
+
+  it('tells an iPhone player how to install the site, where fullscreen is blocked', async () => {
+    // Arrange
+    stubPhone('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', false)
+    const wrapper = mountInside(GameHeader)
+
+    // Act
+    await wrapper.find('[aria-label="Fullscreen on iPhone"]').trigger('click')
+
+    // Assert
+    expect(wrapper.text()).toContain('Add to Home Screen')
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ['an installed iPhone app', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', true],
+    ['a desktop browser without fullscreen', 'Mozilla/5.0 (Macintosh)', false]
+  ])('offers no hint on %s', (_label, userAgent, isStandalone) => {
+    // Arrange
+    stubPhone(userAgent, isStandalone)
+
+    // Act
+    const wrapper = mountInside(GameHeader)
+
+    // Assert
+    expect(wrapper.find('[aria-label="Fullscreen on iPhone"]').exists()).toBe(false)
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('GameHeader leave dialog', () => {
   it('tells the game while it asks whether to leave', async () => {
     // Arrange
