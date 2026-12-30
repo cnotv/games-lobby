@@ -299,5 +299,14 @@ export function useMenuFocus(
     applyFocus(state)
   }
 
-  return { focusedHint: state.hint, inputSource, focusFirst }
+  // Leaves nothing focused, so the next press lands on the first row instead of skipping it.
+  const clearFocus = (): void => {
+    if (panel.value?.contains(document.activeElement))
+      (document.activeElement as HTMLElement).blur()
+    state.row.value = -1
+    state.col.value = 0
+    clearHint()
+  }
+
+  return { focusedHint: state.hint, inputSource, focusFirst, clearFocus }
 }

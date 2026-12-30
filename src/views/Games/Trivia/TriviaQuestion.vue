@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { LobbyUIButton, LobbyUIFocusHint, LobbyUIKeyPill } from '@/components/LobbyUI'
 import { useMenuFocus } from '@/composables/useMenuFocus'
 import '@/assets/styles/lobby-ui.scss'
@@ -47,16 +47,14 @@ const handleKey = (event: KeyboardEvent): void => {
 }
 
 const panelReference = ref<HTMLElement | null>(null)
-const { focusedHint, inputSource, focusFirst } = useMenuFocus(panelReference)
+const { focusedHint, inputSource, clearFocus } = useMenuFocus(panelReference)
 
-// Each question rebuilds its answer buttons, which drops focus, so it starts again on the first.
-watch(
-  () => props.question.index,
-  () => nextTick(focusFirst)
-)
+// A focused answer shows a ring nobody chose, most visibly on a phone, so each question starts
+// with none; the first joypad or key press then lands on the first answer.
+watch(() => props.question.index, clearFocus)
 
 onMounted(() => {
-  focusFirst()
+  clearFocus()
   window.addEventListener('keydown', handleKey)
 })
 onUnmounted(() => window.removeEventListener('keydown', handleKey))
