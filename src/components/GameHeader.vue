@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeft, Share2 } from 'lucide-vue-next'
+import { ChevronLeft, Maximize, Minimize, Share2 } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import { ROOM_ID_KEY } from '@/composables/useRoomId'
 import { SHARE_PARAMETERS_KEY } from '@/composables/useShareParameters'
+import { useFullscreen } from '@/composables/useFullscreen'
 import { useMenuNavigation } from '@/composables/useMenuNavigation'
 import '@/assets/styles/lobby-ui.scss'
 
@@ -47,6 +48,12 @@ const copyShareLink = async (): Promise<void> => {
     if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
   })
 }
+// The whole page goes fullscreen, so every game gets it without handing the header a stage.
+const { isFullscreen, isFullscreenSupported, toggleFullscreen } = useFullscreen(
+  ref(document.documentElement)
+)
+const fullscreenLabel = computed(() => (isFullscreen.value ? 'Exit fullscreen' : 'Fullscreen'))
+
 const confirmOpen = ref(false)
 // Sync, so a game hears the dialog close before it hears the player leave.
 watch(confirmOpen, (isOpen) => emit('leaveDialog', isOpen), { flush: 'sync' })
@@ -101,6 +108,17 @@ useMenuNavigation((action) => {
       @click="copyShareLink"
     >
       <Share2 aria-hidden="true" />
+    </LobbyUIButton>
+    <LobbyUIButton
+      v-if="isFullscreenSupported"
+      variant="ghost"
+      icon
+      :title="fullscreenLabel"
+      :aria-label="fullscreenLabel"
+      @click="toggleFullscreen"
+    >
+      <Minimize v-if="isFullscreen" aria-hidden="true" />
+      <Maximize v-else aria-hidden="true" />
     </LobbyUIButton>
     <LobbyUIConfirm
       v-if="confirmOpen"

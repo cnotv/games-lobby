@@ -69,6 +69,41 @@ describe('GameHeader', () => {
   })
 })
 
+describe('GameHeader fullscreen', () => {
+  const stubFullscreen = (isEnabled: boolean | undefined): ReturnType<typeof vi.fn> => {
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(document, 'fullscreenEnabled', { value: isEnabled, configurable: true })
+    document.documentElement.requestFullscreen = requestFullscreen
+    return requestFullscreen
+  }
+
+  it('enters fullscreen on the whole page from an icon button', async () => {
+    // Arrange
+    const requestFullscreen = stubFullscreen(true)
+    const wrapper = mountInside(GameHeader)
+
+    // Act
+    await wrapper.find('[aria-label="Fullscreen"]').trigger('click')
+
+    // Assert
+    expect(requestFullscreen).toHaveBeenCalled()
+  })
+
+  it.each([false, undefined])(
+    'hides the button where fullscreen is not allowed (%s)',
+    (isEnabled) => {
+      // Arrange
+      stubFullscreen(isEnabled)
+
+      // Act
+      const wrapper = mountInside(GameHeader)
+
+      // Assert
+      expect(wrapper.find('[aria-label="Fullscreen"]').exists()).toBe(false)
+    }
+  )
+})
+
 describe('GameHeader leave dialog', () => {
   it('tells the game while it asks whether to leave', async () => {
     // Arrange

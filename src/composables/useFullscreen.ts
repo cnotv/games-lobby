@@ -5,6 +5,7 @@ type WebkitFullscreenElement = HTMLElement & {
 }
 
 type WebkitFullscreenDocument = Document & {
+  webkitFullscreenEnabled?: boolean
   webkitExitFullscreen?: () => Promise<void> | void
   webkitFullscreenElement?: Element | null
 }
@@ -37,12 +38,12 @@ export const useFullscreen = (
   toggleFullscreen: () => Promise<void>
 } => {
   const isFullscreen = ref(false)
+  // iPhone Safari still exposes requestFullscreen on some versions yet refuses anything but a
+  // video, so only the browser's own `fullscreenEnabled` answer counts, never the method's presence.
   const isFullscreenSupported =
     typeof document !== 'undefined' &&
     Boolean(
-      document.fullscreenEnabled ||
-      (document as WebkitFullscreenDocument).webkitExitFullscreen ||
-      document.documentElement.requestFullscreen
+      document.fullscreenEnabled ?? (document as WebkitFullscreenDocument).webkitFullscreenEnabled
     )
 
   const syncFullscreenState = (): void => {
