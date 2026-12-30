@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeft, Maximize, Minimize, Share2 } from 'lucide-vue-next'
+import { ChevronLeft, Maximize, Minimize, Share2, Smartphone } from 'lucide-vue-next'
 import { LobbyUIButton, LobbyUIConfirm } from '@/components/LobbyUI'
 import GameSoundToggles from '@/components/GameSoundToggles.vue'
 import { ROOM_ID_KEY } from '@/composables/useRoomId'
@@ -53,6 +53,14 @@ const { isFullscreen, isFullscreenSupported, toggleFullscreen } = useFullscreen(
   ref(document.documentElement)
 )
 const fullscreenLabel = computed(() => (isFullscreen.value ? 'Exit fullscreen' : 'Fullscreen'))
+
+// iPhone browsers all run Safari's engine, which refuses fullscreen for a page; only a site
+// installed to the Home Screen opens without browser bars, so the player is told how.
+const isInstalledApp = (navigator as Navigator & { standalone?: boolean }).standalone === true
+const showInstallHint = computed(
+  () => !isFullscreenSupported && /iPhone|iPod/.test(navigator.userAgent) && !isInstalledApp
+)
+const installHintOpen = ref(false)
 
 const confirmOpen = ref(false)
 // Sync, so a game hears the dialog close before it hears the player leave.
@@ -120,6 +128,24 @@ useMenuNavigation((action) => {
       <Minimize v-if="isFullscreen" aria-hidden="true" />
       <Maximize v-else aria-hidden="true" />
     </LobbyUIButton>
+    <LobbyUIButton
+      v-if="showInstallHint"
+      variant="ghost"
+      icon
+      title="Fullscreen on iPhone"
+      aria-label="Fullscreen on iPhone"
+      @click="installHintOpen = true"
+    >
+      <Smartphone aria-hidden="true" />
+    </LobbyUIButton>
+    <LobbyUIConfirm
+      v-if="installHintOpen"
+      message="iPhone cannot go fullscreen in a browser. In Safari tap Share, then Add to Home Screen, and open the game from its icon."
+      confirm-label="Got it"
+      cancel-label="Close"
+      @confirm="installHintOpen = false"
+      @cancel="installHintOpen = false"
+    />
     <LobbyUIConfirm
       v-if="confirmOpen"
       message="Leave the game?"

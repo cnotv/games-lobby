@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import wasm from 'vite-plugin-wasm'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // The leading dot allows cnotv.xyz and every subdomain, since `vite preview` (local `pnpm host`
 // only, production runs Caddy) rejects any Host header it does not list.
@@ -33,6 +34,43 @@ export default defineConfig({
     vue(),
     wasm(),
     ...(useHttps ? [basicSsl()] : []),
+    // Makes the site installable, which is how an iPhone gets fullscreen. The precache holds only
+    // the shell; the hashed chunks are cached as they are first used, since the 3D and Strudel
+    // chunks are far too large to download up front for a game the player may never open.
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/apple-touch-icon.png'],
+      manifest: {
+        name: 'cnotv games',
+        short_name: 'cnotv games',
+        description: 'Multiplayer games to play with friends in the browser.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#fff6ea',
+        theme_color: '#4a9a88',
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      workbox: {
+        globPatterns: ['index.html', 'assets/entry-*.js', 'assets/*.css'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/assets\//],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'hashed-assets',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 }
+            }
+          }
+        ]
+      }
+    }),
     // Reads SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT from the environment itself
     ...(sentryUploadEnabled
       ? [
