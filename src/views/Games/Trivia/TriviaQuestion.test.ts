@@ -43,10 +43,19 @@ describe('TriviaQuestion joypad navigation', () => {
     document.body.innerHTML = ''
   })
 
-  it('focuses the first answer on mount', async () => {
+  it('focuses no answer on mount', async () => {
     const wrapper = mountQuestion()
     await nextTick()
 
+    expect(document.activeElement).toBe(document.body)
+    wrapper.unmount()
+  })
+
+  it('focuses the first answer on the first arrow press', async () => {
+    const wrapper = mountQuestion()
+    await nextTick()
+
+    await pressArrow('ArrowDown')
     expect(document.activeElement?.textContent).toContain('Alpha')
     wrapper.unmount()
   })
@@ -55,6 +64,7 @@ describe('TriviaQuestion joypad navigation', () => {
     const wrapper = mountQuestion()
     await nextTick()
 
+    await pressArrow('ArrowDown')
     await pressArrow('ArrowDown')
     expect(document.activeElement?.textContent).toContain('Beta')
     await pressArrow('ArrowDown')
@@ -69,18 +79,22 @@ describe('TriviaQuestion joypad navigation', () => {
     await nextTick()
 
     await pressArrow('ArrowDown')
+    await pressArrow('ArrowDown')
     expect(document.activeElement?.textContent).toContain('Gamma')
     wrapper.unmount()
   })
 
-  it('focuses the first answer again for the next question', async () => {
+  it('drops focus again for the next question', async () => {
     const wrapper = mountQuestion()
     await nextTick()
     await pressArrow('ArrowDown')
+    expect(document.activeElement?.textContent).toContain('Alpha')
 
     await wrapper.setProps({ question: buildQuestion(1) })
     await nextTick()
 
+    expect(document.activeElement).toBe(document.body)
+    await pressArrow('ArrowDown')
     expect(document.activeElement?.textContent).toContain('Alpha')
     wrapper.unmount()
   })
