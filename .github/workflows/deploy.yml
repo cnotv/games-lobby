@@ -29,12 +29,13 @@ jobs:
     permissions:
       contents: read
       deployments: write
+      id-token: write
       packages: write
       pull-requests: read
     with:
       url: https://games.cnotv.xyz
       image-tag: ${{ inputs.image-tag || '' }}
-      preview-domain: ${{ vars.PREVIEW_DOMAIN }}
+      preview-domain: preview.cnotv.xyz
     secrets:
       host: ${{ secrets.HETZNER_HOST }}
       username: ${{ secrets.HETZNER_USERNAME }}
@@ -46,6 +47,7 @@ jobs:
       preview-port: ${{ secrets.PREVIEW_PORT }}
       preview-ssh-key: ${{ secrets.PREVIEW_SSH_KEY }}
       preview-known-hosts: ${{ secrets.PREVIEW_KNOWN_HOSTS }}
+      tailscale-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
       build-args: |
         VITE_SENTRY_DSN=${{ secrets.VITE_SENTRY_DSN }}
         VITE_SENTRY_RELEASE=${{ github.sha }}

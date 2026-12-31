@@ -16,12 +16,14 @@ jobs:
     permissions:
       contents: read
       deployments: write
+      id-token: write
       pull-requests: read
     with:
-      domain: ${{ vars.PREVIEW_DOMAIN }}
+      domain: preview.cnotv.xyz
       container-port: 3000
     secrets:
       preview-host: ${{ secrets.PREVIEW_HOST }}
       preview-port: ${{ secrets.PREVIEW_PORT }}
       preview-ssh-key: ${{ secrets.PREVIEW_SSH_KEY }}
       preview-known-hosts: ${{ secrets.PREVIEW_KNOWN_HOSTS }}
+      tailscale-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
