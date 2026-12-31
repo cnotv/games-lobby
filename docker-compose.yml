@@ -1,6 +1,6 @@
 services:
   website:
-    image: ghcr.io/cnotv/games-lobby:latest
+    image: ghcr.io/cnotv/games-lobby:${IMAGE_TAG:-latest}
     environment:
       NODE_ENV: production
     # games.cnotv.xyz: the reverse proxy runs on another machine, so this port cannot bind to
