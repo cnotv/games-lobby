@@ -41,8 +41,8 @@ jobs:
       username: ${{ secrets.HETZNER_USERNAME }}
       ssh-key: ${{ secrets.HETZNER_SSH_KEY }}
       port: ${{ secrets.HETZNER_PORT }}
-      directory: ${{ secrets.HETZNER_TARGET_DIR }}
-      known-hosts: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+      directory: ${{ secrets.DEPLOY_DIRECTORY }}
+      known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       preview-host: ${{ secrets.PREVIEW_HOST }}
       preview-port: ${{ secrets.PREVIEW_PORT }}
       preview-ssh-key: ${{ secrets.PREVIEW_SSH_KEY }}
