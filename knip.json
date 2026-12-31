@@ -5,7 +5,6 @@
     "scripts/*.{mjs,js}",
     "rules/*.js",
     "eslint.config.js",
-    "src/edge/*.ts",
     "src/**/*.worker.ts",
     "src/views/Games/Lobby/Lobby.vue",
     "src/views/Games/Pictionary/Pictionary.vue",

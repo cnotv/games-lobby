@@ -1,9 +1,0 @@
-[build]
-  base = "/"
-  command = "pnpm build"
-  publish = "dist"
-
-[build.environment]
-  NODE_VERSION = "24"
-  PNPM_VERSION = "9"
-  NODE_OPTIONS = "--max-old-space-size=4096"
