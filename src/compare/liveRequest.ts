@@ -24,7 +24,8 @@ export const toLiveUrl = (requestUrl: string, scope: string): string | undefined
 export const restoreAddress = (html: string): string => {
   const script =
     "<script>history.replaceState(history.state,'',location.href.replace('/__compare/before/','/'))</script>"
-  return /<head[^>]*>/i.test(html)
-    ? html.replace(/<head[^>]*>/i, (head) => `${head}${script}`)
-    : `${script}${html}`
+  // Never in front of the doctype, or the browser falls back to its old way of laying out a page.
+  const start = /<head(?:\s[^>]*)?>/i.exec(html) ?? /^\s*(?:<!doctype[^>]*>)?/i.exec(html)
+  const position = start ? start.index + start[0].length : 0
+  return `${html.slice(0, position)}${script}${html.slice(position)}`
 }

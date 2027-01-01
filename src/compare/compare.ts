@@ -13,8 +13,6 @@ const find = <ElementType extends HTMLElement>(id: string): ElementType => {
 
 const beforeFrame = find<HTMLIFrameElement>('before')
 const afterFrame = find<HTMLIFrameElement>('after')
-const addressForm = find<HTMLFormElement>('address-form')
-const addressInput = find<HTMLInputElement>('address')
 const notice = find('notice')
 
 const readPath = (frame: HTMLIFrameElement): string => {
@@ -38,22 +36,15 @@ const isLivePage = (frame: HTMLIFrameElement): boolean =>
   frame.contentWindow?.navigator.serviceWorker.controller?.scriptURL.endsWith(`${BASE}worker.js`) ??
   false
 
-const startComparison = (firstPath: string): void => {
+const startComparison = (firstPath: string, showSlider: () => void): void => {
   let sharedPath = firstPath
   let usedFrame: HTMLIFrameElement | undefined
   let unlinkScroll = (): void => {}
+  let loadedFrames: HTMLIFrameElement[] = []
 
   const showPath = (path: string): void => {
     sharedPath = path
-    addressInput.value = path
     window.history.replaceState(null, '', `${BASE}?path=${encodeURIComponent(path)}`)
-  }
-
-  const openInBoth = (path: string): void => {
-    usedFrame = undefined
-    showPath(path)
-    openPath(beforeFrame, path)
-    openPath(afterFrame, path)
   }
 
   const connect = (frame: HTMLIFrameElement): void => {
@@ -66,6 +57,9 @@ const startComparison = (firstPath: string): void => {
     if (beforeFrame.contentDocument && afterFrame.contentDocument) {
       unlinkScroll = linkScroll(beforeFrame.contentDocument, afterFrame.contentDocument)
     }
+    if (loadedFrames.includes(frame)) return
+    loadedFrames = [...loadedFrames, frame]
+    if (loadedFrames.length === 2) showSlider()
   }
 
   afterFrame.addEventListener('load', () => connect(afterFrame))
@@ -88,20 +82,17 @@ const startComparison = (firstPath: string): void => {
     openPath(usedFrame === beforeFrame ? afterFrame : beforeFrame, path)
   }, ADDRESS_CHECK_MILLISECONDS)
 
-  addressForm.addEventListener('submit', (event) => {
-    event.preventDefault()
-    openInBoth(cleanPath(addressInput.value))
-  })
-
-  openInBoth(firstPath)
+  showPath(firstPath)
+  openPath(beforeFrame, firstPath)
+  openPath(afterFrame, firstPath)
 }
 
-startSlider(find('stage'), find('handle'))
+const showSlider = startSlider(find('stage'), find('handle'))
 const firstPath = cleanPath(new URLSearchParams(window.location.search).get('path') ?? '/')
 try {
   await navigator.serviceWorker.register(`${BASE}worker.js`, { scope: BASE })
   await navigator.serviceWorker.ready
-  startComparison(firstPath)
+  startComparison(firstPath, showSlider)
 } catch {
   // Some browsers refuse service workers, such as those built into other apps.
   notice.toggleAttribute('hidden', false)
