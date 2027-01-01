@@ -37,10 +37,10 @@ jobs:
       image-tag: ${{ inputs.image-tag || '' }}
       preview-domain: preview.cnotv.xyz
     secrets:
-      host: ${{ secrets.HETZNER_HOST }}
-      username: ${{ secrets.HETZNER_USERNAME }}
-      ssh-key: ${{ secrets.HETZNER_SSH_KEY }}
-      port: ${{ secrets.HETZNER_PORT }}
+      host: ${{ secrets.DEPLOY_HOST }}
+      username: ${{ secrets.DEPLOY_USERNAME }}
+      ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+      port: ${{ secrets.DEPLOY_PORT }}
       directory: ${{ secrets.DEPLOY_DIRECTORY }}
       known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       preview-host: ${{ secrets.PREVIEW_HOST }}
