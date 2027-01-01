@@ -23,11 +23,13 @@ RUN --mount=type=secret,id=sentry_auth_token \
     && export SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
     && export SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
     && pnpm build \
+    && pnpm build:compare \
     && find dist -name '*.map' -delete
 
 FROM caddy:2-alpine
 
 COPY --from=build /usr/src/app/dist /srv
+COPY --from=build /usr/src/app/src/compare/dist /srv-compare/__compare
 COPY Caddyfile /etc/caddy/Caddyfile
 
 EXPOSE 3000

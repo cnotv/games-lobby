@@ -1,4 +1,5 @@
 {
+  "ignoreFiles": ["src/compare/dist/**"],
   "extends": ["stylelint-config-standard-scss", "stylelint-config-recommended-vue/scss"],
   "rules": {
     "selector-pseudo-class-disallowed-list": ["deep"],

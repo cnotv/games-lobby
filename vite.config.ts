@@ -58,7 +58,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['index.html', 'assets/entry-*.js', 'assets/*.css'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/assets\//],
+        navigateFallbackDenylist: [/^\/assets\//, /^\/__compare\//],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/assets/'),

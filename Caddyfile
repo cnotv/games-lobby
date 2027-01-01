@@ -19,6 +19,29 @@
     Referrer-Policy strict-origin-when-cross-origin
   }
 
+  # A preview's before and after page. Its live copy comes from the address in COMPARE_WITH, which
+  # only previews set, so the live site answers as it does for any other unknown path.
+  @compare {
+    path /__compare/*
+    expression `"{$COMPARE_WITH}" != ""`
+  }
+  handle @compare {
+    handle_path /__compare/live/* {
+      @writes not method GET HEAD
+      error @writes 405
+      reverse_proxy {$COMPARE_WITH:http://localhost} {
+        header_up Host {upstream_hostport}
+        header_up -Cookie
+      }
+    }
+
+    handle {
+      header Cache-Control "no-cache"
+      root * /srv-compare
+      file_server
+    }
+  }
+
   # A missing file under /assets is a real 404; every other unknown path falls back to the
   # SPA shell, as `vite preview` did. Route HTML is written both as route/index.html and route.html.
   handle /assets/* {

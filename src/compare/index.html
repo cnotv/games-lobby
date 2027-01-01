@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Before and after</title>
+    <link rel="stylesheet" href="./compare.css" />
+  </head>
+  <body>
+    <header>
+      <span>Before</span>
+      <form id="address-form">
+        <input id="address" aria-label="Page to compare" spellcheck="false" autocomplete="off" />
+      </form>
+      <span>After</span>
+    </header>
+    <main id="stage">
+      <iframe id="after" title="After: this pull request"></iframe>
+      <iframe id="before" title="Before: the live site"></iframe>
+      <p id="notice" hidden>The live site did not open. Reload the page to try again.</p>
+      <div
+        id="handle"
+        role="slider"
+        tabindex="0"
+        aria-label="Line between before and after"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
+      </div>
+    </main>
+    <script type="module" src="./compare.ts"></script>
+  </body>
+</html>

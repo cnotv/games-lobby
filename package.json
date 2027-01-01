@@ -8,6 +8,7 @@
     "dev:mobile": "VITE_HTTPS=1 vite --host --port 4000",
     "host": "vite preview --host --port 3000",
     "build": "vue-tsc --noEmit && vite build && node scripts/generate-route-html.mjs",
+    "build:compare": "vite build --config vite.config.compare.ts",
     "preview": "vite preview",
     "test:unit": "vitest run",
     "test:watch": "vitest",

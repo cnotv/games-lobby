@@ -27,3 +27,5 @@ jobs:
       preview-ssh-key: ${{ secrets.PREVIEW_SSH_KEY }}
       preview-known-hosts: ${{ secrets.PREVIEW_KNOWN_HOSTS }}
       tailscale-client-id: ${{ secrets.TAILSCALE_CLIENT_ID }}
+      settings: |
+        COMPARE_WITH=https://games.cnotv.xyz

@@ -6,6 +6,7 @@
     "rules/*.js",
     "eslint.config.js",
     "src/**/*.worker.ts",
+    "src/compare/compare.ts",
     "src/views/Games/Lobby/Lobby.vue",
     "src/views/Games/Pictionary/Pictionary.vue",
     "src/views/Games/WordleMultiplayer/WordleMultiplayer.vue",
