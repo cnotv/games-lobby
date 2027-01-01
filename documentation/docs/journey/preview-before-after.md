@@ -26,3 +26,4 @@ Caddy passes `/__compare/live/` on to the address in `COMPARE_WITH`, which only 
 
 - Both versions share the browser's storage for the preview's address, such as the player's name.
 - Both are real visitors, so opening a room joins it twice.
+- It needs a browser that allows service workers. Browsers built into other apps may refuse them; the page then shows the pull request alone, with a notice.

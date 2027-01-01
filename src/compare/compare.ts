@@ -97,6 +97,13 @@ const startComparison = (firstPath: string): void => {
 }
 
 startSlider(find('stage'), find('handle'))
-await navigator.serviceWorker.register(`${BASE}worker.js`, { scope: BASE })
-await navigator.serviceWorker.ready
-startComparison(cleanPath(new URLSearchParams(window.location.search).get('path') ?? '/'))
+const firstPath = cleanPath(new URLSearchParams(window.location.search).get('path') ?? '/')
+try {
+  await navigator.serviceWorker.register(`${BASE}worker.js`, { scope: BASE })
+  await navigator.serviceWorker.ready
+  startComparison(firstPath)
+} catch {
+  // Some browsers refuse service workers, such as those built into other apps.
+  notice.toggleAttribute('hidden', false)
+  openPath(afterFrame, firstPath)
+}
